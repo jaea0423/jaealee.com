@@ -91,11 +91,12 @@ def fig_pair(left, right, arrow, title):
     o.append('</svg>'); return ''.join(o)
 
 def build(out, *, title, run, kick, h1, h1_en, chapters, engine='../../../chapter-engine', pdf='', back='../index.html',
-          foot_l='Kangwon National University, Dept. of CSE', foot_r='이재아 202313564', cover_extra=''):
+          foot_l='Kangwon National University, Dept. of CSE', foot_r='이재아 202313564', cover_extra='', pre_page=None):
     """chapters: [(번호, 장 제목, 출처, [unit(...), ...]), ...]"""
     cover = f'<div class="cover"><div class="top"><div class="kick">{kick}</div><h1>{h1}<span>{h1_en}</span></h1></div>{cover_extra}<div class="toc"></div></div>'
     chaps = ''.join(f'<div data-title="{no}. {H.escape(t)}"><h2 class="chap">{no}. {t}<small>{w}</small></h2>{"".join(us)}</div>' for no, t, w, us in chapters)
     pdfbtn = f'<a class="btn" href="./{pdf}" download>PDF 내려받기</a>' if pdf else ''
+    pre = f'<template id="pre-src" data-title="{H.escape(pre_page[0])}"><h2 class="chap">{pre_page[0]}</h2>{pre_page[1]}</template>' if pre_page else ''
     page = f'''<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
@@ -107,7 +108,7 @@ def build(out, *, title, run, kick, h1, h1_en, chapters, engine='../../../chapte
 <div class="bar"><a href="{back}">강의 정리로</a><span>A4 <span id="total"></span></span><button type="button" class="btn" onclick="window.print()">출력</button>{pdfbtn}</div>
 <main id="pages"></main>
 <template id="cover-src">{cover}</template>
-<div id="src">{chaps}</div>
+{pre}<div id="src">{chaps}</div>
 <script type="application/json" id="fn-data">{json.dumps([[k, t] for k, t in FN], ensure_ascii=False)}</script>
 <script src="{engine}/chapter.js"></script>
 </body></html>'''
@@ -117,7 +118,7 @@ def build(out, *, title, run, kick, h1, h1_en, chapters, engine='../../../chapte
 def glossary(groups, note=''):
     """표지용 영문 용어 정리 — groups: [(묶음 이름, [(영어, 한글), ...]), ...]"""
     rows = ''.join(f'<div class="g"><b>{g}</b><span>' + ' · '.join(f'<i>{e}</i> {k}' for e, k in items) + '</span></div>' for g, items in groups)
-    return f'<div class="gloss"><div class="gh">용어 표기 <span>English 로 쓰는 용어 — 첫 줄은 영어, 옆은 한글 뜻</span></div>{rows}' + (f'<p>{note}</p>' if note else '') + '</div>'
+    return f'<div class="gloss"><p class="gh">본문에서 English 로 쓰는 용어 — 굵은 글씨가 본문 표기, 옆은 한글 뜻</p>{rows}' + (f'<p>{note}</p>' if note else '') + '</div>'
 
 
 # ── 정리노트 (summary.css · summary.js) ──

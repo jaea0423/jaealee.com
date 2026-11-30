@@ -22,6 +22,9 @@ const empty = s => [...s.querySelector('.body').children].every(c => c.tagName =
 const toc = [];
 const cover = sheet('표지'); cover.querySelector('.run').style.visibility = 'hidden';
 cover.querySelector('.body').innerHTML = document.getElementById('cover-src').innerHTML;
+// 표지 다음 별도 쪽 (예: 용어 표기) — 목차에는 쪽 번호만
+const pre = document.getElementById('pre-src');
+if (pre) { const s = sheet(pre.dataset.title); s.querySelector('.body').innerHTML = pre.innerHTML; toc.push({ t: pre.dataset.title, p: page, subs: [] }); }
 [...src.children].forEach(ch => {
   let s = sheet(ch.dataset.title);
   const entry = { t: ch.dataset.title, p: page, subs: [] }; toc.push(entry);

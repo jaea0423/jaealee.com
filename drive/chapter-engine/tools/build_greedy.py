@@ -96,14 +96,16 @@ CH.append(('1', 'Greedy Method 와 귀류법', '9주차 2차시', [
 # 2 ──────────────────────────────
 CH.append(('2', '거스름돈', '9주차 2차시, example 1', [
  unit('', f'''<dl class="def"><dt>problem</dt><dd>거스름돈을 동전으로 거슬러 줄 때 {hl('동전의 개수를 최소화')}</dd>
- <dt>example</dt><dd>동전 1원, 10원, 50원, 100원 / input 368원</dd>
+ <dt>input</dt><dd>동전 단위들, 거슬러 줄 금액</dd>
+ <dt>output</dt><dd>동전의 최소 개수 (단위별로 몇 개씩 주는지)</dd>
+ <dt>example</dt><dd>동전 1원, 10원, 50원, 100원 / 금액 368원</dd>
  <dt>strategy</dt><dd>{hl('가장 큰 단위 동전부터')} 거슬러 주기 (단위가 가장 큰 것부터 생각해서 남은 것으로 동전을 만들어 줌)</dd></dl>'''),
  unit('동작', table(['동전', '^개수', '^남은 금액'], [['100원', '3', '368 → 68'], ['50원', '1', '68 → 18'], ['10원', '1', '18 → 8'], ['1원', '8', '8 → 0'], ('tot', ['합계', hl('13개'), ''])], ['40%', '30%', '30%'])),
  unit('optimal 인 이유', f'''<p>진짜 답이려면 이 greedy strategy 가 항상 optimal solution 을 보장한다는 증명이 필요하다.</p>
  <ul class="dot"><li>100원은 100원 동전 1개로 표현 가능 → 더 작은 1원, 10원, 50원으로 1개보다 적게 100원을 만들 수 있을까? → No</li>
  <li>50원은 50원 동전 1개로 표현 가능 → 더 작은 1원, 10원으로 1개보다 적게 50원을 만들 수 있을까? → No</li>
  <li>이유: {hl('1, 10, 50 이 100 의 약수')}이고, {hl('1, 10 이 50 의 약수')}이기 때문 (50 은 1, 10 의 배수, 10 은 1 의 배수){fn('보충', '수업에서는 당연하다고 보고 증명을 생략했다.')}</li></ul>'''),
- unit('greedy 가 틀리는 예', f'''<p>동전 단위가 1원, 5원, 7원이고 input 이 10원일 때</p>
+ unit('greedy 가 틀리는 예', f'''<p>동전 단위가 1원, 5원, 7원이고 금액이 10원일 때</p>
  {table(['method', '동전', '^개수'], [('bad', ['greedy (큰 것부터)', '7원 1개 + 1원 3개', '4']), ['optimal', '5원 2개', '2']], ['40%', '40%', '20%'])}
  <p>1원, 5원이 7원의 {hl('약수가 아니기 때문')}에 큰 것부터 고르는 strategy 가 틀린다.</p>'''),
 ]))
@@ -111,6 +113,8 @@ CH.append(('2', '거스름돈', '9주차 2차시, example 1', [
 # 3 ──────────────────────────────
 CH.append(('3', '하루에 할 수 있는 일의 개수', '9주차 2차시, example 2', [
  unit('', f'''<dl class="def"><dt>problem</dt><dd>하루에 할 수 있는 {hl('일의 개수를 최대')}로</dd>
+ <dt>input</dt><dd>일들의 소요시간 list {v('A')}, 하루에 일하는 시간 {T}</dd>
+ <dt>output</dt><dd>하루에 할 수 있는 일의 최대 개수</dd>
  <dt>example</dt><dd>일 5개의 소요시간 {v('A')} = [2, 1, 4, 6, 3] (시간 단위, 주어짐), 하루에 일하는 시간 {T} = 9</dd>
  <dt>strategy</dt><dd>{hl('소요시간이 적은 일부터')} 하기 (최대한 많은 개수를 해야 하므로)</dd></dl>'''),
  unit('동작', f'''<figure>{fig_jobs()}</figure>
@@ -135,7 +139,10 @@ trace = [(('sel' if ok else ''), [str(i), str(s), f'{k_}번, {fk}', '≤ → 배
 trace = [(c, r) if c else r for c, r in trace]
 CH.append(('4', '강의실 배정', '10주차 1차시, example 3', [
  unit('', f'''<dl class="def"><dt>problem</dt><dd>되도록 많은 강의를 한 강의실에 배정 ({hl('강의의 개수를 최대')}로)</dd>
- <dt>input</dt><dd>시작 시간 S 와 끝 시간 F 가 list 로 주어짐 (i 번째 강의 = S[i] ~ F[i])</dd></dl>
+ <dt>input</dt><dd>시작 시간 S 와 끝 시간 F 가 list 로 주어짐 (i 번째 강의 = S[i] ~ F[i])</dd>
+ <dt>output</dt><dd>서로 겹치지 않게 배정한 강의 번호 list L (최대 개수 = len(L))</dd>
+ <dt>example</dt><dd>강의 11개 (아래 표)</dd>
+ <dt>strategy</dt><dd>{hl('빨리 끝나는 강의부터')} 배정 (아래 strategy 후보 중 4번)</dd></dl>
  {table(['i'] + [f'^{i}' for i in range(n)], [['S'] + [str(x) for x in S], ['F'] + [str(x) for x in F]], ['8%'] + ['8.36%'] * n)}'''),
  unit('수평선 위에 그리기', f'''<p>0 ~ 14 의 수평선 위에 강의를 선으로 나타낸다. 겹치는 강의만 층을 다르게 하고, 아래부터 채운다 (0번이 가장 아래, 3번은 자리가 있으므로 0번과 같은 층).</p>
  <figure>{fig_iv(list(zip(S, F)), [str(i) for i in range(n)], title='강의 11개')}<figcaption>막대 안의 숫자 = 강의 번호</figcaption></figure>
@@ -176,7 +183,11 @@ CH.append(('4', '강의실 배정', '10주차 1차시, example 3', [
 # 5 ──────────────────────────────
 crow = [[x, str(FREQ[x]), {'a': '000', 'b': '001', 'c': '010', 'd': '011', 'e': '100', 'f': '101'}[x], CODE[x], str(len(CODE[x])), str(FREQ[x] * len(CODE[x]))] for x in 'abcdef']
 CH.append(('5', 'Huffman coding', '10주차 1, 2차시, example 4', [
- unit('', f'''<dl class="def"><dt>problem</dt><dd>문자를 bit 로 표현하는 {hl('variable-length code')} 만들기 — 전체 사용 bit 수를 줄이기</dd></dl>'''),
+ unit('', f'''<dl class="def"><dt>problem</dt><dd>문자를 bit 로 표현하는 {hl('variable-length code')} 만들기 — 전체 사용 bit 수를 줄이기</dd>
+ <dt>input</dt><dd>문자들과 각 문자의 frequency (나오는 횟수)</dd>
+ <dt>output</dt><dd>cost 가 최소인 binary tree (= 각 문자의 prefix-free code)</dd>
+ <dt>example</dt><dd>a 43, b 13, c 12, d 16, e 9, f 7 (합 100)</dd>
+ <dt>strategy</dt><dd>{hl('frequency 가 가장 적은 두 개씩 묶기')} (Huffman coding)</dd></dl>'''),
  unit('fixed-length code (고정 길이 코드)', f'''<ul class="dot"><li>ASCII code: 키보드(영문 기준)의 문자를 컴퓨터는 2진수로 변환해야 함 — 'A' = 65, 'B' = 66, '+' = 43, 2진수로 8 bit ('A' = 01000001){fn("보충", "2진수로 바꾸는 method 를 알아야 하는 것이 아니라 그냥 알려 주신 것.")}</li>
  <li>하나의 문자를 무조건 8 bit 로 나타내므로 {hl('fixed-length code')} → 영문 100자를 쓰면 800 bit</li>
  <li>한글은 8 bit 로 부족해 16 bit(2 bytes)를 씀 (Unicode)</li></ul>'''),
@@ -254,12 +265,12 @@ def Huffman(T):                 # T: binary tree (decode tree)
 
 build(OUT, title='Greedy 개념노트', run='알고리즘 - 개념노트 - Greedy',
       kick='알고리즘 · 윤지현 교수님 · 9주차 2차시 ~ 10주차 2차시', h1='Greedy Method', h1_en='그리디 방법',
-      chapters=CH, pdf='greedy.pdf', cover_extra=glossary([
+      chapters=CH, pdf='greedy.pdf', pre_page=('용어 표기', glossary([
         ('기본', [('greedy method', '그리디 방법'), ('strategy', '전략'), ('choice', '선택'), ('method', '방법'), ('algorithm', '알고리즘')]),
         ('문제 · 답', [('problem', '문제'), ('example', '예시 · 예제'), ('input', '입력'), ('solution', '해'), ('optimal', '최적'), ('optimal solution', '최적해'), ('optimality', '최적성'), ('counterexample', '반례')]),
         ('진행', [('sort', '정렬'), ('ascending order', '오름차순'), ('recursive call', '재귀 호출'), ('step', '단계'), ('cost', '비용'), ('index', '인덱스')]),
         ('자료구조', [('tree', '트리'), ('binary tree', '이진 트리'), ('node', '노드'), ('root', '루트'), ('leaf', '리프'), ('internal node', '중간 노드'), ('parent · child', '부모 · 자식'), ('sibling', '형제'), ('depth', '깊이'), ('set', '집합'), ('list', '리스트')]),
         ('Huffman', [('Huffman coding', '허프만 코딩'), ('bit', '비트'), ('code', '코드'), ('fixed-length · variable-length', '고정 길이 · 가변 길이'), ('frequency', '빈도수'), ('pseudocode', '의사코드')]),
         ('다른 기법', [('Divide and Conquer', '분할 정복'), ('Dynamic Programming (DP)', '동적 계획법')])],
-        note='한글 그대로: 문제 상황 단어 (거스름돈 · 동전 · 강의 · 강의실 · 일 · 소요시간 · 배정), 수학 용어 (자연수 · 유리수 · 무리수 · 약수 · 배수 · 최대공약수 · 서로소), 증명 용어 (명제 · 가정 · 결론 · 모순 · 귀류법 · 귀납법 · 교환 · 보조 명제).'))
+        note='한글 그대로: 문제 상황 단어 (거스름돈 · 동전 · 강의 · 강의실 · 일 · 소요시간 · 배정), 수학 용어 (자연수 · 유리수 · 무리수 · 약수 · 배수 · 최대공약수 · 서로소), 증명 용어 (명제 · 가정 · 결론 · 모순 · 귀류법 · 귀납법 · 교환 · 보조 명제).')))
 print('ok', OUT, len(FN), 'notes')
