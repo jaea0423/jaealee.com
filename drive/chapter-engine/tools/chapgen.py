@@ -91,9 +91,9 @@ def fig_pair(left, right, arrow, title):
     o.append('</svg>'); return ''.join(o)
 
 def build(out, *, title, run, kick, h1, h1_en, chapters, engine='../../../chapter-engine', pdf='', back='../index.html',
-          foot_l='Kangwon National University, Dept. of CSE', foot_r='이재아 202313564'):
+          foot_l='Kangwon National University, Dept. of CSE', foot_r='이재아 202313564', cover_extra=''):
     """chapters: [(번호, 장 제목, 출처, [unit(...), ...]), ...]"""
-    cover = f'<div class="cover"><div class="top"><div class="kick">{kick}</div><h1>{h1}<span>{h1_en}</span></h1></div><div class="toc"></div></div>'
+    cover = f'<div class="cover"><div class="top"><div class="kick">{kick}</div><h1>{h1}<span>{h1_en}</span></h1></div>{cover_extra}<div class="toc"></div></div>'
     chaps = ''.join(f'<div data-title="{no}. {H.escape(t)}"><h2 class="chap">{no}. {t}<small>{w}</small></h2>{"".join(us)}</div>' for no, t, w, us in chapters)
     pdfbtn = f'<a class="btn" href="./{pdf}" download>PDF 내려받기</a>' if pdf else ''
     page = f'''<!doctype html>
@@ -112,6 +112,12 @@ def build(out, *, title, run, kick, h1, h1_en, chapters, engine='../../../chapte
 <script src="{engine}/chapter.js"></script>
 </body></html>'''
     open(out, 'w').write(page)
+
+
+def glossary(groups, note=''):
+    """표지용 영문 용어 정리 — groups: [(묶음 이름, [(영어, 한글), ...]), ...]"""
+    rows = ''.join(f'<div class="g"><b>{g}</b><span>' + ' · '.join(f'<i>{e}</i> {k}' for e, k in items) + '</span></div>' for g, items in groups)
+    return f'<div class="gloss"><div class="gh">용어 표기 <span>English 로 쓰는 용어 — 첫 줄은 영어, 옆은 한글 뜻</span></div>{rows}' + (f'<p>{note}</p>' if note else '') + '</div>'
 
 
 # ── 정리노트 (summary.css · summary.js) ──
