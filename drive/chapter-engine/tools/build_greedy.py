@@ -36,7 +36,7 @@ def fig_jobs():
     x = X0
     for t in (1, 2, 3):
         o.append(f'<rect x="{x}" y="28" width="{t * U}" height="32" fill="{YEL}" stroke="#000" stroke-width="1.6"/><text x="{x + t * U / 2}" y="50" font-size="15" font-weight="800" text-anchor="middle">{t}</text>'); x += t * U
-    o.append(f'<rect x="{x}" y="28" width="{4 * U}" height="32" fill="#fff" stroke="{RED}" stroke-width="1.6" stroke-dasharray="6 4"/><text x="{x + 2 * U}" y="50" font-size="14" font-weight="800" text-anchor="middle" fill="{RED}">+ 4 → 합 10</text>')
+    o.append(f'<rect x="{x}" y="28" width="{4 * U}" height="32" fill="#fff" stroke="{RED}" stroke-width="1.6" stroke-dasharray="6 4"/><text x="{x + 2 * U}" y="50" font-size="14" font-weight="800" text-anchor="middle" fill="{RED}">4</text>')
     tx = X0 + 9 * U
     o.append(f'<line x1="{tx}" y1="14" x2="{tx}" y2="74" stroke="#000" stroke-width="2.6"/><text x="{tx}" y="10" font-size="13" font-weight="800" text-anchor="middle">T = 9</text>')
     o.append(f'<line x1="{X0}" y1="60" x2="{X0 + 11.5 * U}" y2="60" stroke="#000" stroke-width="1.4"/>')
