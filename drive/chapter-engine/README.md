@@ -12,6 +12,7 @@
 | `tools/chapgen.py` | HTML 생성 도우미 (`unit`, `proof`, `table`, `code`, `fn`, `hl`, `v`, `frac`, 그림 함수, `build`) |
 | `tools/build_<단원>.py` | 단원 내용 (예: `build_greedy.py`) — 계산·추적 값은 여기서 코드로 검증한 뒤 넣는다 |
 | `tools/export_pdf.js` | HTML 과 같은 폴더에 PDF 저장, 넘친 쪽이 있으면 알려 줌 |
+| `tools/install_fonts.sh` | PDF 만들기 전 한 번 실행 — 글꼴 CDN 이 막힌 환경에서 대체 글꼴로 찍히는 것 방지 (확인: `pdffonts` 에 PretendardVariable) |
 
 ```
 cd drive/chapter-engine/tools
