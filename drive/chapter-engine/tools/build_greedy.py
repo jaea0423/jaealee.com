@@ -150,9 +150,9 @@ CH.append(('4', '강의실 배정', '10주차 1차시, example 3', [
  unit('greedy strategy 후보 (정답이 아니라 가능한 것을 생각)', f'''{table(['^번호', 'strategy', '판단'], [
    ['1', '소요시간이 적은 강의부터 배정', 'a 와, 붙어 있는 b, c 가 있을 때 겹치는 2개(b, c)를 고르는 것이 더 이득이어도 a 를 먼저 골라 b, c 를 못 고름 → 별로'],
    ['2', '빨리 시작하는 강의부터 배정', 'b, c, d 를 고를 수 있는데 먼저 오는 a 를 골라 버림 → 별로'],
-   ['3', '가장 적게 겹치는 강의부터 배정', f'강의별로 몇 개가 겹치는지 세서 배정{fn("확인 필요", "필기에는 3번이 왜 답이 아닌지가 없다. 일반적으로는 counterexample 가 있다 (10-1 정리 페이지의 보충 counterexample). 교수님 설명을 확인하면 추가한다.")}'],
+   ['3', '가장 적게 겹치는 강의부터 배정', f'강의별로 몇 개가 겹치는지 세서 배정 → 겹침이 가장 적은 강의가 답이 될 두 강의를 막는 counterexample 가 있음 → 별로{fn("보충", "판서에 없던 내용. 예: [0, 4], [4, 8], [8, 12], [12, 16] (최적 4개) + [7, 9] + [3, 5] 3개 + [11, 13] 3개 → 겹침이 가장 적은 [7, 9] (2개) 를 먼저 고르면 [4, 8], [8, 12] 를 못 써서 3개.")}'],
    ('sel', ['4', '빨리 끝나는 강의부터 배정', '남아 있는 시간이 많게 → 이 problem 의 답 (optimal 인 strategy)'])], ['10%', '34%', '56%'])}
- <p>1, 2번 strategy 는 counterexample 가 있기 때문에 별로이다.</p>
+ <p>1, 2, 3번 strategy 는 counterexample 가 있기 때문에 별로이다.</p>
  <div class="figrow"><figure>{fig_iv([(0, 5), (5, 10), (4, 6)], ['b', 'c', 'a'], bad=(2,), hi=10, W=330, title='1번 counterexample')}<figcaption>1번: a 를 고르면 1개, b, c 를 고르면 2개</figcaption></figure>
  <figure>{fig_iv([(0, 10), (1, 3), (4, 6), (7, 9)], ['a', 'b', 'c', 'd'], bad=(0,), hi=10, W=330, title='2번 counterexample')}<figcaption>2번: a 를 고르면 1개, b, c, d 를 고르면 3개</figcaption></figure></div>'''),
  unit('4번 strategy 의 algorithm', f'''{code('pseudocode', '빨리 끝나는 강의부터 배정', """
