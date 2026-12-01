@@ -24,9 +24,11 @@ assert sum(FREQ[x] * len(CODE[x]) for x in FREQ) == 230 and sum(FREQ.values()) =
 codes = list(CODE.values()); assert not any(p != q and q.startswith(p) for p in codes for q in codes)
 import heapq
 def merges(fr):
-    h = [(f, x) for x, f in fr.items()]; heapq.heapify(h); out = []
+    # 동점이면 새로 만든 node 를 먼저 꺼냄 (판서 tree 와 같은 모양) — key: (frequency, -만든 순서)
+    h = [(f, 0, x) for x, f in fr.items()]; heapq.heapify(h); out = []; t = 0
     while len(h) > 1:
-        a = heapq.heappop(h); b = heapq.heappop(h); out.append((a, b, a[0] + b[0])); heapq.heappush(h, (a[0] + b[0], a[1] + b[1]))
+        a = heapq.heappop(h); b = heapq.heappop(h); t += 1
+        out.append(((a[0], a[2]), (b[0], b[2]), a[0] + b[0], a[2] + b[2])); heapq.heappush(h, (a[0] + b[0], -t, a[2] + b[2]))
     return out
 M1 = merges(FREQ); assert [m[2] for m in M1] == [16, 25, 32, 57, 100]
 M2 = merges(dict(a=3, b=7, c=15, d=20, e=40, f=60)); assert [m[2] for m in M2] == [10, 25, 45, 85, 145]
@@ -197,20 +199,20 @@ CH.append(('5', 'example 4 : Huffman coding', '10주차 1, 2차시', [
  <li>variable-length: 1 bit 43번, 3 bit 41번 (13 + 12 + 16), 4 bit 16번 (9 + 7) → 43 + 123 + 64 = 230 bit<br>→ fixed-length 보다 유용{fn("판서 정정", "f 의 code 는 1100 (처음 판서 1110 은 오류, 뒤에서 1100 으로 다시 씀). 1110 이면 d(111) 가 앞부분이 되어 prefix-free 가 깨진다.")}</li></ul>'''),
  unit('prefix-free code', f'''<dl class="def"><dt>prefix-free</dt><dd>어떤 character 의 code 가 {hl('다른 character code 의 prefix(앞부분)가 아닌')} code</dd></dl>
  <p>problem 은 prefix-free code 를 찾으면서 전체 사용 bit 수를 어떻게 줄일지이다.</p>'''),
- unit('binary tree 로 나타내기', f'''<figure>{FIG_HT}</figure>
+ unit('binary tree 로 나타내기', f'''<figure>{FIG_HT}<figcaption>frequency 가 가장 적은 두 개씩 묶는 strategy (다음 쪽) 로 만든 tree</figcaption></figure>
  <ul class="dot"><li>root 에서 character 까지 온 길을 따라가면 code (예: e = 1101)</li>
  <li>{hl('leaf node 만 character')}와 1 : 1 로 대응<br>→ binary tree 를 만족하면 prefix-free 가 자동으로 만족{fn("판서 정정", "판서 tree 는 d 가 한 단계 깊게, d 의 frequency 가 15 로 적혀 있었다. d = 111 (depth 3), frequency 16.")}</li></ul>'''),
  unit('cost(T)', f'''<p>tree {T}, character {v('x')}, frequency {f_('x')}, bit 수 {d_('T', 'x')}<br>({d_('T', 'x')} = tree {T} 에서 {v('x')} 의 depth)</p>
  <div class="eq">{cost(T)} = <span class="sumb"><span>Σ</span><span>{v('x')}</span></span> {f_('x')} · {d_('T', 'x')}</div>
  <p>이 값을 {hl('minimize 하는 tree T')}가 우리가 찾는 variable-length code 이다.<br>example tree 의 cost = 230.</p>'''),
- unit('greedy strategy: frequency 가 가장 적은 두 개씩 묶기', f'''<ul class="dot"><li>frequency 의 ascending order 로 sort: f 7, e 9, c 12, b 13, d 16, a 43{fn("보충", "sort 는 안 해도 되지만 보기 쉽게 하기 위해서라고 하셨다.")}</li>
- <li>{hl('frequency 가 가장 적은 2개를 묶어')} tree 를 만들고, 묶은 것은 두 frequency 의 합으로 대표</li></ul>
- {table(['^step', '묶는 두 개', '^대표 frequency'], [[str(i + 1), f'{x[1]} ({x[0]}) + {y[1]} ({y[0]})', str(s)] for i, (x, y, s) in enumerate(M1)], ['15%', '55%', '30%'])}
- <ul class="dot"><li>묶은 순서대로 tree 를 만들면 앞 쪽의 tree (왼쪽 0, 오른쪽 1) → cost 가 minimum 인 binary tree {T} = 1 : 1 로 대응하는 code</li>
- <li>optimal tree 는 {hl('하나만 있는 것이 아님')} — 230 bit 가 optimal 인 것은 맞지만, 가지를 어디로 뻗느냐에 따라 tree 가 달라질 수 있음</li></ul>'''),
- unit('Huffman coding', f'''<p>위의 method 를 {hl('Huffman Coding')}이라고 한다. frequency 가 가장 많은 character 는 depth 를 가장 얕게 해서 사용하는 bit 수를 줄인다 → 전체 bit 수를 줄이는 것이 목표.</p>
+ unit('greedy strategy: frequency 가 가장 적은 두 개씩 묶기', f'''<p>frequency 의 ascending order 로 sort{fn("보충", "sort 는 안 해도 되지만 보기 쉽게 하기 위해서라고 하셨다.")}</p>
+ {table(['character'] + ['^' + x for x in sorted(FREQ, key=FREQ.get)], [['frequency'] + [str(FREQ[x]) for x in sorted(FREQ, key=FREQ.get)]], ['22%'] + ['13%'] * 6)}
+ <ul class="dot"><li>{hl('frequency 가 가장 적은 2개를 묶어')} tree 를 만들고, 묶은 것은 두 frequency 의 합으로 대표</li></ul>
+ {table(['^step', '묶는 두 개', '^대표 frequency'], [[str(i + 1), f'{x[1]}({x[0]}) + {y[1]}({y[0]})', f'{nm}({s})'] for i, (x, y, s, nm) in enumerate(M1)], ['15%', '55%', '30%'])}
+ <ul class="dot"><li>optimal tree 는 {hl('하나만 있는 것이 아님')} — 가지를 어디로 뻗느냐에 따라 tree 가 달라질 수 있음 (230 bit 가 optimal 인 것은 맞음)</li></ul>'''),
+ unit('Huffman coding', f'''<p>위의 method 를 {hl('Huffman Coding')}이라고 한다.<br>frequency 가 가장 많은 character 는 depth 를 가장 얕게 해서 사용하는 bit 수를 줄인다<br>→ 전체 bit 수를 줄이는 것이 목표.</p>
  <p>복습 example (10-2): a 3, b 7, c 15, d 20, e 40, f 60</p>
- {table(['^step', '묶는 두 개', '^대표 frequency'], [[str(i + 1), f'{x[1]} ({x[0]}) + {y[1]} ({y[0]})', str(s)] for i, (x, y, s) in enumerate(M2)], ['15%', '55%', '30%'])}'''),
+ {table(['^step', '묶는 두 개', '^대표 frequency'], [[str(i + 1), f'{x[1]}({x[0]}) + {y[1]}({y[0]})', f'{nm}({s})'] for i, (x, y, s, nm) in enumerate(M2)], ['15%', '55%', '30%'])}'''),
  unit('pseudocode', f'''{code('pseudocode', 'Huffman', """
 def Huffman(T):                 # T: binary tree (decode tree)
     while len(T) > 1:
