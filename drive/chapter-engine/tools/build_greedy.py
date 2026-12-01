@@ -246,8 +246,8 @@ def Huffman(T):                 # tree T 는 min heap tree 로 가정
    ('', '(3)', f'{f_("x")} − {f_("a")} ≤ 0', f'{v("x")} 는 frequency 가 가장 작은 character 이므로 {f_("x")} ≤ {f_("a")}'),
    ('', '', f'{d_("T", "x")} − {d_("T", "a")} ≤ 0', f'{v("a")} 는 가장 깊은 곳에 있으므로 {d_("T", "x")} ≤ {d_("T", "a")}'),
    ('', '', f'({mk(f_("x"), "b")} − {mk(f_("a"), "o")}) · {mk("(" + d_("T", "x") + " − " + d_("T", "a") + ")", "p")} ≥ 0<br>→ {cost(T)} − {cost(T + "′")} ≥ 0<br>→ {b_(cost(T + "′") + " ≤ " + cost(T))}', ''),
-   ('', '(4)', f'tree 의 cost 를 증가시키지 않고 {v("x")} 와 {v("a")} 를 바꿔 {v("x")} 를 가장 깊은 곳에 둘 수 있다<br>→ {T}′ 도 optimal{fn("판서 정정", "판서는 \"T′ 은 optimal 이 아님\" — cost 가 늘지 않으므로 T′ 도 optimal 이다.")}<br>→ 같은 method 로 {v("y")} 와 {v("b")} 를 바꾼 {T}<sup>*</sup> 도 optimal ({cost(T + "<sup>*</sup>")} ≤ {cost(T + "′")})', ''),
-   ('x', '모순', f'{T}<sup>*</sup> 은 {v("x")}, {v("y")} 를 가장 깊은 sibling 으로 갖는 optimal tree ↔ 그런 tree 가 하나도 없다는 가정', ''),
+   ('', '(4)', f'tree 의 cost 를 증가시키지 않고 {v("x")} 와 {v("a")} 를 바꿔 {v("x")} 를 가장 깊은 곳에 둘 수 있다<br>→ {T}′ 도 optimal{fn("판서 정정", "판서는 \"T′ 은 optimal 이 아님\" — cost 가 늘지 않으므로 T′ 도 optimal 이다.")}<br>→ 같은 method 로 {v("y")} 와 {v("b")} 를 바꾼 {T}″ 도 optimal ({cost(T + "″")} ≤ {cost(T + "′")})', ''),
+   ('x', '모순', f'{T}″ 은 {v("x")}, {v("y")} 를 가장 깊은 sibling 으로 갖는 optimal tree ↔ 그런 tree 가 하나도 없다는 가정', ''),
    ('ok', '결론', '명제가 참', '')])}'''),
  unit('귀납법의 틀', f'''<p>증명할 것: Huffman tree {T} 는 optimal decode tree 를 보장한다 (character 개수 {v('n')} 에 대한 귀납법).</p>
  {table(['단계', '내용'], [['1. 바닥 조건', f'{v("n")} = 2: Huffman tree 는 optimal 이다 (자명)'], ['2. 귀납 가정', f'{v("n")} &lt; {v("k")} 일 때 Huffman tree {T} 는 optimal 이라고 가정'], ['3. 귀납 단계', f'{v("n")} = {v("k")} 일 때 Huffman tree {T} 가 optimal 임을 증명 → 증명 완료']], ['22%', '78%'])}'''),
@@ -259,6 +259,7 @@ def Huffman(T):                 # tree T 는 min heap tree 로 가정
    ('', '(3)', f'= {mk("(" + f_("u") + " + " + f_("v") + ")" + d_("B", "u"), "p")} − {mk("(" + f_("u") + " + " + f_("v") + ")" + d_("B", "u"), "p")} + {mk("(" + f_("u") + " + " + f_("v") + ")", "b")}', '보라끼리 지워짐'),
    ('ok', '결과', f'= {f_("u")} + {f_("v")}', 'sibling 두 leaf 를 합치면 cost 가 두 frequency 의 합만큼 줄어든다')])}'''),
  unit('귀납 3단계: n = k 일 때 Huffman tree T 는 optimal', f'''<figure>{FIG_T}</figure>
+ <p style="font-size:8.5pt;color:var(--ink2)">※ 보조 명제의 T, T′, T″ 과는 별개 — 기호는 증명마다 새로 정함</p>
  <p>보조 명제 2 를 적용하면 {cost(T)} − {cost(T + "′")} = {f_("x")} + {f_("y")}, 즉 {hl(f'{cost(T + "′")} = {cost(T)} − {f_("x")} − {f_("y")}')}</p>
  {proof('귀류법', [
    ('as', '가정', f'{T} 가 optimal 이 아니다 → 다른 optimal tree {T}″ 이 있다: {cost(T + "″")} &lt; {cost(T)}', ''),
