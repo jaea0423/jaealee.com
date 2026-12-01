@@ -110,9 +110,9 @@ CH.append(('2', 'example 1 : 거스름돈', '9주차 2차시', [
 # 3 ──────────────────────────────
 CH.append(('3', 'example 2 : 하루에 할 수 있는 일의 개수', '9주차 2차시', [
  unit('', f'''<dl class="def"><dt>problem</dt><dd>하루에 할 수 있는 {hl('일의 개수를 최대')}로</dd>
- <dt>input</dt><dd>일들의 소요시간 list {v('A')}, 하루에 일하는 시간 {T}</dd>
+ <dt>input</dt><dd>일들의 소요시간 list {v('A')}<br>하루에 일하는 시간 {T}</dd>
  <dt>output</dt><dd>하루에 할 수 있는 일의 최대 개수</dd>
- <dt>example</dt><dd>input: 일 5개의 소요시간 {v('A')} = [2, 1, 4, 6, 3], 하루에 일하는 시간 {T} = 9</dd>
+ <dt>example</dt><dd>input: 일 5개의 소요시간 {v('A')} = [2, 1, 4, 6, 3]<br>하루에 일하는 시간 {T} = 9</dd>
  <dt>strategy</dt><dd>{hl('소요시간이 적은 일부터')} 하기</dd></dl>'''),
  unit('동작', f'''<figure>{fig_jobs()}</figure>
  <ul class="dot"><li>{hl('optimal solution = 3개')}</li>
@@ -135,7 +135,7 @@ trace = [(('sel' if ok else ''), [str(i), str(s), f'{k_}번, {fk}', '≤ → 배
 trace = [(c, r) if c else r for c, r in trace]
 CH.append(('4', 'example 3 : 강의실 배정', '10주차 1차시', [
  unit('', f'''<dl class="def"><dt>problem</dt><dd>한 강의실에 배정할 수 있는 {hl('강의의 개수를 최대')}로</dd>
- <dt>input</dt><dd>강의별 시작 시간 list S, 끝 시간 list F (i 번째 강의 = S[i] ~ F[i])</dd>
+ <dt>input</dt><dd>강의별 시작 시간 list S<br>끝 시간 list F (i 번째 강의 = S[i] ~ F[i])</dd>
  <dt>output</dt><dd>겹치지 않게 배정할 수 있는 강의의 최대 개수</dd>
  <dt>example</dt><dd>input: 강의 11개 (아래 표)</dd>
  <dt>strategy</dt><dd>{hl('빨리 끝나는 강의부터')} 배정</dd></dl>
