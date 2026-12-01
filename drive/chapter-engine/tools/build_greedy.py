@@ -53,8 +53,8 @@ HT_E = [('r', 'a', '0'), ('r', 'n57', '1'), ('n57', 'n25', '0'), ('n57', 'n32', 
         ('n32', 'n16', '0'), ('n32', 'd', '1'), ('n16', 'f', '0'), ('n16', 'e', '1')]
 FIG_HT = fig_tree(HT_N, HT_E, W=690, Hh=285, title='Huffman tree: 왼쪽 0, 오른쪽 1, 네모 = 문자(leaf)')
 
-FIG_L1 = fig_pair(('T (가정한 optimal tree)', deep_pair(200, 10, 180, 'a', 'b', 'x') + [('note', 170, 92, '…'), ('leaf', 120, 125, 'y')]),
-                  ('T′ (x ↔ a 교환)', deep_pair(540, 10, 180, 'x', 'b', 'a') + [('leaf', 460, 125, 'y')]), 'x ↔ a', '보조 명제 1: x 와 a 의 자리 교환')
+FIG_L1 = fig_pair(('T (가정한 optimal tree)', deep_pair(200, 10, 180, 'a', 'b', 'x') + [('leaf', 192, 80, 'y')]),
+                  ('T′ (x ↔ a 교환)', deep_pair(540, 10, 180, 'x', 'b', 'a') + [('leaf', 532, 80, 'y')]), 'x ↔ a', '보조 명제 1: x 와 a 의 자리 교환')
 FIG_L2 = fig_pair(('B (문자 n 개)', deep_pair(170, 10, 180, 'u', 'v')),
                   ('B′ (문자 n − 1 개)', [('leaf', 510, 150, 'w')]), 'u, v → w', '보조 명제 2: sibling u, v 를 w 하나로')
 FIG_T = fig_pair(('T (Huffman tree)', deep_pair(170, 10, 180, 'x', 'y')),
@@ -231,7 +231,7 @@ def Huffman(T):                 # tree T 는 min heap tree 로 가정
  <li>∴ {hl(f'{v("T")}({v("n")}) = O({v("n")} log {v("n")})')}</li></ul>'''),
  unit('증명하려는 것', f'''<p>Huffman coding 의 greedy strategy 가 optimal 인가<br>→ Huffman coding 의 결과 {T} 는 {hl('항상 optimal decode tree 이다')}<br>(정확히는 optimal decode tree 중 하나 — 여러 개일 수 있음)</p>'''),
  unit('보조 명제 1', f'''<dl class="def"><dt>명제</dt><dd>frequency 가 가장 작은 두 character {v('x')}, {v('y')} 를 {hl('가장 깊은 곳에 sibling node 로 갖는 optimal decode tree 가 항상 존재')}한다.</dd></dl>
- <figure>{FIG_L1}<figcaption>가장 깊은 sibling a, b 는 x, y 가 아님 → x 와 a 의 자리를 바꾼 tree T′</figcaption></figure>
+ <figure>{FIG_L1}</figure>
  {proof('보조 명제 1의 증명 (귀류법)', [
    ('as', '가정', f'명제의 부정: 그런 optimal tree 가 하나도 존재하지 않는다 → optimal tree {T} 에서 가장 깊은 sibling {v("a")}, {v("b")} 는 {v("x")}, {v("y")} 가 아니고, {v("x")} 는 중간 어딘가에 있음', ''),
    ('', '(1)', f'{T} 에서 {v("x")} 와 {v("a")} 의 위치를 바꾼 tree 를 {T}′ 이라 하자', f'달라진 것은 {v("x")} 와 {v("a")} 뿐 → 나머지 leaf 의 cost 는 같으므로 {v("x")}, {v("a")} 만 비교'),
