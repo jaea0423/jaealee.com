@@ -195,12 +195,11 @@ CH.append(('5', 'example 4 : Huffman coding', '10주차 1, 2차시', [
  {table(['character', '^frequency', '^fixed-length (3 bit)', '^variable-length', '^bit 수', '^frequency × bit'], crow + [('tot', ['total', '100', '300 bit', '', '', hl('230 bit')])], ['14%', '14%', '20%', '18%', '14%', '20%'])}
  <ul class="dot"><li>character 6개 → 3 bit 필요 (~2<sup>3</sup> 개를 표현하는 것이 3 bit) → fixed-length: 100 × 3 = 300 bit</li>
  <li>variable-length: 1 bit 43번, 3 bit 41번 (13 + 12 + 16), 4 bit 16번 (9 + 7) → 43 + 123 + 64 = 230 bit<br>→ fixed-length 보다 유용{fn("판서 정정", "f 의 code 는 1100 (처음 판서 1110 은 오류, 뒤에서 1100 으로 다시 씀). 1110 이면 d(111) 가 앞부분이 되어 prefix-free 가 깨진다.")}</li></ul>'''),
- unit('prefix-free code', f'''<p>더 줄이려고 0, 1, 00, 01, 10, 11 로 배정하면 안 된다. 예를 들어 00101100 이 입력되면 앞의 00 을 aa 로 읽을지 c 로 읽을지 컴퓨터가 구분할 수 없다.</p>
- <dl class="def"><dt>prefix-free</dt><dd>어떤 character 의 code 가 {hl('다른 character code 의 prefix(앞부분)가 아닌')} code</dd></dl>
+ unit('prefix-free code', f'''<dl class="def"><dt>prefix-free</dt><dd>어떤 character 의 code 가 {hl('다른 character code 의 prefix(앞부분)가 아닌')} code</dd></dl>
  <p>problem 은 prefix-free code 를 찾으면서 전체 사용 bit 수를 어떻게 줄일지이다.</p>'''),
- unit('binary tree 로 나타내기', f'''<figure>{FIG_HT}<figcaption>왼쪽 가지 0, 오른쪽 가지 1 — 네모(leaf) = character, 동그라미 = internal node</figcaption></figure>
+ unit('binary tree 로 나타내기', f'''<figure>{FIG_HT}</figure>
  <ul class="dot"><li>root 에서 character 까지 온 길을 따라가면 code (예: e = 1101)</li>
- <li>{hl('leaf node 만 character')}와 1 : 1 로 대응시키므로, 그 과정의 internal node 는 character 가 아님 → 어떤 code 도 다른 code 의 prefix 가 될 수 없음 → binary tree 를 만족하면 prefix-free 가 자동으로 만족{fn("판서 정정", "판서 tree 는 d 가 한 단계 깊게, d 의 frequency 가 15 로 적혀 있었다. d = 111 (depth 3), frequency 16.")}</li></ul>'''),
+ <li>{hl('leaf node 만 character')}와 1 : 1 로 대응<br>→ binary tree 를 만족하면 prefix-free 가 자동으로 만족{fn("판서 정정", "판서 tree 는 d 가 한 단계 깊게, d 의 frequency 가 15 로 적혀 있었다. d = 111 (depth 3), frequency 16.")}</li></ul>'''),
  unit('cost(T)', f'''<p>character {v('x')}, frequency {f_('x')}, bit 수 {d_('T', 'x')} (= tree {T} 에서 {v('x')} 의 depth)</p>
  <div class="eq">{cost(T)} = <span class="sum">Σ<sub>{v('x')}</sub></span> {f_('x')} · {d_('T', 'x')}</div>
  <p>이 값을 {hl('minimize 하는 tree T')}가 우리가 찾는 variable-length code 이다. example tree 의 cost = 230.</p>'''),
