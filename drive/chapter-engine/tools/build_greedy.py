@@ -57,9 +57,9 @@ FIG_HT = fig_tree(HT_N, HT_E, W=690, Hh=285, title='Huffman tree: 왼쪽 0, 오�
 FIG_L1 = fig_pair(('T (가정한 optimal tree)', deep_pair(200, 10, 180, 'a', 'b') + [('leaf', 130, 105, 'x'), ('leaf', 192, 78, 'y')]),
                   ('T′ (x ↔ a 교환)', deep_pair(540, 10, 180, 'x', 'b') + [('leaf', 470, 105, 'a'), ('leaf', 532, 78, 'y')]), 'x ↔ a', '보조 명제 1: x 와 a 의 자리 교환')
 FIG_L2 = fig_pair(('B (character n 개)', deep_pair(170, 10, 180, 'u', 'v')),
-                  ('B′ (character n − 1 개)', [('leaf', 510, 190, 'w')]), 'u, v → w', '보조 명제 2: sibling u, v 를 w 하나로')
+                  ('B′ (character n − 1 개)', [('leaf', 510, 190, 'w')]), 'u, v 를 w 로 합침', '보조 명제 2: sibling u, v 를 w 하나로')
 FIG_T = fig_pair(('T (Huffman tree)', deep_pair(170, 10, 180, 'x', 'y')),
-                 ('T′ = T − {x, y}', [('leaf', 510, 190, 'z')]), 'x, y → z', 'Huffman tree T 와 T′')
+                 ('T′ = T − {x, y}', [('leaf', 510, 190, 'z')]), 'x, y 를 z 로 합침', 'Huffman tree T 와 T′')
 
 X, Y, T = v('X'), v('Y'), v('T')
 a = lambda i: sb('a', i); b = lambda i: sb('b', i)
@@ -258,7 +258,7 @@ def Huffman(T):                 # tree T 는 min heap tree 로 가정
    ('', '(2)', f'= {f_("u")}{d_("B", "u")} + {f_("v")}{mk(d_("B", "u"), "g")} − {mk("(" + f_("u") + " + " + f_("v") + ")", "g")}{mk("(" + d_("B", "u") + " − 1)", "g")}{fn("판서 정정", "판서의 d<sub>B′</sub>(u) − 1 은 d<sub>B</sub>(u) − 1 (w 는 u 보다 한 칸 위).")}', f'sibling 이므로 {d_("B", "v")} = {d_("B", "u")}, parent 이므로 {d_("B′", "w")} = {d_("B", "u")} − 1, {f_("w")} = {f_("u")} + {f_("v")}'),
    ('', '(3)', f'= {mk("(" + f_("u") + " + " + f_("v") + ")" + d_("B", "u"), "p")} − {mk("(" + f_("u") + " + " + f_("v") + ")" + d_("B", "u"), "p")} + {mk("(" + f_("u") + " + " + f_("v") + ")", "b")}', '보라끼리 지워짐'),
    ('ok', '결과', f'= {f_("u")} + {f_("v")}', 'sibling 두 leaf 를 합치면 cost 가 두 frequency 의 합만큼 줄어든다')])}'''),
- unit('귀납 3단계: n = k 일 때 Huffman tree T 는 optimal', f'''<figure>{FIG_T}<figcaption>T 의 가장 깊은 곳의 x, y 를 빼고 parent z 를 leaf 로 둔 tree T′ (character k − 1 개)</figcaption></figure>
+ unit('귀납 3단계: n = k 일 때 Huffman tree T 는 optimal', f'''<figure>{FIG_T}</figure>
  <p>보조 명제 2 를 적용하면 {cost(T)} − {cost(T + "′")} = {f_("x")} + {f_("y")}, 즉 {hl(f'{cost(T + "′")} = {cost(T)} − {f_("x")} − {f_("y")}')}</p>
  {proof('귀류법', [
    ('as', '가정', f'{T} 가 optimal 이 아니다 → 다른 optimal tree {T}″ 이 있다: {cost(T + "″")} &lt; {cost(T)}', ''),
