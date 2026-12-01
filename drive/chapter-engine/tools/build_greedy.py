@@ -53,9 +53,9 @@ HT_E = [('r', 'a', '0'), ('r', 'n57', '1'), ('n57', 'n25', '0'), ('n57', 'n32', 
         ('n32', 'n16', '0'), ('n32', 'd', '1'), ('n16', 'f', '0'), ('n16', 'e', '1')]
 FIG_HT = fig_tree(HT_N, HT_E, W=690, Hh=285, title='Huffman tree: 왼쪽 0, 오른쪽 1, 네모 = 문자(leaf)')
 
-# 가장 깊지 않은 leaf 는 삼각형 옆변 위에 (아래로 더 내려가는 것이 없음)
-FIG_L1 = fig_pair(('T (가정한 optimal tree)', deep_pair(200, 10, 180, 'a', 'b') + [('leaf', 105, 100, 'x'), ('leaf', 221, 80, 'y')]),
-                  ('T′ (x ↔ a 교환)', deep_pair(540, 10, 180, 'x', 'b') + [('leaf', 445, 100, 'a'), ('leaf', 561, 80, 'y')]), 'x ↔ a', '보조 명제 1: x 와 a 의 자리 교환')
+# 가장 깊지 않은 leaf (x, y) 는 삼각형 안 중간 어딘가에
+FIG_L1 = fig_pair(('T (가정한 optimal tree)', deep_pair(200, 10, 180, 'a', 'b') + [('leaf', 130, 105, 'x'), ('leaf', 192, 78, 'y')]),
+                  ('T′ (x ↔ a 교환)', deep_pair(540, 10, 180, 'x', 'b') + [('leaf', 470, 105, 'a'), ('leaf', 532, 78, 'y')]), 'x ↔ a', '보조 명제 1: x 와 a 의 자리 교환')
 FIG_L2 = fig_pair(('B (문자 n 개)', deep_pair(170, 10, 180, 'u', 'v')),
                   ('B′ (문자 n − 1 개)', [('leaf', 510, 178, 'w')]), 'u, v → w', '보조 명제 2: sibling u, v 를 w 하나로')
 FIG_T = fig_pair(('T (Huffman tree)', deep_pair(170, 10, 180, 'x', 'y')),
