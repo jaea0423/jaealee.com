@@ -211,22 +211,25 @@ CH.append(('5', 'example 4 : Huffman coding', '10주차 1, 2차시', [
  {table(['^step', '묶는 두 개', '^대표 frequency'], [[str(i + 1), f'{x[1]}({x[0]}) + {y[1]}({y[0]})', f'{nm}({s})'] for i, (x, y, s, nm) in enumerate(M1)], ['15%', '55%', '30%'])}
  <ul class="dot"><li>optimal tree 는 {hl('하나만 있는 것이 아님')} — 가지를 어디로 뻗느냐에 따라 tree 가 달라질 수 있음 (230 bit 가 optimal 인 것은 맞음)</li></ul>'''),
  unit('Huffman coding', f'''<p>위의 method 를 {hl('Huffman Coding')}이라고 한다.<br>frequency 가 가장 많은 character 는 depth 를 가장 얕게 해서 사용하는 bit 수를 줄인다<br>→ 전체 bit 수를 줄이는 것이 목표.</p>
- <p>복습 example (10-2): a 3, b 7, c 15, d 20, e 40, f 60</p>
+ <p>example: a(3), b(7), c(15), d(20), e(40), f(60)</p>
  {table(['^step', '묶는 두 개', '^대표 frequency'], [[str(i + 1), f'{x[1]}({x[0]}) + {y[1]}({y[0]})', f'{nm}({s})'] for i, (x, y, s, nm) in enumerate(M2)], ['15%', '55%', '30%'])}'''),
  unit('pseudocode', f'''{code('pseudocode', 'Huffman', """
-def Huffman(T):                 # T: binary tree (decode tree)
-    while len(T) > 1:
-        x = extract_min(T)      # T 에서 frequency 가 가장 적은 node 를 뺌
-        y = extract_min(T)
-        z = Node(left = x, right = y)
-        f(z) = f(x) + f(y)      # f(): frequency
-        insert(T, z)            # 새로 만든 node 를 tree 에 넣음
-    return T""")}
- {table(['함수', '동작 (T 를 min heap 으로 생각)', '^시간'], [
-   ['extract_min(T)', 'root(가장 작은 node)를 꺼내고, 마지막 node 를 root 로 옮겨 root 부터 heapify_down', f'O({v("h")}) = O(log {v("n")})'],
-   ['insert(T, z)', 'z 를 T 의 마지막 node 자리에 두고 heapify_up', f'O({v("h")}) = O(log {v("n")})']], ['20%', '58%', '22%'])}
- <ul class="dot"><li>min heap: parent node 가 child 보다 작은 binary tree → root 가 가장 작음</li>
- <li>while 을 {v('n')} 번 수행{fn("보충", "정확히는 묶을 때마다 node 가 1개씩 줄어 n − 1 번 반복한다. Big-O 는 같다.")} × 한 번에 O(log {v('n')}) → 전체 {hl(f'O({v("n")} log {v("n")})')}</li></ul>'''),
+def Huffman(T):                 # T: 아직 묶지 않은 node 들의 min heap
+                                #    (처음에는 character 들, frequency 기준)
+    while len(T) > 1:           # node 가 1개 남을 때까지 반복
+        x = extract_min(T)      # frequency 가 가장 적은 node 를 꺼냄
+        y = extract_min(T)      # 그다음으로 적은 node 를 꺼냄
+        z = Node(left = x,      # x, y 를 자식으로 하는 새 node z
+                 right = y)     # (먼저 꺼낸 x 가 왼쪽)
+        f(z) = f(x) + f(y)      # z 의 frequency = 두 frequency 의 합
+        insert(T, z)            # z 를 다시 heap 에 넣음
+    return T                    # 남은 1개 = 완성된 decode tree 의 root""")}
+ {table(['함수', '동작 (tree T 를 min heap 으로 생각)', '^T(n)'], [
+   ['extract_min(T)', 'root(가장 작은 node)를 꺼내고, 마지막 node 를 root 로 옮겨 root 부터 heapify_down', f'O(log {v("n")})'],
+   ['insert(T, z)', 'z(새로 만든 node) 를 tree T 의 마지막 node 자리에 두고 heapify_up', f'O(log {v("n")})']], ['20%', '58%', '22%'])}
+ <ul class="dot"><li>min heap: parent node 가 child 보다 작은 binary tree (root 가 가장 작음)</li>
+ <li>while 문 {v('n')} 번 반복{fn("보충", "정확히는 묶을 때마다 node 가 1개씩 줄어 n − 1 번 반복한다. Big-O 는 같다.")} × O(log {v('n')})</li>
+ <li>∴ {hl(f'{v("T")}({v("n")}) = O({v("n")} log {v("n")})')}</li></ul>'''),
  unit('증명하려는 것', f'''<p>Huffman coding 의 greedy strategy 가 optimal 인가: Huffman coding 의 결과 {T} 가 {hl('optimal decode tree 를 무조건 찾는다')} (정확히는 optimal decode tree 중 하나 — 여러 개일 수 있음).</p>
  <p>증명은 보조 명제 2개를 먼저 보이고, 귀납법 안에서 귀류법을 쓴다.</p>'''),
  unit('보조 명제 1', f'''<dl class="def"><dt>명제</dt><dd>frequency 가 가장 작은 두 character {v('x')}, {v('y')} 를 {hl('가장 깊은 곳에 sibling node 로 갖는 optimal decode tree 가 항상 존재')}한다.</dd></dl>
