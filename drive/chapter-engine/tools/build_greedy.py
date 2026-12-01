@@ -77,7 +77,7 @@ CH.append(('1', 'Greedy Method 와 귀류법', '9주차 2차시', [
  unit('greedy 로 푸는 순서', f'''<ol class="num">
    <li>greedy strategy 를 먼저 유추한다{fn('주의', '시험에는 greedy strategy 를 찾아내라는 problem 이 나오지 않는다. strategy 가 주어졌다고 가정하고, 그 동작을 이해하고 귀류법으로 참임을 증명하는 과정을 알면 된다. (교수님, 11/5)')}</li>
    <li>그 strategy 로 답을 구한다.</li>
-   <li>선택한 strategy 가 {hl('항상 optimal solution 을 보장')}한다는 것을 증명해야 그 method 가 optimal 이라고 말할 수 있다. 증명에는 주로 {hl('귀류법')}을 쓴다 (Huffman coding 은 귀납법 안에서 귀류법).</li></ol>'''),
+   <li>선택한 strategy 가 {hl('항상 optimal solution 을 보장')}한다는 것을 증명해야 그 method 가 optimal 이라고 말할 수 있다.<br>증명에는 주로 {hl('귀류법')}을 쓴다 (Huffman coding 은 귀납법 안에서 귀류법).</li></ol>'''),
  unit('', f'''<div class="pre"><div class="pre-h">선수 지식: 귀류법</div>
    <p><b>귀류법</b>(proof by contradiction): 어떤 명제가 참임을 증명하고 싶을 때, 결론을 부정해서 모순이 발생함을 보임으로써 간접적으로 그 결론이 성립함을 보이는 method</p>
    <p>결론 부정 (가정) → 전개 → 모순 → 가정이 틀림 → 결론 참</p>
@@ -96,14 +96,14 @@ CH.append(('2', 'example 1 : 거스름돈', '9주차 2차시', [
  unit('', f'''<dl class="def"><dt>problem</dt><dd>거스름돈을 동전 1원, 10원, 50원, 100원으로 거슬러 줄 때 {hl('동전의 개수를 최소화')}</dd>
  <dt>input</dt><dd>거슬러 줄 금액</dd>
  <dt>output</dt><dd>동전의 최소 개수</dd>
- <dt>example</dt><dd>368원</dd>
+ <dt>example</dt><dd>input: 368원</dd>
  <dt>strategy</dt><dd>{hl('가장 큰 단위 동전부터')} 거슬러 주기</dd></dl>'''),
  unit('동작', table(['동전', '^개수', '^남은 금액'], [['100원', '3', '368원 → 68원'], ['50원', '1', '68원 → 18원'], ['10원', '1', '18원 → 8원'], ['1원', '8', '8원 → 0원'], ('tot', ['합계', hl('13개'), ''])], ['40%', '30%', '30%'])),
  unit('optimal 인 이유', f'''<ul class="dot"><li>100원은 100원 동전 1개로 표현 가능 → 더 작은 1원, 10원, 50원으로 1개보다 적게 100원을 만들 수 있을까? → No</li>
  <li>50원은 50원 동전 1개로 표현 가능 → 더 작은 1원, 10원으로 1개보다 적게 50원을 만들 수 있을까? → No</li>
  <li>이유: {hl('1, 10, 50 이 100 의 약수')}이고, {hl('1, 10 이 50 의 약수')}이기 때문 (50 은 1, 10 의 배수, 10 은 1 의 배수){fn('보충', '수업에서는 당연하다고 보고 증명을 생략했다.')}</li></ul>'''),
- unit('greedy 가 틀리는 예', f'''<p>동전 단위가 1원, 5원, 7원이고 금액이 10원일 때 (동전 단위가 바뀐 다른 problem)</p>
- {table(['method', '동전', '^개수'], [('bad', ['greedy (큰 것부터)', '7원 1개 + 1원 3개', '4']), ['optimal', '5원 2개', '2']], ['40%', '40%', '20%'])}
+ unit('greedy 가 틀리는 예', f'''<p>동전 단위가 1원, 5원, 7원이고 금액이 10원일 때</p>
+ {table(['method', '동전', '^개수'], [('bad', ['greedy', '7원 1개 + 1원 3개', '4']), ['optimal', '5원 2개', '2']], ['40%', '40%', '20%'])}
  <p>1원, 5원이 7원의 {hl('약수가 아니기 때문')}에 큰 것부터 고르는 strategy 가 틀린다.</p>'''),
 ]))
 
@@ -112,12 +112,11 @@ CH.append(('3', 'example 2 : 하루에 할 수 있는 일의 개수', '9주차 2
  unit('', f'''<dl class="def"><dt>problem</dt><dd>하루에 할 수 있는 {hl('일의 개수를 최대')}로</dd>
  <dt>input</dt><dd>일들의 소요시간 list {v('A')}, 하루에 일하는 시간 {T}</dd>
  <dt>output</dt><dd>하루에 할 수 있는 일의 최대 개수</dd>
- <dt>example</dt><dd>일 5개의 소요시간 {v('A')} = [2, 1, 4, 6, 3] (시간 단위, 주어짐), 하루에 일하는 시간 {T} = 9</dd>
- <dt>strategy</dt><dd>{hl('소요시간이 적은 일부터')} 하기 (최대한 많은 개수를 해야 하므로)</dd></dl>'''),
+ <dt>example</dt><dd>input: 일 5개의 소요시간 {v('A')} = [2, 1, 4, 6, 3], 하루에 일하는 시간 {T} = 9</dd>
+ <dt>strategy</dt><dd>{hl('소요시간이 적은 일부터')} 하기</dd></dl>'''),
  unit('동작', f'''<figure>{fig_jobs()}</figure>
- <ul class="dot"><li>1 + 2 + 3 + 4 에서 4 는 불가능 (하루 9시간을 넘어감) → 1 + 2 + 3 만 가능 → {hl('optimal solution 은 3개')}</li>
- <li>다른 것도 가능: 1 + 3 + 4 = 8시간, 1 + 2 + 4 = 7시간 → 그래도 일의 개수는 3개</li>
- <li>일의 시간이 아니라 일의 최대 개수가 중요</li></ul>'''),
+ <ul class="dot"><li>{hl('optimal solution = 3개')}</li>
+ <li>다른 것도 가능: 1 + 3 + 4 등 (일의 시간이 아니라 일의 최대 개수가 중요)</li></ul>'''),
  unit('optimality 증명 (귀류법)', f'''<p>strategy: 적게 걸리는 일부터 센다. greedy 로 가능한 일 3개를 {a(1)}, {a(2)}, {a(3)}, 그다음으로 짧은 일을 {a(4)} 라고 하자.</p>
  {proof('적게 걸리는 일부터 하는 strategy 는 optimal 이다', [
    ('as', '가정', f'greedy strategy 로 나온 답이 optimal solution 이 아니다 → optimal solution 을 {b(1)}, {b(2)}, {b(3)}, {b(4)} 라고 하자 (3개보다 더 있음, ascending order){fn("보충", "optimal 이 아니다 = 3개보다 많다 = 4개 이상. 5개 이상이어도 그중 4개만 떼어 내면 여전히 T 안에 들어가므로, 4개로 모순을 보이면 그 이상도 모두 불가능하다.")}', f'{a(1)}, {a(2)}, {a(3)} 이 {b(1)} ~ {b(4)} 가 아니다'),
