@@ -69,21 +69,19 @@ CH = []
 
 # 1 ──────────────────────────────
 CH.append(('1', 'Greedy Method 와 귀류법', '9주차 2차시', [
- unit('', f'''<dl class="def"><dt>greedy method (그리디 방법)</dt><dd>현재 상태에서 {hl('가장 좋은(탐욕스러운) choice')}(= greedy strategy, 전략)를 {hl('반복')}해서 solution(해, 답)을 구성하는 method(방법)</dd>
- <dt>greedy</dt><dd>탐욕스러운</dd></dl>'''),
- unit('지금까지 배운 method 와 비교', table(['method', '방식', '특징'], [
-   ['Divide and Conquer (분할 정복)', '큰 problem → 작은 problem 으로 나눠 recursive call', 'call 때 같은 것을 다시 계산 → 비효율'],
-   ['Dynamic Programming (동적 계획법)', '큰 → 작은 problem 은 같음, 작은 problem 의 답을 DP table 에 저장 후 다시 사용', '다시 계산하지 않음 → 비효율 줄임'],
-   ['Greedy Method (그리디 방법)', '현재 상태에서 가장 좋은 choice 를 반복', 'choice 를 되돌리지 않음 → optimal 이라는 증명 필요']], ['30%', '40%', '30%'])),
+ unit('', f'''<dl class="def"><dt>greedy method</dt><dd>현재 상태에서 {hl('가장 좋은(greedy) choice')}(= greedy strategy)를 {hl('반복')}해서 solution 을 구성하는 method</dd></dl>'''),
+ unit('지금까지 배운 method 와 비교', table(['method', 'approach', 'feature'], [
+   ['Divide and Conquer', '큰 problem → 작은 problem 으로 나눠 recursive call', 'call 때 같은 것을 다시 계산 → 비효율'],
+   ['Dynamic Programming', 'DC + 작은 problem 의 답을 DP table 에 저장 후 다시 사용', '다시 계산하지 않음 → 비효율 줄임'],
+   ['Greedy Method', '현재 상태에서 가장 좋은 choice 를 반복', 'choice 를 되돌리지 않음<br>→ optimal 이라는 증명 필요']], ['30%', '40%', '30%'])),
  unit('greedy 로 푸는 순서', f'''<ol class="num">
-   <li>greedy strategy 를 먼저 유추한다: 어떤 choice 가 optimal 일까?{fn('주의', '시험에는 greedy strategy 를 찾아내라는 problem 이 나오지 않는다. strategy 가 주어졌다고 가정하고, 그 동작을 이해하고 귀류법으로 참임을 증명하는 과정을 알면 된다. (교수님, 11/5)')}</li>
+   <li>greedy strategy 를 먼저 유추한다{fn('주의', '시험에는 greedy strategy 를 찾아내라는 problem 이 나오지 않는다. strategy 가 주어졌다고 가정하고, 그 동작을 이해하고 귀류법으로 참임을 증명하는 과정을 알면 된다. (교수님, 11/5)')}</li>
    <li>그 strategy 로 답을 구한다.</li>
    <li>선택한 strategy 가 {hl('항상 optimal solution 을 보장')}한다는 것을 증명해야 그 method 가 optimal 이라고 말할 수 있다. 증명에는 {hl('귀류법')}을 쓴다.</li></ol>'''),
- unit('', f'''<div class="pre"><div class="pre-h">선수 지식: 귀류법 <span>시험 범위가 아니라 greedy 증명을 이해하기 위한 도구</span></div>
+ unit('', f'''<div class="pre"><div class="pre-h">선수 지식: 귀류법</div>
    <p><b>귀류법</b>(proof by contradiction): 어떤 명제가 참임을 증명하고 싶을 때, 결론을 부정해서 모순이 발생함을 보임으로써 간접적으로 그 결론이 성립함을 보이는 method</p>
    <p>결론 부정 (가정) → 전개 → 모순 → 가정이 틀림 → 결론 참</p>
-   <p>greedy 증명에서 가정은 "greedy strategy 로 구한 해는 optimal 이 아니다".{fn('보충', '"P 이면 Q" 를 증명할 때 P(이 strategy 로 답을 구했다)는 그대로 두고 Q(optimal 이다)만 부정한다 (P ∧ ¬Q). strategy 까지 부정하면 다른 명제가 된다.')}</p>
-   <p><b>유리수</b>: 분수 {frac(v('n'), v('m'))} 로 나타낼 수 있는 수 ({v('n')}, {v('m')} 은 자연수, 서로소) &nbsp; <b>무리수</b>: 분수로 나타낼 수 없는 수 &nbsp; <b>서로소</b>: 약분이 안 되는 수 (최대공약수 1)</p>
+   <p>greedy 증명에서의 가정 : "greedy strategy 로 구한 해는 optimal 이 아니다"{fn('보충', '"P 이면 Q" 를 증명할 때 P(이 strategy 로 답을 구했다)는 그대로 두고 Q(optimal 이다)만 부정한다 (P ∧ ¬Q). strategy 까지 부정하면 다른 명제가 된다.')}</p>
    {proof('예: √2 는 무리수이다', [
      ('as', '가정', f'√2 는 유리수이다 → √2 = {frac(v("n"), v("m"))} ({v("n")}, {v("m")} 은 자연수, 최대공약수 1)', '결론을 부정'),
      ('', '전개', f'2{v("m")}<sup>2</sup> = {v("n")}<sup>2</sup> → {v("n")}<sup>2</sup> 은 2의 배수 → {v("n")} 도 2의 배수', f'자연수를 제곱한 것이 2의 배수면 그 수도 2의 배수 ({v("n")} 은 자연수)'),
@@ -272,6 +270,5 @@ build(OUT, title='Greedy 개념노트', run='알고리즘 - 개념노트 - Greed
         ('진행', [('sort', '정렬'), ('ascending order', '오름차순'), ('recursive call', '재귀 호출'), ('step', '단계'), ('cost', '비용'), ('index', '인덱스')]),
         ('자료구조', [('tree', '트리'), ('binary tree', '이진 트리'), ('node', '노드'), ('root', '루트'), ('leaf', '리프'), ('internal node', '중간 노드'), ('parent · child', '부모 · 자식'), ('sibling', '형제'), ('depth', '깊이'), ('set', '집합'), ('list', '리스트')]),
         ('Huffman', [('Huffman coding', '허프만 코딩'), ('bit', '비트'), ('code', '코드'), ('fixed-length · variable-length', '고정 길이 · 가변 길이'), ('frequency', '빈도수'), ('pseudocode', '의사코드')]),
-        ('다른 기법', [('Divide and Conquer', '분할 정복'), ('Dynamic Programming (DP)', '동적 계획법')])],
-        note='한글 그대로: 문제 상황 단어 (거스름돈 · 동전 · 강의 · 강의실 · 일 · 소요시간 · 배정), 수학 용어 (자연수 · 유리수 · 무리수 · 약수 · 배수 · 최대공약수 · 서로소), 증명 용어 (명제 · 가정 · 결론 · 모순 · 귀류법 · 귀납법 · 교환 · 보조 명제).')))
+        ('다른 기법', [('Divide and Conquer (DC)', '분할 정복'), ('Dynamic Programming (DP)', '동적 계획법')])])))
 print('ok', OUT, len(FN), 'notes')

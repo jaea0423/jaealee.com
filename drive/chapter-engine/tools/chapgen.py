@@ -118,7 +118,7 @@ def build(out, *, title, run, kick, h1, h1_en, chapters, engine='../../../chapte
 def glossary(groups, note=''):
     """표지용 영문 용어 정리 — groups: [(묶음 이름, [(영어, 한글), ...]), ...]"""
     rows = ''.join(f'<div class="g"><b>{g}</b><span>' + ' · '.join(f'<i>{e}</i> {k}' for e, k in items) + '</span></div>' for g, items in groups)
-    return f'<div class="gloss"><p class="gh">본문에서 English 로 쓰는 용어 — 굵은 글씨가 본문 표기, 옆은 한글 뜻</p>{rows}' + (f'<p>{note}</p>' if note else '') + '</div>'
+    return f'<div class="gloss">{rows}' + (f'<p>{note}</p>' if note else '') + '</div>'
 
 
 # ── 정리노트 (summary.css · summary.js) ──
