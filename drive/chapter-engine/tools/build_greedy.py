@@ -131,13 +131,13 @@ CH.append(('3', 'example 2 : 하루에 할 수 있는 일의 개수', '9주차 2
 ]))
 
 # 4 ──────────────────────────────
-trace = [(('sel' if ok else ''), [str(i), str(s), str(k_), str(fk), f'{fk} ≤ {s}' if ok else f'{fk} &gt; {s}', '배정 (k = ' + str(i) + ')' if ok else '넘어감']) for (i, s, k_, fk, ok) in TRACE]
+trace = [('sel', ['0', str(S[0]), '—', '—', '—', 'assign (k = 0)'])] + [(('sel' if ok else ''), [str(i), str(s), str(k_), str(fk), 'True' if ok else 'False', f'assign (k = {i})' if ok else 'skip']) for (i, s, k_, fk, ok) in TRACE]
 trace = [(c, r) if c else r for c, r in trace]
 CH.append(('4', 'example 3 : 강의실 배정', '10주차 1차시', [
  unit('', f'''<dl class="def"><dt>problem</dt><dd>한 강의실에 배정할 수 있는 {hl('강의의 개수를 최대')}로</dd>
  <dt>input</dt><dd>강의별 시작 시간 list S<br>끝 시간 list F<br>(i 번째 강의 = S[i] ~ F[i])</dd>
  <dt>output</dt><dd>겹치지 않게 배정할 수 있는 강의의 최대 개수</dd>
- <dt>example</dt><dd>input: S = [{', '.join(map(str, S))}]<br>F = [{', '.join(map(str, F))}]</dd>
+ <dt>example</dt><dd>input: <span style="display:inline-block;vertical-align:top">S = [{', '.join(map(str, S))}]<br>F = [{', '.join(map(str, F))}]</span></dd>
  <dt>strategy</dt><dd>{hl('빨리 끝나는 강의부터')} 배정</dd></dl>
  {table(['i'] + [f'^{i}' for i in range(n)], [['S'] + [str(x) for x in S], ['F'] + [str(x) for x in F]], ['8%'] + ['8.36%'] * n)}'''),
  unit('수평선 위에 그리기', f'''<p>0 ~ 14 의 수평선 위에 강의를 선으로 나타낸다. 겹치는 강의만 층을 다르게 하고, 아래부터 채운다.</p>
@@ -164,16 +164,16 @@ CH.append(('4', 'example 3 : 강의실 배정', '10주차 1차시', [
 4. return len(L)                      # 강의 list 를 출력하고 싶다면 return L""")}
  <ul class="dot"><li>sort (optimal): O({v('n')} log {v('n')})</li>
  <li>∴ {hl(f'{v("T")}({v("n")}) = O({v("n")} log {v("n")})')}</li></ul>'''),
- unit('example 에 적용', f'''<p>0번부터 보면서, 마지막으로 배정한 강의가 끝나는 시간보다 뒤에 시작하는 강의를 고른다.</p>
- {table(['^i', '^S[i]', '^k', '^F[k]', '^F[k] ≤ S[i]', '^결과'], trace, ['12%', '12%', '12%', '12%', '24%', '28%'])}
- <figure>{fig_iv(list(zip(S, F)), [str(i) for i in range(n)], sel=set(L), title='고른 강의')}<figcaption>노랑 = 고른 강의 → L = [0, 3, 7, 10], len(L) = 4</figcaption></figure>'''),
- unit('optimality 증명 (귀류법)', f'''<p>greedy strategy 로 구한 solution: (0, 3, 7, 10)<br>강의는 끝나는 시간 순으로 정렬되어 있다.</p>
+ unit('example 에 적용', f'''<p>0번 강의부터 보면서, 마지막으로 배정한 강의가 끝나는 시간보다 뒤에 시작하는 강의를 고른다.</p>
+ {table(['^i', '^S[i]', '^k', '^F[k]', '^F[k] ≤ S[i]', '^result'], trace, ['12%', '12%', '12%', '12%', '24%', '28%'])}
+ <figure>{fig_iv(list(zip(S, F)), [str(i) for i in range(n)], sel=set(L), title='고른 강의')}</figure>'''),
+ unit('optimality 증명 (귀류법)', f'''<p>greedy strategy 로 구한 solution: (0, 3, 7, 10)<br>강의는 끝나는 시간 순으로 정렬되어 있다 (ascending order 로 sort).</p>
  {proof('빨리 끝나는 강의부터 배정하는 strategy 는 optimal 이다', [
    ('as', '가정', f'(0, 3, 7, 10) 은 optimal solution 이 아니다<br>→ 최소 5개가 있다<br>→ optimal solution 을 {a(1)}, {a(2)}, {a(3)}, {a(4)}, {a(5)} 라고 하자 (서로 겹치지 않음)', '귀류법으로 증명하기 위해 부정으로 가정'),
-   ('', '(1)', f'전체 중 가장 빨리 끝나는 강의는 0번 → 0번이 {a(1)} 보다 먼저 끝남{fn("보충", "같이 끝나도 된다 (F[0] ≤ F[a₁]). 끝나는 시간이 같아도 바꿔치기는 그대로 성립한다.")} → {a(1)} 을 0 으로 대체 가능 → (0, {a(2)}, {a(3)}, {a(4)}, {a(5)})', 'greedy strategy 가 가장 빨리 끝나는 강의를 골랐으므로 — 정렬되어 있음'),
-   ('', '(2)', f'{sb("G", 1)}: 0번 강의와 겹치지 않는 강의들의 set, &nbsp;{sb("A", 1)}: {a(1)} 강의와 겹치지 않는 강의들의 set → {hl(sb("A", 1) + " ⊂ " + sb("G", 1))}{fn("판서 정정", "처음 필기는 G₁ ⊂ A₁ 이었으나 방향이 반대 — A₁ 이 G₁ 에 포함된다. 등호 없는 포함 기호.")}', f'{a(1)} 보다 앞에서 끝나는 강의는 있을 수 없음 (greedy strategy 가 가장 먼저 끝나는 0번을 골랐으므로) → {a(1)} 과 겹치지 않는 강의는 0번과도 겹치지 않음'),
-   ('', '(3)', f'3번 = {sb("G", 1)} 중 가장 빨리 끝나는 강의 (greedy strategy) → {sb("G", 1)} 이 {sb("A", 1)} 을 포함하므로 {sb("A", 1)} 중에 3번보다 빨리 끝나는 강의는 없음 → {a(2)} 를 3 으로 바꿔도 됨', ''),
-   ('', '(4)', f'이것을 연쇄적으로 하면 {a(3)} → 7, {a(4)} → 10 → (0, 3, 7, 10, {a(5)})', ''),
+   ('', '(1)', f'전체 중 가장 빨리 끝나는 강의는 0번<br>→ 0번은 {a(1)} 보다 늦게 끝나지 않음 (F[0] ≤ F[{a(1)}], 같아도 됨)<br>→ {a(1)} 을 0 으로 대체 가능<br>→ (0, {a(2)}, {a(3)}, {a(4)}, {a(5)})', 'greedy strategy 가 가장 빨리 끝나는 강의를 골랐으므로 — 정렬되어 있음'),
+   ('', '(2)', f'{sb("G", 1)}: 0번 강의와 겹치지 않는 강의들의 set<br>{sb("A", 1)}: {a(1)} 강의와 겹치지 않는 강의들의 set<br>→ {hl(sb("A", 1) + " ⊂ " + sb("G", 1))}{fn("판서 정정", "처음 필기는 G₁ ⊂ A₁ 이었으나 방향이 반대 — A₁ 이 G₁ 에 포함된다. 등호 없는 포함 기호.")}', f'{a(1)} 보다 앞에서 끝나는 강의는 있을 수 없음 (greedy strategy 가 가장 먼저 끝나는 0번을 골랐으므로) → {a(1)} 과 겹치지 않는 강의는 0번과도 겹치지 않음'),
+   ('', '(3)', f'3번 = {sb("G", 1)} 중 가장 빨리 끝나는 강의 (greedy strategy)<br>→ {sb("G", 1)} 이 {sb("A", 1)} 을 포함하므로 {sb("A", 1)} 중에 3번보다 빨리 끝나는 강의는 없음<br>→ {a(2)} 를 3 으로 바꿔도 됨', ''),
+   ('', '(4)', f'이것을 연쇄적으로 하면 {a(3)} → 7, {a(4)} → 10<br>→ (0, 3, 7, 10, {a(5)})', ''),
    ('x', '모순', f'가정대로라면 10번보다 뒤에 시작하는 {a(5)} 가 존재<br>→ for i in range(1, n) 은 모든 index 를 훑으므로 greedy strategy 가 {a(5)} 를 안 골랐을 수가 없음<br>→ 그런데 구한 solution 에 {a(5)} 가 없음', ''),
    ('ok', '결론', 'greedy solution 이 optimal solution 이다', '')])}'''),
 ]))
