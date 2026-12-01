@@ -234,9 +234,10 @@ def Huffman(T):                 # tree T 는 min heap tree 로 가정
  unit('보조 명제 1', f'''<dl class="def"><dt>명제</dt><dd>frequency 가 가장 작은 두 character {v('x')}, {v('y')} 를 {hl('가장 깊은 곳에 sibling node 로 갖는 optimal decode tree 가 항상 존재')}한다.</dd></dl>
  <figure>{FIG_L1}</figure>
  {proof('보조 명제 1의 증명 (귀류법)', [
-   ('as', '가정', f'명제의 부정: 그런 optimal tree 가 하나도 존재하지 않는다 → optimal tree {T} 에서 가장 깊은 sibling {v("a")}, {v("b")} 는 {v("x")}, {v("y")} 가 아니고, {v("x")} 는 중간 어딘가에 있음', ''),
+   ('as', '가정', f'그런 optimal tree 가 하나도 존재하지 않는다<br>→ optimal tree {T} 에서 가장 깊은 sibling {v("a")}, {v("b")} 는 {v("x")}, {v("y")} 가 아니고, {v("x")} 는 중간 어딘가에 있음', ''),
    ('', '(1)', f'{T} 에서 {v("x")} 와 {v("a")} 의 위치를 바꾼 tree 를 {T}′ 이라 하자', f'달라진 것은 {v("x")} 와 {v("a")} 뿐 → 나머지 leaf 의 cost 는 같으므로 {v("x")}, {v("a")} 만 비교'),
-   ('', '(2)', f'{cost(T)} − {cost(T + "′")} = {f_("x")}{d_("T", "x")} + {f_("a")}{d_("T", "a")} − {f_("x")}{d_("T′", "x")} − {f_("a")}{d_("T′", "a")}{fn("판서 정정", "판서는 cost(T′) = f(a)·d<sub>T′</sub>(a) + f(a)·d<sub>T′</sub>(a) — 앞 항은 f(x)·d<sub>T′</sub>(x).")}', f'교환했으므로 {d_("T′", "x")} = {d_("T", "a")}, {d_("T′", "a")} = {d_("T", "x")}'),
+   ('', '(2)', f'{cost(T)} − {cost(T + "′")} = ({f_("x")}{d_("T", "x")} + {f_("a")}{d_("T", "a")}) − ({f_("x")}{d_("T′", "x")} + {f_("a")}{d_("T′", "a")}){fn("판서 정정", "판서는 cost(T′) = f(a)·d<sub>T′</sub>(a) + f(a)·d<sub>T′</sub>(a) — 앞 항은 f(x)·d<sub>T′</sub>(x).")}', ''),
+   ('', '', f'= ({f_("x")}{d_("T", "x")} + {f_("a")}{d_("T", "a")}) − ({f_("x")}{d_("T", "a")} + {f_("a")}{d_("T", "x")})', f'{T}′ 에서 {v("x")} 는 {v("a")} 자리, {v("a")} 는 {v("x")} 자리 → {d_("T′", "x")} = {d_("T", "a")}, {d_("T′", "a")} = {d_("T", "x")}'),
    ('', '', f'= ({f_("x")} − {f_("a")}) · ({d_("T", "x")} − {d_("T", "a")}){fn("판서 정정", "판서의 (d<sub>T</sub>(x) = d<sub>T</sub>(a)) 는 빼기: (d<sub>T</sub>(x) − d<sub>T</sub>(a)).")}', ''),
    ('', '(3)', f'{f_("x")} − {f_("a")} ≤ 0, &nbsp;{d_("T", "x")} − {d_("T", "a")} ≤ 0 → 곱 ≥ 0 → {cost(T)} ≥ {cost(T + "′")}', f'{v("x")} 는 frequency 가 가장 작고, {v("a")} 는 가장 깊은 곳에 있음'),
    ('', '(4)', f'tree 의 cost 를 증가시키지 않고 {v("x")} 와 {v("a")} 를 바꿔 {v("x")} 를 가장 깊은 곳에 둘 수 있다 → {T}′ 도 optimal{fn("판서 정정", "판서는 \"T′ 은 optimal 이 아님\" — cost 가 늘지 않으므로 T′ 도 optimal 이다.")} → 같은 method 로 {v("y")} 와 {v("b")} 를 바꾼 {T}″ 도 optimal', ''),
