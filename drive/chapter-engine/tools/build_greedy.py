@@ -200,9 +200,9 @@ CH.append(('5', 'example 4 : Huffman coding', '10주차 1, 2차시', [
  unit('binary tree 로 나타내기', f'''<figure>{FIG_HT}</figure>
  <ul class="dot"><li>root 에서 character 까지 온 길을 따라가면 code (예: e = 1101)</li>
  <li>{hl('leaf node 만 character')}와 1 : 1 로 대응<br>→ binary tree 를 만족하면 prefix-free 가 자동으로 만족{fn("판서 정정", "판서 tree 는 d 가 한 단계 깊게, d 의 frequency 가 15 로 적혀 있었다. d = 111 (depth 3), frequency 16.")}</li></ul>'''),
- unit('cost(T)', f'''<p>character {v('x')}, frequency {f_('x')}, bit 수 {d_('T', 'x')} (= tree {T} 에서 {v('x')} 의 depth)</p>
- <div class="eq">{cost(T)} = <span class="sum">Σ<sub>{v('x')}</sub></span> {f_('x')} · {d_('T', 'x')}</div>
- <p>이 값을 {hl('minimize 하는 tree T')}가 우리가 찾는 variable-length code 이다. example tree 의 cost = 230.</p>'''),
+ unit('cost(T)', f'''<p>tree {T}, character {v('x')}, frequency {f_('x')}, bit 수 {d_('T', 'x')}<br>({d_('T', 'x')} = tree {T} 에서 {v('x')} 의 depth)</p>
+ <div class="eq">{cost(T)} = <span class="sumb"><span>Σ</span><span>{v('x')}</span></span> {f_('x')} · {d_('T', 'x')}</div>
+ <p>이 값을 {hl('minimize 하는 tree T')}가 우리가 찾는 variable-length code 이다.<br>example tree 의 cost = 230.</p>'''),
  unit('greedy strategy: frequency 가 가장 적은 두 개씩 묶기', f'''<ul class="dot"><li>frequency 의 ascending order 로 sort: f 7, e 9, c 12, b 13, d 16, a 43{fn("보충", "sort 는 안 해도 되지만 보기 쉽게 하기 위해서라고 하셨다.")}</li>
  <li>{hl('frequency 가 가장 적은 2개를 묶어')} tree 를 만들고, 묶은 것은 두 frequency 의 합으로 대표</li></ul>
  {table(['^step', '묶는 두 개', '^대표 frequency'], [[str(i + 1), f'{x[1]} ({x[0]}) + {y[1]} ({y[0]})', str(s)] for i, (x, y, s) in enumerate(M1)], ['15%', '55%', '30%'])}
