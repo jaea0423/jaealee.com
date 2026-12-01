@@ -61,7 +61,7 @@ document.querySelectorAll('.sheet').forEach(s => { notes(s); const ds = s.queryS
   s.querySelectorAll('.body sup.fr').forEach((r, i) => { num++; r.textContent = '[' + num + ']'; ds[i].textContent = '[' + num + ']'; }); });
 // 목차
 const tl = cover.querySelector('.toc');
-toc.forEach(e => { tl.insertAdjacentHTML('beforeend', '<div class="c"><span>' + e.t + '</span><span class="pg">' + e.p + 'p</span></div>');
+toc.forEach(e => { tl.insertAdjacentHTML('beforeend', '<div class="c"><span>' + e.t + '</span><span class="pg">' + e.p + ' page</span></div>');
   e.subs.forEach(x => tl.insertAdjacentHTML('beforeend', '<div class="s"><span>' + x.t + '</span><span class="pg">' + x.p + '</span></div>')); });
 document.getElementById('total').textContent = page + '쪽';
 document.documentElement.dataset.ready = '1';
