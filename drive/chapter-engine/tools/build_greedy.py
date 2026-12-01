@@ -131,7 +131,7 @@ CH.append(('3', 'example 2 : 하루에 할 수 있는 일의 개수', '9주차 2
 ]))
 
 # 4 ──────────────────────────────
-trace = [(('sel' if ok else ''), [str(i), str(s), f'{k_}번, {fk}', '≤ → 배정' if ok else '&gt; → 넘어감']) for (i, s, k_, fk, ok) in TRACE]
+trace = [(('sel' if ok else ''), [str(i), str(s), str(k_), str(fk), f'{fk} ≤ {s}' if ok else f'{fk} &gt; {s}', '배정 (k = ' + str(i) + ')' if ok else '넘어감']) for (i, s, k_, fk, ok) in TRACE]
 trace = [(c, r) if c else r for c, r in trace]
 CH.append(('4', 'example 3 : 강의실 배정', '10주차 1차시', [
  unit('', f'''<dl class="def"><dt>problem</dt><dd>한 강의실에 배정할 수 있는 {hl('강의의 개수를 최대')}로</dd>
@@ -151,21 +151,21 @@ CH.append(('4', 'example 3 : 강의실 배정', '10주차 1차시', [
    ('sel', ['4', '빨리 끝나는 강의부터 배정', 'optimal strategy'])], ['10%', '34%', '56%'])}
  <div class="figrow"><figure>{fig_iv([(0, 5), (5, 10), (4, 6)], ['b', 'c', 'a'], sel=(0, 1), bad=(2,), hi=10, W=330, title='1번 counterexample')}<figcaption>counterexample 1 (소요시간이 적은 강의부터)</figcaption></figure>
  <figure>{fig_iv([(0, 10), (1, 3), (4, 6), (7, 9)], ['a', 'b', 'c', 'd'], sel=(1, 2, 3), bad=(0,), hi=10, W=330, title='2번 counterexample')}<figcaption>counterexample 2 (빨리 시작하는 강의부터)</figcaption></figure></div>
- <figure>{fig_iv([(0, 4), (4, 8), (8, 12), (12, 16), (7, 9), (3, 5), (3, 5), (3, 5), (11, 13), (11, 13), (11, 13)], ['b', 'c', 'd', 'e', 'a', 'f', 'g', 'h', 'i', 'j', 'k'], sel=(0, 1, 2, 3), bad=(4, 5, 8), hi=16, W=680, title='3번 반례')}<figcaption>counterexample 3 (가장 적게 겹치는 강의부터)</figcaption></figure>
- <p><span style="background:#F7D9D1;border:1pt solid #C0392B;padding:0 2mm">빨강</span> = 그 strategy 가 고른 답 (1개 · 1개 · 3개) &nbsp; <span style="background:#FFD84D;border:1pt solid #000;padding:0 2mm">노랑</span> = 더 많이 고를 수 있는 optimal solution (2개 · 3개 · 4개)</p>'''),
+ <figure>{fig_iv([(0, 4), (4, 8), (8, 12), (12, 16), (7, 9), (3, 5), (3, 5), (3, 5), (11, 13), (11, 13), (11, 13)], ['b', 'c', 'd', 'e', 'a', 'f', 'g', 'h', 'i', 'j', 'k'], sel=(0, 1, 2, 3), bad=(4, 5, 8), hi=16, W=680, title='3번 반례')}<figcaption>counterexample 3 (가장 적게 겹치는 강의부터)</figcaption></figure>'''),
  unit('optimal strategy algorithm', f'''{code('pseudocode', '빨리 끝나는 강의부터 배정', """
 1. F 값의 ascending order 로 sort       # 빨리 끝나는 강의가 앞 번호로 → O(n log n)
-2. L = [0], k = 0                     # 가장 빨리 끝나는 0번은 무조건 배정
+2. L = [0]                            # 가장 빨리 끝나는 0번은 무조건 배정
                                       # L: 배정한 강의 list
-                                      # k: 마지막으로 배정한 강의 번호
-3. for i in range(1, n):              # 1번 ~ n − 1번 강의를 차례로 확인 → O(n)
+   k = 0                              # k: 마지막으로 배정한 강의 번호
+3. for i in range(1, n):              # 전체 강의를 차례로 확인 → O(n)
        if F[k] <= S[i]:               # 마지막 강의가 끝난 뒤에 i 가 시작하면 (안 겹침)
-           L.append(i), k = i         # i 를 배정하고, 마지막 강의를 i 로 바꿈
-4. return L or len(L)                 # 강의 list 또는 개수 (정하기 나름)""")}
+           L.append(i)                # i 를 배정
+           k = i                      # 마지막 강의를 i 로 바꿈
+4. return len(L)                      # 강의 list 를 출력하고 싶다면 return L""")}
  <ul class="dot"><li>sort (optimal): O({v('n')} log {v('n')})</li>
  <li>∴ {hl(f'{v("T")}({v("n")}) = O({v("n")} log {v("n")})')}</li></ul>'''),
- unit('example 에 적용', f'''<p>0번부터 보면서, 마지막으로 배정한 강의가 끝나는 시간보다 뒤에 시작하는 강의를 고른다. 0번(끝 4) → 3번(시작 5, 끝 7) → 7번(시작 8, 끝 11) → 10번(시작 12).</p>
- {table(['^i', '^S[i]', '^k 번, F[k]', '^F[k] ≤ S[i] ?'], trace, ['25%'] * 4)}
+ unit('example 에 적용', f'''<p>0번부터 보면서, 마지막으로 배정한 강의가 끝나는 시간보다 뒤에 시작하는 강의를 고른다.</p>
+ {table(['^i', '^S[i]', '^k', '^F[k]', '^F[k] ≤ S[i]', '^결과'], trace, ['12%', '12%', '12%', '12%', '24%', '28%'])}
  <figure>{fig_iv(list(zip(S, F)), [str(i) for i in range(n)], sel=set(L), title='고른 강의')}<figcaption>노랑 = 고른 강의 → L = [0, 3, 7, 10], len(L) = 4</figcaption></figure>'''),
  unit('optimality 증명 (귀류법)', f'''<p>greedy strategy 로 구한 solution: (0, 3, 7, 10)<br>강의는 끝나는 시간 순으로 정렬되어 있다.</p>
  {proof('빨리 끝나는 강의부터 배정하는 strategy 는 optimal 이다', [
