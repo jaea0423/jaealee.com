@@ -267,7 +267,7 @@ def Huffman(T):                 # tree T 는 min heap tree 로 가정
    ('', '(2)', f'{T}″ 에서 {v("x")}, {v("y")} 를 {v("z")} 로 합친 tree 를 {T}″ − {{{v("x")}, {v("y")}}} 라 하자 (character {v("k")} − 1 개){fn("보충", "T‴ 은 ′ 이 너무 많아 헷갈려서 T″ − {x, y} 로 이름 지었다고 하셨다.")}<br>→ 보조 명제 2: 합치면 cost 가 {f_("x")} + {f_("y")} 만큼 줄어듦<br>→ {cost(T + "″ − {x, y}")} = {cost(T + "″")} − {f_("x")} − {f_("y")}', f'{v("x")}, {v("y")} 가 가장 깊은 sibling 이므로 보조 명제 2 를 쓸 수 있음'),
    ('', '(3)', f'{cost(T + "″")} &lt; {cost(T)} 이므로 {cost(T + "″ − {x, y}")} &lt; {cost(T)} − {f_("x")} − {f_("y")} = {hl(cost(T + "′"))}', ''),
    ('', '(4)', f'{T}′ 은 {v("k")} − 1 개의 character 를 Huffman algorithm 으로 찾은 결과 → 귀납 가정 ({v("n")} &lt; {v("k")}) 에 의해 {T}′ 은 optimal', ''),
-   ('x', '모순', f'{T}′ 은 {v("k")} − 1 개 character 의 optimal tree ↔ 같은 character 들로 만든 {T}″ − {{{v("x")}, {v("y")}}} 의 cost 가 {T}′ 보다 작음', '(4) 와 (3)'),
+   ('x', '모순', f'{T}′ 은 {v("k")} − 1 개 character 의 optimal tree<br>↔ 똑같이 {v("k")} − 1 개인 {T}″ − {{{v("x")}, {v("y")}}} 가 {T}′ 보다 cost 가 더 작음 (더 optimal 한 tree 가 있음)', '(4) 와 (3)'),
    ('ok', '결론', f'{T} 는 optimal 이다<br>→ Huffman coding 의 결과는 항상 optimal decode tree 이다', '')])}'''),
 ]))
 
