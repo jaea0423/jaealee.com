@@ -57,15 +57,17 @@ FIG_HT = fig_tree(HT_N, HT_E, W=690, Hh=285, title='Huffman tree: 왼쪽 0, 오�
 FIG_L1 = fig_pair(('T (가정한 optimal tree)', deep_pair(200, 10, 180, 'a', 'b') + [('leaf', 130, 105, 'x'), ('leaf', 192, 78, 'y')]),
                   ('T′ (x ↔ a 교환)', deep_pair(540, 10, 180, 'x', 'b') + [('leaf', 470, 105, 'a'), ('leaf', 532, 78, 'y')]), 'x ↔ a', '보조 명제 1: x 와 a 의 자리 교환')
 FIG_L2 = fig_pair(('B (문자 n 개)', deep_pair(170, 10, 180, 'u', 'v')),
-                  ('B′ (문자 n − 1 개)', [('leaf', 510, 178, 'w')]), 'u, v → w', '보조 명제 2: sibling u, v 를 w 하나로')
+                  ('B′ (문자 n − 1 개)', [('leaf', 510, 190, 'w')]), 'u, v → w', '보조 명제 2: sibling u, v 를 w 하나로')
 FIG_T = fig_pair(('T (Huffman tree)', deep_pair(170, 10, 180, 'x', 'y')),
-                 ('T′ = T − {x, y}', [('leaf', 510, 178, 'z')]), 'x, y → z', 'Huffman tree T 와 T′')
+                 ('T′ = T − {x, y}', [('leaf', 510, 190, 'z')]), 'x, y → z', 'Huffman tree T 와 T′')
 
 X, Y, T = v('X'), v('Y'), v('T')
 a = lambda i: sb('a', i); b = lambda i: sb('b', i)
 def f_(x): return f'{v("f")}({v(x)})'
 def d_(t, x): return f'{v("d")}<sub>{t}</sub>({v(x)})'
 def cost(t): return f'cost({t})'
+def mk(t, c): return f'<span class="mk mk-{c}">{t}</span>'   # 식 구분 표시 (b 파랑, o 주황, p 보라 테두리, g 초록)
+def b_(t): return f'<b>{t}</b>'
 
 # ═════════ 장 ═════════
 CH = []
@@ -236,13 +238,16 @@ def Huffman(T):                 # tree T 는 min heap tree 로 가정
  {proof('보조 명제 1의 증명 (귀류법)', [
    ('as', '가정', f'그런 optimal tree 가 하나도 존재하지 않는다<br>→ optimal tree {T} 에서 가장 깊은 sibling {v("a")}, {v("b")} 는 {v("x")}, {v("y")} 가 아니고, {v("x")} 는 중간 어딘가에 있음', ''),
    ('', '(1)', f'{T} 에서 {v("x")} 와 {v("a")} 의 위치를 바꾼 tree 를 {T}′ 이라 하자', f'달라진 것은 {v("x")} 와 {v("a")} 뿐 → 나머지 leaf 의 cost 는 같으므로 {v("x")}, {v("a")} 만 비교'),
-   ('', '(2)', f'{cost(T)} − {cost(T + "′")} = ({f_("x")}{d_("T", "x")} + {f_("a")}{d_("T", "a")}) − ({f_("x")}{d_("T′", "x")} + {f_("a")}{d_("T′", "a")}){fn("판서 정정", "판서는 cost(T′) = f(a)·d<sub>T′</sub>(a) + f(a)·d<sub>T′</sub>(a) — 앞 항은 f(x)·d<sub>T′</sub>(x).")}', ''),
-   ('', '', f'= ({f_("x")}{d_("T", "x")} + {f_("a")}{d_("T", "a")}) − ({f_("x")}{d_("T", "a")} + {f_("a")}{d_("T", "x")})', f'{T}′ 에서 {v("x")} 는 {v("a")} 자리, {v("a")} 는 {v("x")} 자리 → {d_("T′", "x")} = {d_("T", "a")}, {d_("T′", "a")} = {d_("T", "x")}'),
-   ('', '', f'= {f_("x")}{d_("T", "x")} − {f_("x")}{d_("T", "a")} − {f_("a")}{d_("T", "x")} + {f_("a")}{d_("T", "a")}', '괄호를 풀고 f(x) 항끼리, f(a) 항끼리 모음'),
-   ('', '', f'= {f_("x")}({d_("T", "x")} − {d_("T", "a")}) − {f_("a")}({d_("T", "x")} − {d_("T", "a")})', 'f(x) 끼리, f(a) 끼리 묶기'),
-   ('', '', f'= ({f_("x")} − {f_("a")}) · ({d_("T", "x")} − {d_("T", "a")}){fn("판서 정정", "판서의 (d<sub>T</sub>(x) = d<sub>T</sub>(a)) 는 빼기: (d<sub>T</sub>(x) − d<sub>T</sub>(a)).")}', '공통인 (d<sub>T</sub>(x) − d<sub>T</sub>(a)) 로 묶기'),
-   ('', '(3)', f'{f_("x")} − {f_("a")} ≤ 0, &nbsp;{d_("T", "x")} − {d_("T", "a")} ≤ 0 → 곱 ≥ 0 → {cost(T)} ≥ {cost(T + "′")}', f'{v("x")} 는 frequency 가 가장 작고, {v("a")} 는 가장 깊은 곳에 있음'),
-   ('', '(4)', f'tree 의 cost 를 증가시키지 않고 {v("x")} 와 {v("a")} 를 바꿔 {v("x")} 를 가장 깊은 곳에 둘 수 있다 → {T}′ 도 optimal{fn("판서 정정", "판서는 \"T′ 은 optimal 이 아님\" — cost 가 늘지 않으므로 T′ 도 optimal 이다.")} → 같은 method 로 {v("y")} 와 {v("b")} 를 바꾼 {T}″ 도 optimal', ''),
+   ('', '(2)', f'{cost(T)} − {cost(T + "′")} = ({f_("x")}{d_("T", "x")} + {f_("a")}{d_("T", "a")}) − ({f_("x")}{mk(d_("T′", "x"), "g")} + {f_("a")}{mk(d_("T′", "a"), "g")}){fn("판서 정정", "판서는 cost(T′) = f(a)·d<sub>T′</sub>(a) + f(a)·d<sub>T′</sub>(a) — 앞 항은 f(x)·d<sub>T′</sub>(x).")}', ''),
+   ('', '', f'= ({f_("x")}{d_("T", "x")} + {f_("a")}{d_("T", "a")}) − ({f_("x")}{mk(d_("T", "a"), "g")} + {f_("a")}{mk(d_("T", "x"), "g")})', f'{T}′ 에서 {v("x")} 는 {v("a")} 자리, {v("a")} 는 {v("x")} 자리 → {d_("T′", "x")} = {d_("T", "a")}, {d_("T′", "a")} = {d_("T", "x")}'),
+   ('', '', f'= {mk(f_("x") + d_("T", "x") + " − " + f_("x") + d_("T", "a"), "b")} {mk("− " + f_("a") + d_("T", "x") + " + " + f_("a") + d_("T", "a"), "o")}', ''),
+   ('', '', f'= {mk(f_("x"), "b")}{mk("(" + d_("T", "x") + " − " + d_("T", "a") + ")", "p")} − {mk(f_("a"), "o")}{mk("(" + d_("T", "x") + " − " + d_("T", "a") + ")", "p")}', ''),
+   ('', '', f'= ({mk(f_("x"), "b")} − {mk(f_("a"), "o")}) · {mk("(" + d_("T", "x") + " − " + d_("T", "a") + ")", "p")}{fn("판서 정정", "판서의 (d<sub>T</sub>(x) = d<sub>T</sub>(a)) 는 빼기: (d<sub>T</sub>(x) − d<sub>T</sub>(a)).")}', ''),
+   ('', '(3)', table(['부호', '이유'], [
+        [f'{f_("x")} − {f_("a")} ≤ 0', f'{v("x")} 는 frequency 가 {hl("가장 작은")} character 이므로 {f_("x")} ≤ {f_("a")}'],
+        [f'{d_("T", "x")} − {d_("T", "a")} ≤ 0', f'{v("a")} 는 {hl("가장 깊은")} 곳에 있으므로 {d_("T", "x")} ≤ {d_("T", "a")}'],
+        [b_('곱'), f'(0 이하) × (0 이하) ≥ 0<br>→ {cost(T)} − {cost(T + "′")} ≥ 0<br>→ {b_(cost(T + "′") + " ≤ " + cost(T))}']], ['34%', '66%']), ''),
+   ('', '(4)', f'tree 의 cost 를 증가시키지 않고 {v("x")} 와 {v("a")} 를 바꿔 {v("x")} 를 가장 깊은 곳에 둘 수 있다<br>→ {T}′ 도 optimal{fn("판서 정정", "판서는 \"T′ 은 optimal 이 아님\" — cost 가 늘지 않으므로 T′ 도 optimal 이다.")}<br>→ 같은 method 로 {v("y")} 와 {v("b")} 를 바꾼 {T}″ 도 optimal ({cost(T + "″")} ≤ {cost(T + "′")})', ''),
    ('x', '모순', f'{T}″ 은 {v("x")}, {v("y")} 를 가장 깊은 sibling 으로 갖는 optimal tree ↔ 그런 tree 가 하나도 없다는 가정', ''),
    ('ok', '결론', '명제가 참', '')])}'''),
  unit('귀납법의 틀', f'''<p>증명할 것: Huffman tree {T} 는 optimal decode tree 를 보장한다 (character 개수 {v('n')} 에 대한 귀납법).</p>

@@ -71,22 +71,24 @@ def fig_tree(nodes, edges, W=680, Hh=250, title=''):
 def tri(cx, top, w, h, label, inner):
     """삼각형으로 그린 트리 + 표시할 노드"""
     o = [f'<polygon points="{cx},{top} {cx - w / 2},{top + h} {cx + w / 2},{top + h}" fill="#fff" stroke="#000" stroke-width="1.5"/>',
-         f'<text x="{cx}" y="{top + h + 27}" font-size="15" font-weight="800" text-anchor="middle">{label}</text>']
+         f'<text x="{cx}" y="{top + h + 80}" font-size="15" font-weight="800" text-anchor="middle">{label}</text>']
     for kind, x, y, t in inner:
         if kind == 'leaf':
             fill = YEL if t[0] in 'xyz' or t.startswith('w') else '#fff'
             o.append(f'<rect x="{x - 15}" y="{y - 12}" width="30" height="24" fill="{fill}" stroke="#000" stroke-width="1.5"/><text x="{x}" y="{y + 5}" font-size="14" font-weight="800" font-style="italic" text-anchor="middle" font-family="STIX Two Text, serif">{t}</text>')
         elif kind == 'line': o.append(f'<line x1="{x}" y1="{y}" x2="{t[0]}" y2="{t[1]}" stroke="#000" stroke-width="1.4"/>')
         elif kind == 'dot': o.append(f'<circle cx="{x}" cy="{y}" r="6" fill="#fff" stroke="#000" stroke-width="1.4"/>')
-        elif kind == 'note': o.append(f'<text x="{x}" y="{y}" font-size="12.5" font-weight="600" text-anchor="middle">{t}</text>')
+        elif kind == 'note': o.append(f'<text x="{x}" y="{y}" font-size="12" font-weight="600" fill="#555" text-anchor="middle">{t}</text>')
     return ''.join(o)
-def deep_pair(cx, top, h, l, r, mid=None):
-    py = top + h - 42                      # leaf 밑변이 삼각형 밑변에 닿게 (가장 깊은 leaf)
-    out = [('line', cx, py, (cx - 22, py + 30)), ('line', cx, py, (cx + 22, py + 30)), ('dot', cx, py, ''), ('leaf', cx - 22, py + 30, l), ('leaf', cx + 22, py + 30, r)]
+def deep_pair(cx, top, h, l, r, mid=None, note='← 가장 깊은 곳'):
+    # 교수님 판서 방식: parent 를 삼각형 밑변 위에, 가장 깊은 leaf 두 개는 밑변 아래로 매달기
+    py = top + h
+    out = [('line', cx, py, (cx - 24, py + 30)), ('line', cx, py, (cx + 24, py + 30)), ('dot', cx, py, ''), ('leaf', cx - 24, py + 34, l), ('leaf', cx + 24, py + 34, r)]
+    if note: out.append(('note', cx + 80, py + 39, note))
     if mid: out.append(('leaf', cx - 70, top + h * .5, mid))
     return out
 def fig_pair(left, right, arrow, title):
-    o = [f'<svg viewBox="0 0 680 236" role="img"><title>{title}</title>', tri(170, 10, 260, 180, *left), tri(510, 10, 260, 180, *right)]
+    o = [f'<svg viewBox="0 0 680 286" role="img" style="width:76%;display:block;margin:0 auto"><title>{title}</title>', tri(170, 10, 260, 180, *left), tri(510, 10, 260, 180, *right)]
     o.append(f'<text x="340" y="100" font-size="14" font-weight="800" text-anchor="middle">{arrow}</text><line x1="300" y1="110" x2="380" y2="110" stroke="#000" stroke-width="1.6"/><polygon points="380,110 372,105 372,115" fill="#000"/>')
     o.append('</svg>'); return ''.join(o)
 
