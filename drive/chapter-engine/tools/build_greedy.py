@@ -93,12 +93,12 @@ CH.append(('1', 'Greedy Method 와 귀류법', '9주차 2차시', [
 
 # 2 ──────────────────────────────
 CH.append(('2', 'example 1 : 거스름돈', '9주차 2차시', [
- unit('', f'''<dl class="def"><dt>problem</dt><dd>거스름돈을 동전 1원, 10원, 50원, 100원으로 거슬러 줄 때 {hl('동전의 개수를 최소화')}</dd>
+ unit('', f'''<dl class="def"><dt>problem</dt><dd>거스름돈을 동전 1원, 10원, 50원, 100원으로 거슬러 줄 때 {hl('동전의 개수를 minimize')}</dd>
  <dt>input</dt><dd>거슬러 줄 금액</dd>
- <dt>output</dt><dd>동전의 최소 개수</dd>
+ <dt>output</dt><dd>동전의 minimum 개수</dd>
  <dt>example</dt><dd>input: 368원</dd>
  <dt>strategy</dt><dd>{hl('가장 큰 단위 동전부터')} 거슬러 주기</dd></dl>'''),
- unit('동작', table(['동전', '^개수', '^남은 금액'], [['100원', '3', '368원 → 68원'], ['50원', '1', '68원 → 18원'], ['10원', '1', '18원 → 8원'], ['1원', '8', '8원 → 0원'], ('tot', ['합계', hl('13개'), ''])], ['40%', '30%', '30%'])),
+ unit('동작', table(['동전', '^개수', '^남은 금액'], [['100원', '3', '368원 → 68원'], ['50원', '1', '68원 → 18원'], ['10원', '1', '18원 → 8원'], ['1원', '8', '8원 → 0원'], ('tot', ['total', hl('13개'), ''])], ['40%', '30%', '30%'])),
  unit('optimal 인 이유', f'''<ul class="dot"><li>100원은 100원 동전 1개로 표현 가능 → 더 작은 1원, 10원, 50원으로 1개보다 적게 100원을 만들 수 있을까? → No</li>
  <li>50원은 50원 동전 1개로 표현 가능 → 더 작은 1원, 10원으로 1개보다 적게 50원을 만들 수 있을까? → No</li>
  <li>이유: {hl('1, 10, 50 이 100 의 약수')}이고, {hl('1, 10 이 50 의 약수')}이기 때문 (50 은 1, 10 의 배수, 10 은 1 의 배수){fn('보충', '수업에서는 당연하다고 보고 증명을 생략했다.')}</li></ul>'''),
@@ -109,14 +109,14 @@ CH.append(('2', 'example 1 : 거스름돈', '9주차 2차시', [
 
 # 3 ──────────────────────────────
 CH.append(('3', 'example 2 : 하루에 할 수 있는 일의 개수', '9주차 2차시', [
- unit('', f'''<dl class="def"><dt>problem</dt><dd>하루에 할 수 있는 {hl('일의 개수를 최대')}로</dd>
+ unit('', f'''<dl class="def"><dt>problem</dt><dd>하루에 할 수 있는 {hl('일의 개수를 maximize')}</dd>
  <dt>input</dt><dd>일들의 소요시간 list {v('A')}<br>하루에 일하는 시간 {T}</dd>
- <dt>output</dt><dd>하루에 할 수 있는 일의 최대 개수</dd>
- <dt>example</dt><dd>input: 일 5개의 소요시간 {v('A')} = [2, 1, 4, 6, 3]<br>하루에 일하는 시간 {T} = 9</dd>
+ <dt>output</dt><dd>하루에 할 수 있는 일의 maximum 개수</dd>
+ <dt>example</dt><dd>input: <span style="display:inline-block;vertical-align:top">일 5개의 소요시간 {v('A')} = [2, 1, 4, 6, 3]<br>하루에 일하는 시간 {T} = 9</span></dd>
  <dt>strategy</dt><dd>{hl('소요시간이 적은 일부터')} 하기</dd></dl>'''),
  unit('동작', f'''<figure>{fig_jobs()}</figure>
  <ul class="dot"><li>{hl('optimal solution = 3개')}</li>
- <li>다른 것도 가능: 1 + 3 + 4 등 (일의 시간이 아니라 일의 최대 개수가 중요)</li></ul>'''),
+ <li>다른 것도 가능: 1 + 3 + 4 등 (일의 시간이 아니라 일의 maximum 개수가 중요)</li></ul>'''),
  unit('optimality 증명 (귀류법)', f'''<p>strategy: 적게 걸리는 일부터 센다.<br>greedy 로 가능한 일 3개를 {a(1)}, {a(2)}, {a(3)}, 그다음으로 짧은 일을 {a(4)} 라고 하자.</p>
  {proof('적게 걸리는 일부터 하는 strategy 는 optimal 이다', [
    ('as', '가정', f'greedy strategy 로 나온 답이 optimal solution 이 아니다<br>→ optimal solution 을 {b(1)}, {b(2)}, {b(3)}, {b(4)} 라고 하자 (3개보다 더 있음, ascending order){fn("보충", "optimal 이 아니다 = 3개보다 많다 = 4개 이상. 5개 이상이어도 그중 4개만 떼어 내면 여전히 T 안에 들어가므로, 4개로 모순을 보이면 그 이상도 모두 불가능하다.")}', f'{a(1)}, {a(2)}, {a(3)} 이 {b(1)} ~ {b(4)} 가 아니다'),
@@ -124,7 +124,7 @@ CH.append(('3', 'example 2 : 하루에 할 수 있는 일의 개수', '9주차 2
    ('', '(1)', f'{X} + {a(4)} &gt; {T}', '그래서 greedy strategy 로 4번째를 넣지 못함'),
    ('', '(2)', f'{Y} + {b(4)} ≤ {T}', f'{b(1)} ~ {b(4)} 가 optimal solution 이라고 했으므로 성립해야 함'),
    ('', '(3)', f'{X} ≤ {Y}', f'{a(1)}, {a(2)}, {a(3)} 은 시간이 가장 적게 걸리는 3개를 모아 놓은 것'),
-   ('', '(4)', f'{a(4)} ≤ {b(4)}', f'greedy strategy 는 최소로 걸리는 것부터 고름 → {a(4)} 는 4번째로 작은 값'),
+   ('', '(4)', f'{a(4)} ≤ {b(4)}', f'greedy strategy 는 가장 적게 걸리는 것부터 고름 → {a(4)} 는 4번째로 작은 값'),
    ('', '(3) + (4)', f'{X} + {a(4)} ≤ {Y} + {b(4)}', ''),
    ('x', '모순', f'{T} &lt; {X} + {a(4)} ≤ {T}', f'(1) 에서 {T} &lt; {X} + {a(4)}, &nbsp;(3) + (4) 와 (2) 에서 {X} + {a(4)} ≤ {Y} + {b(4)} ≤ {T} → {T} &lt; {T}'),
    ('ok', '결론', 'greedy solution 이 optimal solution 이다', '')])}'''),
@@ -134,16 +134,16 @@ CH.append(('3', 'example 2 : 하루에 할 수 있는 일의 개수', '9주차 2
 trace = [('sel', ['0', str(S[0]), '—', '—', '—', 'assign (k = 0)'])] + [(('sel' if ok else ''), [str(i), str(s), str(k_), str(fk), 'True' if ok else 'False', f'assign (k = {i})' if ok else 'skip']) for (i, s, k_, fk, ok) in TRACE]
 trace = [(c, r) if c else r for c, r in trace]
 CH.append(('4', 'example 3 : 강의실 배정', '10주차 1차시', [
- unit('', f'''<dl class="def"><dt>problem</dt><dd>한 강의실에 배정할 수 있는 {hl('강의의 개수를 최대')}로</dd>
+ unit('', f'''<dl class="def"><dt>problem</dt><dd>한 강의실에 배정할 수 있는 {hl('강의의 개수를 maximize')}</dd>
  <dt>input</dt><dd>강의별 시작 시간 list S<br>끝 시간 list F<br>(i 번째 강의 = S[i] ~ F[i])</dd>
- <dt>output</dt><dd>겹치지 않게 배정할 수 있는 강의의 최대 개수</dd>
+ <dt>output</dt><dd>겹치지 않게 배정할 수 있는 강의의 maximum 개수</dd>
  <dt>example</dt><dd>input: <span style="display:inline-block;vertical-align:top">S = [{', '.join(map(str, S))}]<br>F = [{', '.join(map(str, F))}]</span></dd>
  <dt>strategy</dt><dd>{hl('빨리 끝나는 강의부터')} 배정</dd></dl>
  {table(['i'] + [f'^{i}' for i in range(n)], [['S'] + [str(x) for x in S], ['F'] + [str(x) for x in F]], ['8%'] + ['8.36%'] * n)}'''),
  unit('수평선 위에 그리기', f'''<p>0 ~ 14 의 수평선 위에 강의를 선으로 나타낸다. 겹치는 강의만 층을 다르게 하고, 아래부터 채운다.</p>
  <figure>{fig_iv(list(zip(S, F)), [str(i) for i in range(n)], sel=set(L), title='강의 11개')}<figcaption>막대 안의 숫자 = 강의 번호, 노랑 = optimal solution (0, 3, 7, 10)</figcaption></figure>
  <ul class="dot"><li>{hl('optimal solution = 4개')} (0, 3, 7, 10)</li>
- <li>다른 것도 가능: 1, 3, 7, 10 등 (어떤 강의인지가 아니라 강의의 최대 개수가 중요)</li></ul>'''),
+ <li>다른 것도 가능: 1, 3, 7, 10 등 (어떤 강의인지가 아니라 강의의 maximum 개수가 중요)</li></ul>'''),
  unit('greedy strategy 후보', f'''{table(['^No.', 'strategy', 'judgment'], [
    ['1', '소요시간이 적은 강의부터 배정', 'counterexample 존재'],
    ['2', '빨리 시작하는 강의부터 배정', 'counterexample 존재'],
@@ -169,47 +169,47 @@ CH.append(('4', 'example 3 : 강의실 배정', '10주차 1차시', [
  <figure>{fig_iv(list(zip(S, F)), [str(i) for i in range(n)], sel=set(L), title='고른 강의')}</figure>'''),
  unit('optimality 증명 (귀류법)', f'''<p>greedy strategy 로 구한 solution: (0, 3, 7, 10)<br>강의는 끝나는 시간 순으로 정렬되어 있다 (ascending order 로 sort).</p>
  {proof('빨리 끝나는 강의부터 배정하는 strategy 는 optimal 이다', [
-   ('as', '가정', f'(0, 3, 7, 10) 은 optimal solution 이 아니다<br>→ 최소 5개가 있다<br>→ optimal solution 을 {a(1)}, {a(2)}, {a(3)}, {a(4)}, {a(5)} 라고 하자 (서로 겹치지 않음)', '귀류법으로 증명하기 위해 부정으로 가정'),
+   ('as', '가정', f'(0, 3, 7, 10) 은 optimal solution 이 아니다<br>→ 5개 이상이 있다<br>→ optimal solution 을 {a(1)}, {a(2)}, {a(3)}, {a(4)}, {a(5)} 라고 하자 (서로 겹치지 않음)', '귀류법으로 증명하기 위해 부정으로 가정'),
    ('', '(1)', f'0번 강의 = 전체 중 가장 빨리 끝나는 강의 (greedy strategy)<br>→ 0번 강의는 {a(1)} 보다 늦게 끝나지 않음<br>→ {a(1)} 을 0 으로 대체 가능<br>→ (0, {a(2)}, {a(3)}, {a(4)}, {a(5)})', 'greedy strategy 가 가장 빨리 끝나는 강의를 골랐으므로 — 정렬되어 있음'),
    ('', '(2)', f'{sb("G", 1)}: 0번 강의와 겹치지 않는 강의들의 set<br>&nbsp;&nbsp;(= 0번 강의가 끝난 뒤에 시작하는 강의들)<br>{sb("A", 1)}: {a(1)} 강의와 겹치지 않는 강의들의 set<br>&nbsp;&nbsp;(= {a(1)} 이 끝난 뒤에 시작하는 강의들)<br>→ {hl(sb("A", 1) + " ⊂ " + sb("G", 1))}{fn("판서 정정", "처음 필기는 G₁ ⊂ A₁ 이었으나 방향이 반대 — A₁ 이 G₁ 에 포함된다. 등호 없는 포함 기호.")}', f'0번 강의는 {a(1)} 보다 늦게 끝나지 않으므로, {a(1)} 이 끝난 뒤에 시작하는 강의는 0번 강의가 끝난 뒤에도 시작함'),
    ('', '(3)', f'3번 강의 = {sb("G", 1)} 중 가장 빨리 끝나는 강의 (greedy strategy)<br>→ {sb("A", 1)} ⊂ {sb("G", 1)} 이므로 {sb("A", 1)} 중에 3번 강의보다 빨리 끝나는 강의는 없음<br>→ {a(2)} 를 3 으로 대체 가능', ''),
    ('', '(4)', f'이것을 연쇄적으로 하면<br>→ {a(3)} 을 7 로, {a(4)} 를 10 으로 대체 가능<br>→ (0, 3, 7, 10, {a(5)})', ''),
-   ('x', '모순', f'가정대로라면 10번보다 뒤에 시작하는 {a(5)} 가 존재<br>→ for i in range(1, n) 은 모든 index 를 훑으므로 greedy strategy 가 {a(5)} 를 안 골랐을 수가 없음<br>→ 그런데 구한 solution 에 {a(5)} 가 없음', ''),
+   ('x', '모순', f'가정대로라면 10번보다 뒤에 시작하는 {a(5)} 가 존재<br>→ for 문에서 모든 index 를 훑으므로 greedy strategy 가 {a(5)} 를 안 골랐을 수가 없음<br>→ 그런데 구한 solution 에 {a(5)} 가 없음', ''),
    ('ok', '결론', 'greedy solution 이 optimal solution 이다', '')])}'''),
 ]))
 
 # 5 ──────────────────────────────
 crow = [[x, str(FREQ[x]), {'a': '000', 'b': '001', 'c': '010', 'd': '011', 'e': '100', 'f': '101'}[x], CODE[x], str(len(CODE[x])), str(FREQ[x] * len(CODE[x]))] for x in 'abcdef']
 CH.append(('5', 'example 4 : Huffman coding', '10주차 1, 2차시', [
- unit('', f'''<dl class="def"><dt>problem</dt><dd>전체 사용 bit 수가 최소인 {hl('variable-length code')} 만들기</dd>
- <dt>input</dt><dd>문자들과 각 문자의 frequency</dd>
- <dt>output</dt><dd>cost 가 최소인 binary tree (= 각 문자의 code)</dd>
+ unit('', f'''<dl class="def"><dt>problem</dt><dd>전체 사용 bit 수가 minimum 인 {hl('variable-length code')} 만들기</dd>
+ <dt>input</dt><dd>character 들과 각 character 의 frequency</dd>
+ <dt>output</dt><dd>cost 가 minimum 인 binary tree (= 각 character 의 code)</dd>
  <dt>example</dt><dd>input: a 43, b 13, c 12, d 16, e 9, f 7</dd>
  <dt>strategy</dt><dd>{hl('frequency 가 가장 적은 두 개씩 묶기')}</dd></dl>'''),
- unit('fixed-length code', f'''<ul class="dot"><li>ASCII code: 키보드(영문 기준)의 문자를 컴퓨터는 2진수로 변환해야 함 — 'A' = 65, 'B' = 66, '+' = 43, 2진수로 8 bit ('A' = 01000001){fn("보충", "2진수로 바꾸는 method 를 알아야 하는 것이 아니라 그냥 알려 주신 것.")}</li>
- <li>하나의 문자를 무조건 8 bit 로 나타내므로 {hl('fixed-length code')} → 영문 100자를 쓰면 800 bit</li>
+ unit('fixed-length code', f'''<ul class="dot"><li>ASCII code: 키보드(영문 기준)의 character 를 컴퓨터는 2진수로 변환해야 함<br>ex) 'A' = 65, 2진수로 8 bit ('A' = 01000001){fn("보충", "2진수로 바꾸는 method 를 알아야 하는 것이 아니라 그냥 알려 주신 것.")}</li>
+ <li>하나의 character 를 무조건 8 bit 로 나타냄<br>→ {hl('fixed-length code')} → 영문 100자를 쓰면 800 bit</li>
  <li>한글은 8 bit 로 부족해 16 bit(2 bytes)를 씀 (Unicode)</li></ul>'''),
- unit('variable-length code', f'''<ul class="dot"><li>영어 100자를 쓰면 모음 a, e, i, o, u 는 많이 나오고, 잘 안 쓰는 알파벳(y, x, z, q 등)은 적게 나옴 → fixed-length code 로 다 똑같이 8 bit 를 쓰면 비효율</li>
- <li>{hl('많이 나오는 문자에는 적은 bit, 적게 나오는 문자에는 많은 bit')} → variable-length code</li></ul>
- <p>문자가 a ~ f 만 있고, frequency 를 세어 봤다고 하자. frequency 를 다 더하면 100.</p>
- {table(['문자', '^frequency', '^fixed-length (3 bit)', '^variable-length', '^bit 수', '^frequency × bit'], crow + [('tot', ['합계', '100', '300 bit', '', '', hl('230 bit')])], ['14%', '14%', '20%', '18%', '14%', '20%'])}
- <ul class="dot"><li>문자 6개 → 3 bit 필요 (2<sup>3</sup> 개를 표현하는 것이 3 bit) → fixed-length: 100 × 3 = 300 bit</li>
- <li>variable-length: 1 bit 43번, 3 bit 41번 (13 + 12 + 16), 4 bit 16번 (9 + 7) → 43 + 123 + 64 = 230 bit → fixed-length 보다 유용{fn("판서 정정", "f 의 code 는 1100 (처음 판서 1110 은 오류, 뒤에서 1100 으로 다시 씀). 1110 이면 d(111) 가 앞부분이 되어 prefix-free 가 깨진다.")}</li></ul>'''),
+ unit('variable-length code', f'''<ul class="dot"><li>영어 100자를 쓰면 모음 a, e, i, o, u 는 많이 나오고, 잘 안 쓰는 알파벳(y, x, z, q 등)은 적게 나옴<br>→ fixed-length code 로 다 똑같이 8 bit 를 쓰면 비효율</li>
+ <li>{hl('많이 나오는 character 에는 적은 bit, 적게 나오는 character 에는 많은 bit')} → variable-length code</li></ul>
+ <p>character 가 a ~ f 만 있다고 하자.</p>
+ {table(['character', '^frequency', '^fixed-length (3 bit)', '^variable-length', '^bit 수', '^frequency × bit'], crow + [('tot', ['total', '100', '300 bit', '', '', hl('230 bit')])], ['14%', '14%', '20%', '18%', '14%', '20%'])}
+ <ul class="dot"><li>character 6개 → 3 bit 필요 (~2<sup>3</sup> 개를 표현하는 것이 3 bit) → fixed-length: 100 × 3 = 300 bit</li>
+ <li>variable-length: 1 bit 43번, 3 bit 41번 (13 + 12 + 16), 4 bit 16번 (9 + 7) → 43 + 123 + 64 = 230 bit<br>→ fixed-length 보다 유용{fn("판서 정정", "f 의 code 는 1100 (처음 판서 1110 은 오류, 뒤에서 1100 으로 다시 씀). 1110 이면 d(111) 가 앞부분이 되어 prefix-free 가 깨진다.")}</li></ul>'''),
  unit('prefix-free code', f'''<p>더 줄이려고 0, 1, 00, 01, 10, 11 로 배정하면 안 된다. 예를 들어 00101100 이 입력되면 앞의 00 을 aa 로 읽을지 c 로 읽을지 컴퓨터가 구분할 수 없다.</p>
- <dl class="def"><dt>prefix-free</dt><dd>어떤 문자의 code 가 {hl('다른 문자 code 의 prefix(앞부분)가 아닌')} code</dd></dl>
+ <dl class="def"><dt>prefix-free</dt><dd>어떤 character 의 code 가 {hl('다른 character code 의 prefix(앞부분)가 아닌')} code</dd></dl>
  <p>problem 은 prefix-free code 를 찾으면서 전체 사용 bit 수를 어떻게 줄일지이다.</p>'''),
- unit('binary tree 로 나타내기', f'''<figure>{FIG_HT}<figcaption>왼쪽 가지 0, 오른쪽 가지 1 — 네모(leaf) = 문자, 동그라미 = internal node</figcaption></figure>
- <ul class="dot"><li>root 에서 문자까지 온 길을 따라가면 code (예: e = 1101)</li>
- <li>{hl('leaf node 만 문자')}와 1 : 1 로 대응시키므로, 그 과정의 internal node 는 문자가 아님 → 어떤 code 도 다른 code 의 prefix 가 될 수 없음 → binary tree 를 만족하면 prefix-free 가 자동으로 만족{fn("판서 정정", "판서 tree 는 d 가 한 단계 깊게, d 의 frequency 가 15 로 적혀 있었다. d = 111 (depth 3), frequency 16.")}</li></ul>'''),
- unit('cost(T)', f'''<p>문자 {v('x')}, frequency {f_('x')}, bit 수 {d_('T', 'x')} (= tree {T} 에서 {v('x')} 의 depth)</p>
+ unit('binary tree 로 나타내기', f'''<figure>{FIG_HT}<figcaption>왼쪽 가지 0, 오른쪽 가지 1 — 네모(leaf) = character, 동그라미 = internal node</figcaption></figure>
+ <ul class="dot"><li>root 에서 character 까지 온 길을 따라가면 code (예: e = 1101)</li>
+ <li>{hl('leaf node 만 character')}와 1 : 1 로 대응시키므로, 그 과정의 internal node 는 character 가 아님 → 어떤 code 도 다른 code 의 prefix 가 될 수 없음 → binary tree 를 만족하면 prefix-free 가 자동으로 만족{fn("판서 정정", "판서 tree 는 d 가 한 단계 깊게, d 의 frequency 가 15 로 적혀 있었다. d = 111 (depth 3), frequency 16.")}</li></ul>'''),
+ unit('cost(T)', f'''<p>character {v('x')}, frequency {f_('x')}, bit 수 {d_('T', 'x')} (= tree {T} 에서 {v('x')} 의 depth)</p>
  <div class="eq">{cost(T)} = <span class="sum">Σ<sub>{v('x')}</sub></span> {f_('x')} · {d_('T', 'x')}</div>
- <p>이 값을 {hl('최소화하는 tree T')}가 우리가 찾는 variable-length code 이다. example tree 의 cost = 230.</p>'''),
+ <p>이 값을 {hl('minimize 하는 tree T')}가 우리가 찾는 variable-length code 이다. example tree 의 cost = 230.</p>'''),
  unit('greedy strategy: frequency 가 가장 적은 두 개씩 묶기', f'''<ul class="dot"><li>frequency 의 ascending order 로 sort: f 7, e 9, c 12, b 13, d 16, a 43{fn("보충", "sort 는 안 해도 되지만 보기 쉽게 하기 위해서라고 하셨다.")}</li>
  <li>{hl('frequency 가 가장 적은 2개를 묶어')} tree 를 만들고, 묶은 것은 두 frequency 의 합으로 대표</li></ul>
  {table(['^step', '묶는 두 개', '^대표 frequency'], [[str(i + 1), f'{x[1]} ({x[0]}) + {y[1]} ({y[0]})', str(s)] for i, (x, y, s) in enumerate(M1)], ['15%', '55%', '30%'])}
- <ul class="dot"><li>묶은 순서대로 tree 를 만들면 앞 쪽의 tree (왼쪽 0, 오른쪽 1) → cost 가 최소인 binary tree {T} = 1 : 1 로 대응하는 code</li>
+ <ul class="dot"><li>묶은 순서대로 tree 를 만들면 앞 쪽의 tree (왼쪽 0, 오른쪽 1) → cost 가 minimum 인 binary tree {T} = 1 : 1 로 대응하는 code</li>
  <li>optimal tree 는 {hl('하나만 있는 것이 아님')} — 230 bit 가 optimal 인 것은 맞지만, 가지를 어디로 뻗느냐에 따라 tree 가 달라질 수 있음</li></ul>'''),
- unit('Huffman coding', f'''<p>위의 method 를 {hl('Huffman Coding')}이라고 한다. frequency 가 가장 많은 문자는 depth 를 가장 얕게 해서 사용하는 bit 수를 줄인다 → 전체 bit 수를 줄이는 것이 목표.</p>
+ unit('Huffman coding', f'''<p>위의 method 를 {hl('Huffman Coding')}이라고 한다. frequency 가 가장 많은 character 는 depth 를 가장 얕게 해서 사용하는 bit 수를 줄인다 → 전체 bit 수를 줄이는 것이 목표.</p>
  <p>복습 example (10-2): a 3, b 7, c 15, d 20, e 40, f 60</p>
  {table(['^step', '묶는 두 개', '^대표 frequency'], [[str(i + 1), f'{x[1]} ({x[0]}) + {y[1]} ({y[0]})', str(s)] for i, (x, y, s) in enumerate(M2)], ['15%', '55%', '30%'])}'''),
  unit('pseudocode', f'''{code('pseudocode', 'Huffman', """
@@ -228,7 +228,7 @@ def Huffman(T):                 # T: binary tree (decode tree)
  <li>while 을 {v('n')} 번 수행{fn("보충", "정확히는 묶을 때마다 node 가 1개씩 줄어 n − 1 번 반복한다. Big-O 는 같다.")} × 한 번에 O(log {v('n')}) → 전체 {hl(f'O({v("n")} log {v("n")})')}</li></ul>'''),
  unit('증명하려는 것', f'''<p>Huffman coding 의 greedy strategy 가 optimal 인가: Huffman coding 의 결과 {T} 가 {hl('optimal decode tree 를 무조건 찾는다')} (정확히는 optimal decode tree 중 하나 — 여러 개일 수 있음).</p>
  <p>증명은 보조 명제 2개를 먼저 보이고, 귀납법 안에서 귀류법을 쓴다.</p>'''),
- unit('보조 명제 1', f'''<dl class="def"><dt>명제</dt><dd>frequency 가 가장 작은 두 문자 {v('x')}, {v('y')} 를 {hl('가장 깊은 곳에 sibling node 로 갖는 optimal decode tree 가 항상 존재')}한다.</dd></dl>
+ unit('보조 명제 1', f'''<dl class="def"><dt>명제</dt><dd>frequency 가 가장 작은 두 character {v('x')}, {v('y')} 를 {hl('가장 깊은 곳에 sibling node 로 갖는 optimal decode tree 가 항상 존재')}한다.</dd></dl>
  <figure>{FIG_L1}<figcaption>가장 깊은 sibling a, b 는 x, y 가 아님 → x 와 a 의 자리를 바꾼 tree T′</figcaption></figure>
  {proof('보조 명제 1의 증명 (귀류법)', [
    ('as', '가정', f'명제의 부정: 그런 optimal tree 가 하나도 존재하지 않는다 → optimal tree {T} 에서 가장 깊은 sibling {v("a")}, {v("b")} 는 {v("x")}, {v("y")} 가 아니고, {v("x")} 는 중간 어딘가에 있음', ''),
@@ -239,33 +239,33 @@ def Huffman(T):                 # T: binary tree (decode tree)
    ('', '(4)', f'tree 의 cost 를 증가시키지 않고 {v("x")} 와 {v("a")} 를 바꿔 {v("x")} 를 가장 깊은 곳에 둘 수 있다 → {T}′ 도 optimal{fn("판서 정정", "판서는 \"T′ 은 optimal 이 아님\" — cost 가 늘지 않으므로 T′ 도 optimal 이다.")} → 같은 method 로 {v("y")} 와 {v("b")} 를 바꾼 {T}″ 도 optimal', ''),
    ('x', '모순', f'{T}″ 은 {v("x")}, {v("y")} 를 가장 깊은 sibling 으로 갖는 optimal tree ↔ 그런 tree 가 하나도 없다는 가정', ''),
    ('ok', '결론', '명제가 참', '')])}'''),
- unit('귀납법의 틀', f'''<p>증명할 것: Huffman tree {T} 는 optimal decode tree 를 보장한다 (문자 개수 {v('n')} 에 대한 귀납법).</p>
+ unit('귀납법의 틀', f'''<p>증명할 것: Huffman tree {T} 는 optimal decode tree 를 보장한다 (character 개수 {v('n')} 에 대한 귀납법).</p>
  {table(['단계', '내용'], [['1. 바닥 조건', f'{v("n")} = 2: Huffman tree 는 optimal 이다 (자명)'], ['2. 귀납 가정', f'{v("n")} &lt; {v("k")} 일 때 Huffman tree {T} 는 optimal 이라고 가정 (증명할 필요 없음, 증명을 위한 가정)'], ['3. 귀납 단계', f'{v("n")} = {v("k")} 일 때 Huffman tree {T} 가 optimal 임을 증명 → 증명 끝']], ['22%', '78%'])}
  <p>2 일 때 성립 → 3 일 때 성립 → 4 일 때 성립 → … 모든 {v('n')} 에서 성립. 바닥 조건은 자명하므로 3단계를 보이면 된다.</p>'''),
- unit('보조 명제 2', f'''<dl class="def"><dt>명제</dt><dd>문자 {v('n')} 개에 대한 decode tree {v('B')} 에서 가장 깊은 두 sibling node {v('u')}, {v('v')} (frequency 상관없음)를 parent {v('w')} 하나로 합친 tree 를 {v('B')}′ ({v('n')} − 1 개, {f_('w')} = {f_('u')} + {f_('v')}) 이라 하면 {hl(f'{cost(v("B"))} − {cost(v("B") + "′")} = {f_("u")} + {f_("v")}')}</dd></dl>
+ unit('보조 명제 2', f'''<dl class="def"><dt>명제</dt><dd>character {v('n')} 개에 대한 decode tree {v('B')} 에서 가장 깊은 두 sibling node {v('u')}, {v('v')} (frequency 상관없음)를 parent {v('w')} 하나로 합친 tree 를 {v('B')}′ ({v('n')} − 1 개, {f_('w')} = {f_('u')} + {f_('v')}) 이라 하면 {hl(f'{cost(v("B"))} − {cost(v("B") + "′")} = {f_("u")} + {f_("v")}')}</dd></dl>
  <figure>{FIG_L2}<figcaption>u, v 를 빼고 그 parent w 를 leaf 로 둔 tree B′</figcaption></figure>
  {proof('보조 명제 2의 증명', [
    ('', '(1)', f'{cost(v("B"))} − {cost(v("B") + "′")} = {f_("u")}{d_("B", "u")} + {f_("v")}{d_("B", "v")} − {f_("w")}{d_("B′", "w")}', '달라진 것은 u, v 가 w 가 된 것뿐 → 나머지는 같아서 빠짐'),
    ('', '(2)', f'= {f_("u")}{d_("B", "u")} + {f_("v")}{d_("B", "u")} − ({f_("u")} + {f_("v")})({d_("B", "u")} − 1){fn("판서 정정", "판서의 d<sub>B′</sub>(u) − 1 은 d<sub>B</sub>(u) − 1 (w 는 u 보다 한 칸 위).")}', f'sibling 이므로 {d_("B", "v")} = {d_("B", "u")}, parent 이므로 {d_("B′", "w")} = {d_("B", "u")} − 1, {f_("w")} = {f_("u")} + {f_("v")}'),
    ('', '(3)', f'= ({f_("u")} + {f_("v")}){d_("B", "u")} − ({f_("u")} + {f_("v")}){d_("B", "u")} + ({f_("u")} + {f_("v")})', ''),
    ('ok', '결과', f'= {f_("u")} + {f_("v")}', 'sibling 두 leaf 를 합치면 cost 가 두 frequency 의 합만큼 줄어든다')])}'''),
- unit('귀납 3단계: n = k 일 때 Huffman tree T 는 optimal', f'''<figure>{FIG_T}<figcaption>T 의 가장 깊은 곳의 x, y 를 빼고 parent z 를 leaf 로 둔 tree T′ (문자 k − 1 개)</figcaption></figure>
+ unit('귀납 3단계: n = k 일 때 Huffman tree T 는 optimal', f'''<figure>{FIG_T}<figcaption>T 의 가장 깊은 곳의 x, y 를 빼고 parent z 를 leaf 로 둔 tree T′ (character k − 1 개)</figcaption></figure>
  <p>보조 명제 2 를 적용하면 {cost(T)} − {cost(T + "′")} = {f_("x")} + {f_("y")}, 즉 {hl(f'{cost(T + "′")} = {cost(T)} − {f_("x")} − {f_("y")}')}</p>
  {proof('귀류법', [
    ('as', '가정', f'{T} 가 optimal 이 아니다 → 다른 optimal tree {T}″ 이 있다: {cost(T + "″")} &lt; {cost(T)}', ''),
-   ('', '(1)', f'보조 명제 1 에 의해 {T}″ 으로 {v("x")}, {v("y")} 가 가장 깊은 곳에 sibling 으로 있는 optimal tree 를 고를 수 있다{fn("확인 필요", "필기에는 \"임의의 x, y\" 로 적혀 있지만, 여기서 x, y 는 frequency 가 가장 작은 두 문자여야 한다. 교수님이 이 자리에서 보조 명제 1 을 썼다고 하셨다 (말하는 것을 깜빡하셨다고 함).")}', '처음에 먼저 증명한 명제를 여기서 씀'),
-   ('', '(2)', f'{T}″ 의 {v("x")}, {v("y")} 를 parent {v("z")} 로 합친 tree 를 {T}″ − {{{v("x")}, {v("y")}}} 라 하면 (문자 {v("k")} − 1 개, 보조 명제 2): {cost(T + "″ − {x, y}")} = {cost(T + "″")} − {f_("x")} − {f_("y")}', "T‴ 은 ′ 이 너무 많아 헷갈려서 이렇게 이름 지었다고 하심"),
+   ('', '(1)', f'보조 명제 1 에 의해 {T}″ 으로 {v("x")}, {v("y")} 가 가장 깊은 곳에 sibling 으로 있는 optimal tree 를 고를 수 있다{fn("확인 필요", "필기에는 \"임의의 x, y\" 로 적혀 있지만, 여기서 x, y 는 frequency 가 가장 작은 두 character 여야 한다. 교수님이 이 자리에서 보조 명제 1 을 썼다고 하셨다 (말하는 것을 깜빡하셨다고 함).")}', '처음에 먼저 증명한 명제를 여기서 씀'),
+   ('', '(2)', f'{T}″ 의 {v("x")}, {v("y")} 를 parent {v("z")} 로 합친 tree 를 {T}″ − {{{v("x")}, {v("y")}}} 라 하면 (character {v("k")} − 1 개, 보조 명제 2): {cost(T + "″ − {x, y}")} = {cost(T + "″")} − {f_("x")} − {f_("y")}', "T‴ 은 ′ 이 너무 많아 헷갈려서 이렇게 이름 지었다고 하심"),
    ('', '(3)', f'{cost(T + "″")} &lt; {cost(T)} 이므로 {cost(T + "″ − {x, y}")} &lt; {cost(T)} − {f_("x")} − {f_("y")} = {hl(cost(T + "′"))}', ''),
-   ('', '(4)', f'{T}′ 은 {v("k")} − 1 개의 문자를 Huffman algorithm 으로 찾은 결과 → 귀납 가정 ({v("n")} &lt; {v("k")}) 에 의해 {T}′ 은 optimal', ''),
-   ('x', '모순', f'{v("k")} − 1 개 문자의 optimal tree {T}′ 보다 cost 가 더 작은 tree {T}″ − {{{v("x")}, {v("y")}}} 가 존재 (작거나 같은 것도 아니고 작다)', ''),
+   ('', '(4)', f'{T}′ 은 {v("k")} − 1 개의 character 를 Huffman algorithm 으로 찾은 결과 → 귀납 가정 ({v("n")} &lt; {v("k")}) 에 의해 {T}′ 은 optimal', ''),
+   ('x', '모순', f'{v("k")} − 1 개 character 의 optimal tree {T}′ 보다 cost 가 더 작은 tree {T}″ − {{{v("x")}, {v("y")}}} 가 존재 (작거나 같은 것도 아니고 작다)', ''),
    ('ok', '결론', f'{T} 는 optimal 이다<br>→ Huffman coding 은 항상 optimal decode tree 를 찾는다', '')])}'''),
 ]))
 
 build(OUT, title='Greedy 개념노트', run='알고리즘 - 개념노트 - Greedy',
       kick='알고리즘 · 윤지현 교수님 · 9주차 2차시 ~ 10주차 2차시', h1='Greedy Method', h1_en='그리디 방법',
       chapters=CH, pdf='greedy.pdf', pre_page=('용어 표기', glossary([
-        ('기본', [('greedy method', '그리디 방법'), ('strategy', '전략'), ('choice', '선택'), ('method', '방법'), ('algorithm', '알고리즘')]),
-        ('문제 · 답', [('problem', '문제'), ('example', '예시 · 예제'), ('input', '입력'), ('solution', '해'), ('optimal', '최적'), ('optimal solution', '최적해'), ('optimality', '최적성'), ('counterexample', '반례')]),
+        ('기본', [('greedy method', '그리디 방법'), ('strategy', '전략'), ('choice', '선택'), ('method', '방법'), ('algorithm', '알고리즘'), ('character', '문자'), ('total', '합계')]),
+        ('문제 · 답', [('problem', '문제'), ('example', '예시 · 예제'), ('input', '입력'), ('solution', '해'), ('optimal', '최적'), ('optimal solution', '최적해'), ('optimality', '최적성'), ('counterexample', '반례'), ('minimum · maximum', '최소 · 최대'), ('minimize · maximize', '최소화 · 최대화')]),
         ('진행', [('sort', '정렬'), ('ascending order', '오름차순'), ('recursive call', '재귀 호출'), ('step', '단계'), ('cost', '비용'), ('index', '인덱스')]),
         ('자료구조', [('tree', '트리'), ('binary tree', '이진 트리'), ('node', '노드'), ('root', '루트'), ('leaf', '리프'), ('internal node', '중간 노드'), ('parent · child', '부모 · 자식'), ('sibling', '형제'), ('depth', '깊이'), ('set', '집합'), ('list', '리스트')]),
         ('Huffman', [('Huffman coding', '허프만 코딩'), ('bit', '비트'), ('code', '코드'), ('fixed-length · variable-length', '고정 길이 · 가변 길이'), ('frequency', '빈도수'), ('pseudocode', '의사코드')]),
