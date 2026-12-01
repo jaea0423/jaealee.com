@@ -66,7 +66,7 @@ a = lambda i: sb('a', i); b = lambda i: sb('b', i)
 def f_(x): return f'{v("f")}({v(x)})'
 def d_(t, x): return f'{v("d")}<sub>{t}</sub>({v(x)})'
 def cost(t): return f'cost({t})'
-def mk(t, c): return f'<span class="mk mk-{c}">{t}</span>'   # 식 구분 표시 (b 파랑, o 주황, p 보라 테두리, g 초록)
+def mk(t, c): return f'<span class="mk mk-{c}">{t}</span>'   # 식 구분 표시 (b 파랑, o 주황, p 보라, g 초록)
 def b_(t): return f'<b>{t}</b>'
 
 # ═════════ 장 ═════════
@@ -243,10 +243,9 @@ def Huffman(T):                 # tree T 는 min heap tree 로 가정
    ('', '', f'= {mk(f_("x") + d_("T", "x") + " − " + f_("x") + d_("T", "a"), "b")} {mk("− " + f_("a") + d_("T", "x") + " + " + f_("a") + d_("T", "a"), "o")}', ''),
    ('', '', f'= {mk(f_("x"), "b")}{mk("(" + d_("T", "x") + " − " + d_("T", "a") + ")", "p")} − {mk(f_("a"), "o")}{mk("(" + d_("T", "x") + " − " + d_("T", "a") + ")", "p")}', ''),
    ('', '', f'= ({mk(f_("x"), "b")} − {mk(f_("a"), "o")}) · {mk("(" + d_("T", "x") + " − " + d_("T", "a") + ")", "p")}{fn("판서 정정", "판서의 (d<sub>T</sub>(x) = d<sub>T</sub>(a)) 는 빼기: (d<sub>T</sub>(x) − d<sub>T</sub>(a)).")}', ''),
-   ('', '(3)', table(['부호', '이유'], [
-        [f'{f_("x")} − {f_("a")} ≤ 0', f'{v("x")} 는 frequency 가 {hl("가장 작은")} character 이므로 {f_("x")} ≤ {f_("a")}'],
-        [f'{d_("T", "x")} − {d_("T", "a")} ≤ 0', f'{v("a")} 는 {hl("가장 깊은")} 곳에 있으므로 {d_("T", "x")} ≤ {d_("T", "a")}'],
-        [b_('곱'), f'(0 이하) × (0 이하) ≥ 0<br>→ {cost(T)} − {cost(T + "′")} ≥ 0<br>→ {b_(cost(T + "′") + " ≤ " + cost(T))}']], ['34%', '66%']), ''),
+   ('', '(3)', f'{f_("x")} − {f_("a")} ≤ 0', f'{v("x")} 는 frequency 가 가장 작은 character 이므로 {f_("x")} ≤ {f_("a")}'),
+   ('', '', f'{d_("T", "x")} − {d_("T", "a")} ≤ 0', f'{v("a")} 는 가장 깊은 곳에 있으므로 {d_("T", "x")} ≤ {d_("T", "a")}'),
+   ('', '', f'곱: (0 이하) × (0 이하) ≥ 0<br>→ {cost(T)} − {cost(T + "′")} ≥ 0<br>→ {b_(cost(T + "′") + " ≤ " + cost(T))}', ''),
    ('', '(4)', f'tree 의 cost 를 증가시키지 않고 {v("x")} 와 {v("a")} 를 바꿔 {v("x")} 를 가장 깊은 곳에 둘 수 있다<br>→ {T}′ 도 optimal{fn("판서 정정", "판서는 \"T′ 은 optimal 이 아님\" — cost 가 늘지 않으므로 T′ 도 optimal 이다.")}<br>→ 같은 method 로 {v("y")} 와 {v("b")} 를 바꾼 {T}″ 도 optimal ({cost(T + "″")} ≤ {cost(T + "′")})', ''),
    ('x', '모순', f'{T}″ 은 {v("x")}, {v("y")} 를 가장 깊은 sibling 으로 갖는 optimal tree ↔ 그런 tree 가 하나도 없다는 가정', ''),
    ('ok', '결론', '명제가 참', '')])}'''),
