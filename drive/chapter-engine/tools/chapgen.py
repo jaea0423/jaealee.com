@@ -81,7 +81,7 @@ def tri(cx, top, w, h, label, inner):
         elif kind == 'note': o.append(f'<text x="{x}" y="{y}" font-size="12.5" font-weight="600" text-anchor="middle">{t}</text>')
     return ''.join(o)
 def deep_pair(cx, top, h, l, r, mid=None):
-    py = top + h - 62
+    py = top + h - 42                      # leaf 밑변이 삼각형 밑변에 닿게 (가장 깊은 leaf)
     out = [('line', cx, py, (cx - 22, py + 30)), ('line', cx, py, (cx + 22, py + 30)), ('dot', cx, py, ''), ('leaf', cx - 22, py + 30, l), ('leaf', cx + 22, py + 30, r)]
     if mid: out.append(('leaf', cx - 70, top + h * .5, mid))
     return out
