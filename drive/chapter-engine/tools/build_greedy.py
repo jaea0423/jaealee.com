@@ -250,8 +250,7 @@ def Huffman(T):                 # tree T 는 min heap tree 로 가정
    ('x', '모순', f'{T}″ 은 {v("x")}, {v("y")} 를 가장 깊은 sibling 으로 갖는 optimal tree ↔ 그런 tree 가 하나도 없다는 가정', ''),
    ('ok', '결론', '명제가 참', '')])}'''),
  unit('귀납법의 틀', f'''<p>증명할 것: Huffman tree {T} 는 optimal decode tree 를 보장한다 (character 개수 {v('n')} 에 대한 귀납법).</p>
- {table(['단계', '내용'], [['1. 바닥 조건', f'{v("n")} = 2: Huffman tree 는 optimal 이다 (자명)'], ['2. 귀납 가정', f'{v("n")} &lt; {v("k")} 일 때 Huffman tree {T} 는 optimal 이라고 가정 (증명할 필요 없음, 증명을 위한 가정)'], ['3. 귀납 단계', f'{v("n")} = {v("k")} 일 때 Huffman tree {T} 가 optimal 임을 증명 → 증명 끝']], ['22%', '78%'])}
- <p>2 일 때 성립 → 3 일 때 성립 → 4 일 때 성립 → … 모든 {v('n')} 에서 성립. 바닥 조건은 자명하므로 3단계를 보이면 된다.</p>'''),
+ {table(['단계', '내용'], [['1. 바닥 조건', f'{v("n")} = 2: Huffman tree 는 optimal 이다 (자명)'], ['2. 귀납 가정', f'{v("n")} &lt; {v("k")} 일 때 Huffman tree {T} 는 optimal 이라고 가정'], ['3. 귀납 단계', f'{v("n")} = {v("k")} 일 때 Huffman tree {T} 가 optimal 임을 증명 → 증명 완료']], ['22%', '78%'])}'''),
  unit('보조 명제 2', f'''<dl class="def"><dt>명제</dt><dd>character {v('n')} 개에 대한 decode tree {v('B')} 에서 가장 깊은 두 sibling node {v('u')}, {v('v')} (frequency 상관없음)를 parent {v('w')} 하나로 합친 tree 를 {v('B')}′ ({v('n')} − 1 개, {f_('w')} = {f_('u')} + {f_('v')}) 이라 하면 {hl(f'{cost(v("B"))} − {cost(v("B") + "′")} = {f_("u")} + {f_("v")}')}</dd></dl>
  <figure>{FIG_L2}<figcaption>u, v 를 빼고 그 parent w 를 leaf 로 둔 tree B′</figcaption></figure>
  {proof('보조 명제 2의 증명', [
