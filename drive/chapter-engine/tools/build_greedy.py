@@ -262,9 +262,9 @@ def Huffman(T):                 # tree T 는 min heap tree 로 가정
  <p style="font-size:8.5pt;color:var(--ink2)">※ 보조 명제의 T, T′, T″ 과는 별개 — 기호는 증명마다 새로 정함</p>
  <p>보조 명제 2 를 적용하면 {cost(T)} − {cost(T + "′")} = {f_("x")} + {f_("y")}, 즉 {hl(f'{cost(T + "′")} = {cost(T)} − {f_("x")} − {f_("y")}')}</p>
  {proof('귀류법', [
-   ('as', '가정', f'{T} 가 optimal 이 아니다 → 다른 optimal tree {T}″ 이 있다: {cost(T + "″")} &lt; {cost(T)}', ''),
-   ('', '(1)', f'보조 명제 1 에 의해 {T}″ 으로 {v("x")}, {v("y")} 가 가장 깊은 곳에 sibling 으로 있는 optimal tree 를 고를 수 있다{fn("확인 필요", "필기에는 \"임의의 x, y\" 로 적혀 있지만, 여기서 x, y 는 frequency 가 가장 작은 두 character 여야 한다. 교수님이 이 자리에서 보조 명제 1 을 썼다고 하셨다 (말하는 것을 깜빡하셨다고 함).")}', '처음에 먼저 증명한 명제를 여기서 씀'),
-   ('', '(2)', f'{T}″ 의 {v("x")}, {v("y")} 를 parent {v("z")} 로 합친 tree 를 {T}″ − {{{v("x")}, {v("y")}}} 라 하면 (character {v("k")} − 1 개, 보조 명제 2): {cost(T + "″ − {x, y}")} = {cost(T + "″")} − {f_("x")} − {f_("y")}', "T‴ 은 ′ 이 너무 많아 헷갈려서 이렇게 이름 지었다고 하심"),
+   ('as', '가정', f'{T} 가 optimal 이 아니다 → 다른 optimal tree {T}″ 이 있다 ({cost(T + "″")} &lt; {cost(T)})', ''),
+   ('', '(1)', f'보조 명제 1 에 의해 {T}″ 으로 {v("x")}, {v("y")} 가 가장 깊은 곳에 sibling 으로 있는 optimal tree 를 고를 수 있다{fn("확인 필요", "필기에는 \"임의의 x, y\" 로 적혀 있지만, 여기서 x, y 는 frequency 가 가장 작은 두 character 여야 한다. 교수님이 이 자리에서 보조 명제 1 을 썼다고 하셨다 (말하는 것을 깜빡하셨다고 함).")}', ''),
+   ('', '(2)', f'{T}″ 에서 {v("x")}, {v("y")} 를 {v("z")} 로 합친 tree 를 {T}″ − {{{v("x")}, {v("y")}}} 라 하자 (character {v("k")} − 1 개){fn("보충", "T‴ 은 ′ 이 너무 많아 헷갈려서 T″ − {x, y} 로 이름 지었다고 하셨다.")}<br>→ 보조 명제 2: 합치면 cost 가 {f_("x")} + {f_("y")} 만큼 줄어듦<br>→ {cost(T + "″ − {x, y}")} = {cost(T + "″")} − {f_("x")} − {f_("y")}', f'{v("x")}, {v("y")} 가 가장 깊은 sibling 이므로 보조 명제 2 를 쓸 수 있음'),
    ('', '(3)', f'{cost(T + "″")} &lt; {cost(T)} 이므로 {cost(T + "″ − {x, y}")} &lt; {cost(T)} − {f_("x")} − {f_("y")} = {hl(cost(T + "′"))}', ''),
    ('', '(4)', f'{T}′ 은 {v("k")} − 1 개의 character 를 Huffman algorithm 으로 찾은 결과 → 귀납 가정 ({v("n")} &lt; {v("k")}) 에 의해 {T}′ 은 optimal', ''),
    ('x', '모순', f'{v("k")} − 1 개 character 의 optimal tree {T}′ 보다 cost 가 더 작은 tree {T}″ − {{{v("x")}, {v("y")}}} 가 존재 (작거나 같은 것도 아니고 작다)', ''),
