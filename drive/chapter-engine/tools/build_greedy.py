@@ -56,8 +56,8 @@ FIG_HT = fig_tree(HT_N, HT_E, W=690, Hh=285, title='Huffman tree: 왼쪽 0, 오�
 # 가장 깊지 않은 leaf (x, y) 는 삼각형 안 중간 어딘가에
 FIG_L1 = fig_pair(('T (가정한 optimal tree)', deep_pair(200, 10, 180, 'a', 'b') + [('leaf', 130, 105, 'x'), ('leaf', 192, 78, 'y')]),
                   ('T′ (x ↔ a 교환)', deep_pair(540, 10, 180, 'x', 'b') + [('leaf', 470, 105, 'a'), ('leaf', 532, 78, 'y')]), 'x ↔ a', '보조 명제 1: x 와 a 의 자리 교환')
-FIG_L2 = fig_pair(('B (문자 n 개)', deep_pair(170, 10, 180, 'u', 'v')),
-                  ('B′ (문자 n − 1 개)', [('leaf', 510, 190, 'w')]), 'u, v → w', '보조 명제 2: sibling u, v 를 w 하나로')
+FIG_L2 = fig_pair(('B (character n 개)', deep_pair(170, 10, 180, 'u', 'v')),
+                  ('B′ (character n − 1 개)', [('leaf', 510, 190, 'w')]), 'u, v → w', '보조 명제 2: sibling u, v 를 w 하나로')
 FIG_T = fig_pair(('T (Huffman tree)', deep_pair(170, 10, 180, 'x', 'y')),
                  ('T′ = T − {x, y}', [('leaf', 510, 190, 'z')]), 'x, y → z', 'Huffman tree T 와 T′')
 
@@ -252,11 +252,11 @@ def Huffman(T):                 # tree T 는 min heap tree 로 가정
  unit('귀납법의 틀', f'''<p>증명할 것: Huffman tree {T} 는 optimal decode tree 를 보장한다 (character 개수 {v('n')} 에 대한 귀납법).</p>
  {table(['단계', '내용'], [['1. 바닥 조건', f'{v("n")} = 2: Huffman tree 는 optimal 이다 (자명)'], ['2. 귀납 가정', f'{v("n")} &lt; {v("k")} 일 때 Huffman tree {T} 는 optimal 이라고 가정'], ['3. 귀납 단계', f'{v("n")} = {v("k")} 일 때 Huffman tree {T} 가 optimal 임을 증명 → 증명 완료']], ['22%', '78%'])}'''),
  unit('보조 명제 2', f'''<dl class="def"><dt>명제</dt><dd>character {v('n')} 개에 대한 decode tree {v('B')} 에서 가장 깊은 두 sibling node {v('u')}, {v('v')} (frequency 상관없음)를 parent {v('w')} 하나로 합친 tree 를 {v('B')}′ ({v('n')} − 1 개, {f_('w')} = {f_('u')} + {f_('v')}) 이라 하면 {hl(f'{cost(v("B"))} − {cost(v("B") + "′")} = {f_("u")} + {f_("v")}')}</dd></dl>
- <figure>{FIG_L2}<figcaption>u, v 를 빼고 그 parent w 를 leaf 로 둔 tree B′</figcaption></figure>
+ <figure>{FIG_L2}</figure>
  {proof('보조 명제 2의 증명', [
-   ('', '(1)', f'{cost(v("B"))} − {cost(v("B") + "′")} = {f_("u")}{d_("B", "u")} + {f_("v")}{d_("B", "v")} − {f_("w")}{d_("B′", "w")}', '달라진 것은 u, v 가 w 가 된 것뿐 → 나머지는 같아서 빠짐'),
-   ('', '(2)', f'= {f_("u")}{d_("B", "u")} + {f_("v")}{d_("B", "u")} − ({f_("u")} + {f_("v")})({d_("B", "u")} − 1){fn("판서 정정", "판서의 d<sub>B′</sub>(u) − 1 은 d<sub>B</sub>(u) − 1 (w 는 u 보다 한 칸 위).")}', f'sibling 이므로 {d_("B", "v")} = {d_("B", "u")}, parent 이므로 {d_("B′", "w")} = {d_("B", "u")} − 1, {f_("w")} = {f_("u")} + {f_("v")}'),
-   ('', '(3)', f'= ({f_("u")} + {f_("v")}){d_("B", "u")} − ({f_("u")} + {f_("v")}){d_("B", "u")} + ({f_("u")} + {f_("v")})', ''),
+   ('', '(1)', f'{cost(v("B"))} − {cost(v("B") + "′")} = {f_("u")}{d_("B", "u")} + {f_("v")}{mk(d_("B", "v"), "g")} − {mk(f_("w"), "g")}{mk(d_("B′", "w"), "g")}', '달라진 것은 u, v 가 w 가 된 것뿐'),
+   ('', '(2)', f'= {f_("u")}{d_("B", "u")} + {f_("v")}{mk(d_("B", "u"), "g")} − {mk("(" + f_("u") + " + " + f_("v") + ")", "g")}{mk("(" + d_("B", "u") + " − 1)", "g")}{fn("판서 정정", "판서의 d<sub>B′</sub>(u) − 1 은 d<sub>B</sub>(u) − 1 (w 는 u 보다 한 칸 위).")}', f'sibling 이므로 {d_("B", "v")} = {d_("B", "u")}, parent 이므로 {d_("B′", "w")} = {d_("B", "u")} − 1, {f_("w")} = {f_("u")} + {f_("v")}'),
+   ('', '(3)', f'= {mk("(" + f_("u") + " + " + f_("v") + ")" + d_("B", "u"), "p")} − {mk("(" + f_("u") + " + " + f_("v") + ")" + d_("B", "u"), "p")} + {mk("(" + f_("u") + " + " + f_("v") + ")", "b")}', '보라끼리 지워짐'),
    ('ok', '결과', f'= {f_("u")} + {f_("v")}', 'sibling 두 leaf 를 합치면 cost 가 두 frequency 의 합만큼 줄어든다')])}'''),
  unit('귀납 3단계: n = k 일 때 Huffman tree T 는 optimal', f'''<figure>{FIG_T}<figcaption>T 의 가장 깊은 곳의 x, y 를 빼고 parent z 를 leaf 로 둔 tree T′ (character k − 1 개)</figcaption></figure>
  <p>보조 명제 2 를 적용하면 {cost(T)} − {cost(T + "′")} = {f_("x")} + {f_("y")}, 즉 {hl(f'{cost(T + "′")} = {cost(T)} − {f_("x")} − {f_("y")}')}</p>
