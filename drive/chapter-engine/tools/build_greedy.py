@@ -92,7 +92,7 @@ CH.append(('1', 'Greedy Method 와 귀류법', '9주차 2차시', [
 ]))
 
 # 2 ──────────────────────────────
-CH.append(('2', '거스름돈', '9주차 2차시, example 1', [
+CH.append(('2', 'example 1 : 거스름돈', '9주차 2차시', [
  unit('', f'''<dl class="def"><dt>problem</dt><dd>거스름돈을 동전으로 거슬러 줄 때 {hl('동전의 개수를 최소화')}</dd>
  <dt>input</dt><dd>동전 단위들, 거슬러 줄 금액</dd>
  <dt>output</dt><dd>동전의 최소 개수 (단위별로 몇 개씩 주는지)</dd>
@@ -109,7 +109,7 @@ CH.append(('2', '거스름돈', '9주차 2차시, example 1', [
 ]))
 
 # 3 ──────────────────────────────
-CH.append(('3', '하루에 할 수 있는 일의 개수', '9주차 2차시, example 2', [
+CH.append(('3', 'example 2 : 하루에 할 수 있는 일의 개수', '9주차 2차시', [
  unit('', f'''<dl class="def"><dt>problem</dt><dd>하루에 할 수 있는 {hl('일의 개수를 최대')}로</dd>
  <dt>input</dt><dd>일들의 소요시간 list {v('A')}, 하루에 일하는 시간 {T}</dd>
  <dt>output</dt><dd>하루에 할 수 있는 일의 최대 개수</dd>
@@ -135,7 +135,7 @@ CH.append(('3', '하루에 할 수 있는 일의 개수', '9주차 2차시, exam
 # 4 ──────────────────────────────
 trace = [(('sel' if ok else ''), [str(i), str(s), f'{k_}번, {fk}', '≤ → 배정' if ok else '&gt; → 넘어감']) for (i, s, k_, fk, ok) in TRACE]
 trace = [(c, r) if c else r for c, r in trace]
-CH.append(('4', '강의실 배정', '10주차 1차시, example 3', [
+CH.append(('4', 'example 3 : 강의실 배정', '10주차 1차시', [
  unit('', f'''<dl class="def"><dt>problem</dt><dd>되도록 많은 강의를 한 강의실에 배정 ({hl('강의의 개수를 최대')}로)</dd>
  <dt>input</dt><dd>시작 시간 S 와 끝 시간 F 가 list 로 주어짐 (i 번째 강의 = S[i] ~ F[i])</dd>
  <dt>output</dt><dd>서로 겹치지 않게 배정한 강의 번호 list L (최대 개수 = len(L))</dd>
@@ -181,7 +181,7 @@ CH.append(('4', '강의실 배정', '10주차 1차시, example 3', [
 
 # 5 ──────────────────────────────
 crow = [[x, str(FREQ[x]), {'a': '000', 'b': '001', 'c': '010', 'd': '011', 'e': '100', 'f': '101'}[x], CODE[x], str(len(CODE[x])), str(FREQ[x] * len(CODE[x]))] for x in 'abcdef']
-CH.append(('5', 'Huffman coding', '10주차 1, 2차시, example 4', [
+CH.append(('5', 'example 4 : Huffman coding', '10주차 1, 2차시', [
  unit('', f'''<dl class="def"><dt>problem</dt><dd>문자를 bit 로 표현하는 {hl('variable-length code')} 만들기 — 전체 사용 bit 수를 줄이기</dd>
  <dt>input</dt><dd>문자들과 각 문자의 frequency (나오는 횟수)</dd>
  <dt>output</dt><dd>cost 가 최소인 binary tree (= 각 문자의 prefix-free code)</dd>
