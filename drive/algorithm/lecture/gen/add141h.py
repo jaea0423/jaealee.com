@@ -116,11 +116,15 @@ body = [f'''
     <div class="fig">{pfig(None, "초기 상태")}</div>
     <p style="font-size:.9em;color:var(--ink-2)">모든 cost = ∞, E = None, F = 전부 False, T = [ ]</p>''']
 for i, r in enumerate(R, 1):
-    body.append(round_html(i, r, extra=i >= 6))
+    body.append(round_html(i, r))
     if i == 2: body.append(TIE)
     if i == 5:
         body.append(FIX)
-        body.append(call('extra', '보충 — 6 ~ 9 번째 while (수업 진행 전 미리 계산)', '같은 규칙으로 끝까지 돌린 결과입니다. 수업에서 다르게 나오면 알려주세요.'))
+        body.append(call('warn', '필기 확인 — 6 ~ 9 번째 while', '''<ul>
+<li><b>g 가 뽑힌 이유는 알파벳 순이 아니라 cost 가 가장 작아서</b> 입니다. 이때 힙: g 2, h 7, d 7, e 10 → 최소 2 인 g. 알파벳(위에 있는) 순은 cost 가 같을 때만 쓰는 임의 규칙입니다.</li>
+<li><b>h 라운드가 빠졌습니다 (중요).</b> g 를 꺼낸 뒤 h 가 1 이 되므로 다음 delete_min 은 d (7) 가 아니라 <b>h (1)</b> 입니다. h 를 꺼내 <b>(g, h) 1</b> 을 T 에 넣고, h 의 이웃 a, b, i, g 는 전부 F 라 갱신 없음. 그 다음이 d, e 입니다.</li>
+<li>h 라운드를 빼면 T 간선이 7 개 (n − 1 = 8 이 아님), 합 36 이 되어 틀립니다. <b>while 은 노드 수 n = 9 번</b> 돈다는 것으로 검산할 수 있습니다.</li>
+</ul>'''))
 body.append(table(['while', 'v (cost)', 'T 에 추가', '갱신된 노드'], [
     [str(i), f'{r["v"]} ({fmt(r["key"])})', f'({r["added"][0]}, {r["added"][1]}) {GW[ek(*r["added"])]}' if r['added'] else '—',
      ', '.join(f'{w} → {wt} ({r["v"]})' for w, wt, _, s in r['checks'] if s == 'upd') or '—'] for i, r in enumerate(R, 1)]))
@@ -174,7 +178,22 @@ E[f] !=none이니까 c-f가 T에 들어가고
 인접한 g d e 노드를 보면 g는 2, E[g] = f
 d 그대로
 e는 10으로 변경 E[e] = f
-이렇게 되고 또 while을 돌아'''
+이렇게 되고 또 while을 돌아
+
+while문 다 돌면 알파벳 빠른 기준으로 하면(위에있는)
+새로운 v는 g가 되고
+edge g-f가 T에 들어가고
+h가 1로 바뀌고 E[h] = g로 갱신됨
+
+그 다음 와일문 돌면
+d 선택
+c-d T에 추가
+갱신은 e가 9가 되고 E[e] = d
+
+한번 더 돌면
+e선택
+d-e가 포함되고 끝남'''
 M['SECTIONS'].append((sid, stitle, stars, shtml, sraw))
 M['KEYS'] += ['예제 추적: a → b → c → i → f → g → h → d → e 순으로 꺼냄, T 합 37. 꺼낸 노드의 이웃 중 F 밖이고 간선이 더 싸면 cost · E 갱신.']
+M['KEYS'] += ['시험 대비: 그래프가 주어지면 while 한 바퀴마다 v · T 추가 · 이웃 cost/E 갱신 을 표로 채울 수 있어야 함. 검산: while n 번, T 간선 n − 1 개.']
 M['CHECKS'] += ['a ~ i 예제를 while 한 바퀴씩 cost · E · T 손으로 추적']
