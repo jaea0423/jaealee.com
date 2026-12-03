@@ -3,10 +3,12 @@ BN = {'f1': (300, 178), 'f2': (330, 302), 'f3': (340, 455), 'f4': (100, 290), 'f
       'x1': (770, 120), 'x2': (755, 292), 'x3': (995, 215), 'x4': (1165, 205), 'x5': (850, 465), 'x6': (1105, 400)}
 BCUT = [('f1', 'x1', 4), ('f1', 'x2', 3), ('f2', 'x1', 5), ('f2', 'x2', 2), ('f3', 'x2', 5), ('f3', 'x5', 3)]
 BIN = [('x1', 'x2', 3), ('x2', 'x3', 4), ('x1', 'x3', None), ('x3', 'x4', None), ('x3', 'x5', '…'), ('x3', 'x6', '…'), ('x4', 'x6', None)]
-def board_fig(show_cut=True, hi_min=False):
+FPATH0 = 'M200 60 C 60 80, 20 250, 40 430 C 60 560, 180 610, 330 600 C 460 590, 470 470, 440 330 C 420 180, 470 70, 330 55 Z'
+FPATH1 = 'M200 60 C 60 80, 20 250, 40 430 C 60 560, 180 610, 330 600 C 460 590, 470 470, 455 395 C 560 370, 830 390, 822 292 C 815 205, 600 225, 452 255 C 430 180, 470 70, 330 55 Z'   # B 까지 감싼 F
+def board_fig(show_cut=True, hi_min=False, fpath=None):
     o = ['<svg width="100%" viewBox="0 0 1280 740" role="img" style="display:block;max-width:660px;margin:0 auto"><title>F 와 V − F 사이의 간선</title>',
-         '<path d="M200 60 C 60 80, 20 250, 40 430 C 60 560, 180 610, 330 600 C 460 590, 470 470, 440 330 C 420 180, 470 70, 330 55 Z" fill="#DBEAFE" fill-opacity=".45" stroke="var(--ink)" stroke-width="3"/>',
          '<path d="M700 50 C 900 20, 1150 60, 1230 160 C 1290 300, 1230 500, 1080 540 C 920 570, 760 560, 720 420 C 690 300, 640 90, 700 50 Z" fill="#FEF3C7" fill-opacity=".35" stroke="#9CA3AF" stroke-width="3" stroke-dasharray="3 6"/>',
+         f'<path d="{fpath or FPATH0}" fill="#DBEAFE" fill-opacity=".75" stroke="var(--ink)" stroke-width="3"/>',
          '<text x="270" y="690" font-size="56" font-weight="700" text-anchor="middle" fill="var(--ink)">F</text>',
          '<text x="1060" y="630" font-size="48" font-weight="700" text-anchor="middle" fill="var(--ink-2)">V − F</text>']
     mn = min(w for *_, w in BCUT)

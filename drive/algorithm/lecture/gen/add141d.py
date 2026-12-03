@@ -20,8 +20,8 @@ F1 = F0 | {'x2'}
 C1, E1 = costs(F1)
 assert (C1['x1'], C1['x3'], C1['x5']) == (3, 4, 3)   # 판서: 4 → 3, ∞ → 4
 def fmt(x): return '∞' if x == INF else str(x)
-def cost_fig(C, Fset, newT=None, changed=()):
-    s = board_fig(show_cut=False)
+def cost_fig(C, Fset, newT=None, changed=(), fpath=None):
+    s = board_fig(show_cut=False, fpath=fpath)
     add = []
     for v, (x, y) in BN.items():
         if NAME[v]: add.append(f'<text x="{x}" y="{y-26}" font-size="30" font-weight="800" text-anchor="middle" fill="var(--ink)">{NAME[v]}</text>')
@@ -35,12 +35,12 @@ def cost_fig(C, Fset, newT=None, changed=()):
         add.insert(0, f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#16A34A" stroke-width="9"/>')
     return s.replace('</svg>', ''.join(add) + '</svg>')
 FIGC0 = cost_fig(C0, F0)
-FIGC1 = cost_fig(C1, F1, newT=('f2', 'x2'), changed=('x1', 'x3'))
+FIGC1 = cost_fig(C1, F1, newT=('f2', 'x2'), changed=('x1', 'x3'), fpath=FPATH1)
 order = ['x1', 'x2', 'x3', 'x4', 'x5', 'x6']
 trow = [[NAME[v], fmt(C0[v]), NAME.get(E0[v], '') or '—', ('F 로 이동' if v == 'x2' else fmt(C1[v])), ('—' if v == 'x2' else (NAME.get(E1[v], '') or '—')), ('<b>바뀜</b>' if v in ('x1', 'x3') else '')] for v in order]
 CODE4 = codebox('한 라운드 (판서 설명을 코드로)', r"""
 # cost[v] 가 최소인 노드 v 를 min heap 루트에서 뽑음 → 이번에 F 로 영입
-v = extract_min(heap)
+v = delete_min(heap)
 T = T ∪ {(v, E[v])}           # E[v]: 그 cost 를 만든 간선의 F 쪽 끝 점
 F = F ∪ {v}
 # 새로 생긴 컷의 간선 (v 의 이웃 중 V − F) 만 확인
@@ -48,6 +48,7 @@ for w in adj[v]:
     if w not in F and weight(v, w) < cost[w]:
         cost[w] = weight(v, w)  # 더 싼 간선이 생겼으면 갱신
         E[w] = v
+        decrease_key(heap, w)   # 작아진 cost 에 맞게 힙 안 위치 조정
 """)
 WARN4 = call('ask', '이름 붙임', '판서 그림에 노드 이름이 없어서 정리를 위해 F 쪽 p, q, r, V − F 쪽 A ~ G 로 붙였습니다.')
 M['SECTIONS'].append(('s4', 'cost[v] 와 E[v] — 컷의 최소 간선을 빨리 찾기', '★★★', f'''
@@ -61,6 +62,8 @@ M['SECTIONS'].append(('s4', 'cost[v] 와 E[v] — 컷의 최소 간선을 빨리
       <div class="fig">{FIGC1}<p style="text-align:center;font-size:13px;color:var(--ink-3)">B 추가 후 — 초록 = T 에 넣은 간선 (B, q), 노랑 = 바뀐 cost</p></div></div>
     {table(['v', 'cost (전)', 'E (전)', 'cost (후)', 'E (후)', ''], trow)}
     <p>B 를 F 에 넣으면 <b>새로운 컷이 생김</b> (B 와 이어진 A, C) → cost 갱신: A 는 4 → <b>3</b> (B − A 간선 3), C 는 ∞ → <b>4</b> (B − C 간선 4).</p>
+    <h3>min heap 에서 쓰는 두 함수</h3>
+    {table(['함수', '하는 일', '시간 (보충)'], [['delete_min', 'cost 가 가장 작은 노드 (루트) 를 빼내고 힙을 재정렬', 'O(log n)'], ['decrease_key', 'cost[v] 가 작아지면 그 노드를 힙에 맞는 위치로 옮김 (위로 올림)', 'O(log n)']])}
     {CODE4}
     {WARN4}''',
 '''여기서 비용이 가작 작은 애는 2가 될 것이고
