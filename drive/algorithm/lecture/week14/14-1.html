@@ -409,9 +409,10 @@ ul.dots{margin:8px 0 12px 20px;line-height:1.75}ul.dots li{margin:3px 0}
         <li><a href="#s1"><span class="num">01</span>Prim 알고리즘 — F 와 V − F (복습)</a></li>
         <li><a href="#s2"><span class="num">02</span>Prim 의 큰 그림 pseudocode</a></li>
         <li><a href="#s3"><span class="num">03</span>구현을 생각하기 위한 그림 — F, V − F, 컷</a></li>
-        <li><a href="#sg"><span class="num">04</span>용어 정리</a></li>
-        <li><a href="#sq"><span class="num">05</span>확인 필요</a></li>
-        <li><a href="#sx"><span class="num">06</span>예상 문제</a></li>
+        <li><a href="#s4"><span class="num">04</span>cost[v] 와 E[v] — 컷의 최소 간선을 빨리 찾기</a></li>
+        <li><a href="#sg"><span class="num">05</span>용어 정리</a></li>
+        <li><a href="#sq"><span class="num">06</span>확인 필요</a></li>
+        <li><a href="#sx"><span class="num">07</span>예상 문제</a></li>
       </ul>
       <hr>
       <div class="cap">복습 체크</div>
@@ -422,6 +423,9 @@ ul.dots{margin:8px 0 12px 20px;line-height:1.75}ul.dots li{margin:3px 0}
         <label><input type="checkbox"><span>s.t. = such that</span></label>
         <label><input type="checkbox"><span>예제 a 시작 반복 표</span></label>
         <label><input type="checkbox"><span>판서 그림에서 컷의 간선 고르기</span></label>
+        <label><input type="checkbox"><span>cost[v] · E[v] 의 뜻</span></label>
+        <label><input type="checkbox"><span>판서 그림 cost 값 (전 · 후)</span></label>
+        <label><input type="checkbox"><span>min heap 을 쓰는 이유</span></label>
       </div>
       <div class="pbar"><i id="barFill"></i></div>
     </div>
@@ -436,7 +440,7 @@ ul.dots{margin:8px 0 12px 20px;line-height:1.75}ul.dots li{margin:3px 0}
 
     <div id="vocabNav" hidden>
       <div class="cap">단어장</div>
-      <p style="font-size:13px;opacity:.85;margin:0 0 12px;line-height:1.6">이번 차시에 나온 전공 필수 단어 <b id="vTotal">2</b>개입니다.</p>
+      <p style="font-size:13px;opacity:.85;margin:0 0 12px;line-height:1.6">이번 차시에 나온 전공 필수 단어 <b id="vTotal">3</b>개입니다.</p>
       <hr>
       <div class="cap">사용법</div>
       <p style="font-size:12.5px;opacity:.8;margin:0;line-height:1.65">뜻 가리기를 켜면 회색 칸을 눌러 하나씩 확인할 수 있습니다. 퀴즈는 아래 목록에서 문제를 자동으로 만듭니다.</p>
@@ -465,6 +469,7 @@ ul.dots{margin:8px 0 12px 20px;line-height:1.75}ul.dots li{margin:3px 0}
     <a href="#s1"><b>01</b> Prim 알고리즘 — </a>
     <a href="#s2"><b>02</b> Prim 의 큰 그림 </a>
     <a href="#s3"><b>03</b> 구현을 생각하기 위한 </a>
+    <a href="#s4"><b>04</b> cost[v] 와 E[</a>
   </nav>
 
   <div class="keys">
@@ -472,6 +477,7 @@ ul.dots{margin:8px 0 12px 20px;line-height:1.75}ul.dots li{margin:3px 0}
     <div class="key"><div class="n">핵심 2</div><p>매 단계: 컷의 <b>최소 간선</b>을 추가하고 그 끝 노드를 F 에 넣음 (컷 특성).</p></div>
     <div class="key"><div class="n">핵심 3</div><p><b>T</b> = MST 간선 set ({} 시작), <b>|T| = n − 1</b> 이면 완성. pseudocode: while |T| &lt; n − 1 → 컷 (u ∈ F, v ∈ V − F) 의 최소 간선 → T ∪ {(u, v)}, F ∪ {v} → return T (MST = G(V, T)).</p></div>
     <div class="key"><div class="n">핵심 4</div><p>판서 그림: F 와 V − F 를 잇는 간선 6개 (4, 5, 3, 2, 5, 3) 가 컷. 컷 선 하나로 표시.</p></div>
+    <div class="key"><div class="n">핵심 5</div><p><b>cost[v]</b> = v 와 F 를 직접 잇는 간선 중 최소 (없으면 ∞), <b>E[v]</b> = 그 간선의 F 쪽 끝. 매 라운드 cost 최소인 v 를 <b>min heap</b> 루트로 뽑아 (v, E[v]) 를 T 에 추가 → v 의 이웃 cost 갱신.</p></div>
   </div>
 
   <!-- 01 -->
@@ -555,8 +561,61 @@ V-F도 있을 것임(벤다이어그램으로 하되 여기 영역은 연한 선
 저 사이에 컷 선을 하나 두면 돼(여기 있는 것들이 컷</div></details>
   </section>
   <!-- 04 -->
+  <section id="s4">
+    <h2 class="st"><span class="sq">04</span>cost[v] 와 E[v] — 컷의 최소 간선을 빨리 찾기</h2>
+    <div class="badges"><span class="badge exam">시험 ★★★</span></div>
+    
+    <p>컷 중 비용이 가장 작은 간선은 2 → 이번 턴에 이 간선을 추가하고, 그 끝 노드를 F 로 영입. 간선의 F 쪽 끝이 <b>u</b>, 아직 포함 안 된 쪽 끝이 <b>v</b>.</p>
+    <dl class="def"><dt>cost[v]</dt><dd>V − F 의 노드 v 마다: v 와 F 를 직접 잇는 간선 중 <b>가장 작은 비용</b>. 직접 연결된 간선이 없으면 <b>∞</b>. 예: 4 와 5 로 이어진 노드는 cost = 4</dd>
+    <dt>E[v]</dt><dd>그 cost[v] 를 만든 간선의 반대편 (F 쪽) 끝 점</dd></dl>
+    <p>매 라운드: 컷의 최소 간선 추가 = <b>cost[v] 가 최소인 노드 v</b> 를 F 에 포함 → (v, E[v]) 를 T 에 추가.</p>
+    <p>cost[v] 중 최소를 빼는 데 가장 좋은 것은 <b>min heap</b> (루트가 항상 최소). 루트를 뽑으면 그 노드 v 와 E[v] 를 바로 얻음.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">
+      <div class="fig"><svg width="100%" viewBox="0 0 1280 740" role="img" style="display:block;max-width:660px;margin:0 auto"><title>F 와 V − F 사이의 간선</title><path d="M200 60 C 60 80, 20 250, 40 430 C 60 560, 180 610, 330 600 C 460 590, 470 470, 440 330 C 420 180, 470 70, 330 55 Z" fill="#DBEAFE" fill-opacity=".45" stroke="var(--ink)" stroke-width="3"/><path d="M700 50 C 900 20, 1150 60, 1230 160 C 1290 300, 1230 500, 1080 540 C 920 570, 760 560, 720 420 C 690 300, 640 90, 700 50 Z" fill="#FEF3C7" fill-opacity=".35" stroke="#9CA3AF" stroke-width="3" stroke-dasharray="3 6"/><text x="270" y="690" font-size="56" font-weight="700" text-anchor="middle" fill="var(--ink)">F</text><text x="1060" y="630" font-size="48" font-weight="700" text-anchor="middle" fill="var(--ink-2)">V − F</text><line x1="770" y1="120" x2="755" y2="292" stroke="var(--ink-2)" stroke-width="3"/><text x="780.5" y="200.0" font-size="38" fill="var(--ink-2)">3</text><line x1="755" y1="292" x2="995" y2="215" stroke="var(--ink-2)" stroke-width="3"/><text x="893.0" y="247.5" font-size="38" fill="var(--ink-2)">4</text><line x1="770" y1="120" x2="995" y2="215" stroke="var(--ink-2)" stroke-width="3"/><line x1="995" y1="215" x2="1165" y2="205" stroke="var(--ink-2)" stroke-width="3"/><line x1="995" y1="215" x2="850" y2="465" stroke="var(--ink-2)" stroke-width="3"/><text x="940.5" y="334.0" font-size="38" fill="var(--ink-2)">…</text><line x1="995" y1="215" x2="1105" y2="400" stroke="var(--ink-2)" stroke-width="3"/><text x="1068.0" y="301.5" font-size="38" fill="var(--ink-2)">…</text><line x1="1165" y1="205" x2="1105" y2="400" stroke="var(--ink-2)" stroke-width="3"/><line x1="300" y1="178" x2="770" y2="120" stroke="var(--ink)" stroke-width="3.5"/><line x1="300" y1="178" x2="755" y2="292" stroke="var(--ink)" stroke-width="3.5"/><line x1="330" y1="302" x2="770" y2="120" stroke="var(--ink)" stroke-width="3.5"/><line x1="330" y1="302" x2="755" y2="292" stroke="var(--ink)" stroke-width="3.5"/><line x1="340" y1="455" x2="755" y2="292" stroke="var(--ink)" stroke-width="3.5"/><line x1="340" y1="455" x2="850" y2="465" stroke="var(--ink)" stroke-width="3.5"/><text x="550" y="135" font-size="44" font-weight="700" text-anchor="middle" fill="var(--ink)">4</text><text x="690" y="195" font-size="44" font-weight="700" text-anchor="middle" fill="var(--ink)">5</text><text x="700" y="262" font-size="44" font-weight="700" text-anchor="middle" fill="var(--ink)">3</text><text x="560" y="335" font-size="44" font-weight="700" text-anchor="middle" fill="var(--ink)">2</text><text x="670" y="405" font-size="44" font-weight="700" text-anchor="middle" fill="var(--ink)">5</text><text x="610" y="535" font-size="44" font-weight="700" text-anchor="middle" fill="var(--ink)">3</text><circle cx="300" cy="178" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle cx="330" cy="302" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle cx="340" cy="455" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle cx="100" cy="290" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle cx="115" cy="440" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle cx="770" cy="120" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle cx="755" cy="292" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle cx="995" cy="215" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle cx="1165" cy="205" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle cx="850" cy="465" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle cx="1105" cy="400" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><text x="300" y="152" font-size="30" font-weight="800" text-anchor="middle" fill="var(--ink)">p</text><text x="330" y="276" font-size="30" font-weight="800" text-anchor="middle" fill="var(--ink)">q</text><text x="340" y="429" font-size="30" font-weight="800" text-anchor="middle" fill="var(--ink)">r</text><text x="770" y="94" font-size="30" font-weight="800" text-anchor="middle" fill="var(--ink)">A</text><rect x="786" y="128" width="58" height="40" rx="8" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="2"/><text x="816" y="158" font-size="28" font-weight="800" text-anchor="middle" fill="#111">4</text><text x="755" y="266" font-size="30" font-weight="800" text-anchor="middle" fill="var(--ink)">B</text><rect x="771" y="300" width="58" height="40" rx="8" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="2"/><text x="801" y="330" font-size="28" font-weight="800" text-anchor="middle" fill="#111">2</text><text x="995" y="189" font-size="30" font-weight="800" text-anchor="middle" fill="var(--ink)">C</text><rect x="1011" y="223" width="64" height="40" rx="8" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="2"/><text x="1041" y="253" font-size="28" font-weight="800" text-anchor="middle" fill="#111">∞</text><text x="1165" y="179" font-size="30" font-weight="800" text-anchor="middle" fill="var(--ink)">D</text><rect x="1181" y="213" width="64" height="40" rx="8" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="2"/><text x="1211" y="243" font-size="28" font-weight="800" text-anchor="middle" fill="#111">∞</text><text x="850" y="439" font-size="30" font-weight="800" text-anchor="middle" fill="var(--ink)">E</text><rect x="866" y="473" width="58" height="40" rx="8" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="2"/><text x="896" y="503" font-size="28" font-weight="800" text-anchor="middle" fill="#111">3</text><text x="1105" y="374" font-size="30" font-weight="800" text-anchor="middle" fill="var(--ink)">G</text><rect x="1121" y="408" width="64" height="40" rx="8" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="2"/><text x="1151" y="438" font-size="28" font-weight="800" text-anchor="middle" fill="#111">∞</text></svg><p style="text-align:center;font-size:13px;color:var(--ink-3)">추가 전 — 네모 = cost[v]</p></div>
+      <div class="fig"><svg width="100%" viewBox="0 0 1280 740" role="img" style="display:block;max-width:660px;margin:0 auto"><title>F 와 V − F 사이의 간선</title><path d="M200 60 C 60 80, 20 250, 40 430 C 60 560, 180 610, 330 600 C 460 590, 470 470, 440 330 C 420 180, 470 70, 330 55 Z" fill="#DBEAFE" fill-opacity=".45" stroke="var(--ink)" stroke-width="3"/><path d="M700 50 C 900 20, 1150 60, 1230 160 C 1290 300, 1230 500, 1080 540 C 920 570, 760 560, 720 420 C 690 300, 640 90, 700 50 Z" fill="#FEF3C7" fill-opacity=".35" stroke="#9CA3AF" stroke-width="3" stroke-dasharray="3 6"/><text x="270" y="690" font-size="56" font-weight="700" text-anchor="middle" fill="var(--ink)">F</text><text x="1060" y="630" font-size="48" font-weight="700" text-anchor="middle" fill="var(--ink-2)">V − F</text><line x1="770" y1="120" x2="755" y2="292" stroke="var(--ink-2)" stroke-width="3"/><text x="780.5" y="200.0" font-size="38" fill="var(--ink-2)">3</text><line x1="755" y1="292" x2="995" y2="215" stroke="var(--ink-2)" stroke-width="3"/><text x="893.0" y="247.5" font-size="38" fill="var(--ink-2)">4</text><line x1="770" y1="120" x2="995" y2="215" stroke="var(--ink-2)" stroke-width="3"/><line x1="995" y1="215" x2="1165" y2="205" stroke="var(--ink-2)" stroke-width="3"/><line x1="995" y1="215" x2="850" y2="465" stroke="var(--ink-2)" stroke-width="3"/><text x="940.5" y="334.0" font-size="38" fill="var(--ink-2)">…</text><line x1="995" y1="215" x2="1105" y2="400" stroke="var(--ink-2)" stroke-width="3"/><text x="1068.0" y="301.5" font-size="38" fill="var(--ink-2)">…</text><line x1="1165" y1="205" x2="1105" y2="400" stroke="var(--ink-2)" stroke-width="3"/><line x1="300" y1="178" x2="770" y2="120" stroke="var(--ink)" stroke-width="3.5"/><line x1="300" y1="178" x2="755" y2="292" stroke="var(--ink)" stroke-width="3.5"/><line x1="330" y1="302" x2="770" y2="120" stroke="var(--ink)" stroke-width="3.5"/><line x1="330" y1="302" x2="755" y2="292" stroke="var(--ink)" stroke-width="3.5"/><line x1="340" y1="455" x2="755" y2="292" stroke="var(--ink)" stroke-width="3.5"/><line x1="340" y1="455" x2="850" y2="465" stroke="var(--ink)" stroke-width="3.5"/><text x="550" y="135" font-size="44" font-weight="700" text-anchor="middle" fill="var(--ink)">4</text><text x="690" y="195" font-size="44" font-weight="700" text-anchor="middle" fill="var(--ink)">5</text><text x="700" y="262" font-size="44" font-weight="700" text-anchor="middle" fill="var(--ink)">3</text><text x="560" y="335" font-size="44" font-weight="700" text-anchor="middle" fill="var(--ink)">2</text><text x="670" y="405" font-size="44" font-weight="700" text-anchor="middle" fill="var(--ink)">5</text><text x="610" y="535" font-size="44" font-weight="700" text-anchor="middle" fill="var(--ink)">3</text><circle cx="300" cy="178" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle cx="330" cy="302" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle cx="340" cy="455" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle cx="100" cy="290" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle cx="115" cy="440" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle cx="770" cy="120" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle cx="755" cy="292" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle cx="995" cy="215" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle cx="1165" cy="205" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle cx="850" cy="465" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle cx="1105" cy="400" r="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><line x1="330" y1="302" x2="755" y2="292" stroke="#16A34A" stroke-width="9"/><text x="300" y="152" font-size="30" font-weight="800" text-anchor="middle" fill="var(--ink)">p</text><text x="330" y="276" font-size="30" font-weight="800" text-anchor="middle" fill="var(--ink)">q</text><text x="340" y="429" font-size="30" font-weight="800" text-anchor="middle" fill="var(--ink)">r</text><text x="770" y="94" font-size="30" font-weight="800" text-anchor="middle" fill="var(--ink)">A</text><rect x="786" y="128" width="58" height="40" rx="8" fill="#FDE68A" stroke="#B45309" stroke-width="2"/><text x="816" y="158" font-size="28" font-weight="800" text-anchor="middle" fill="#111">3</text><text x="755" y="266" font-size="30" font-weight="800" text-anchor="middle" fill="var(--ink)">B</text><circle cx="755" cy="292" r="17" fill="#2563EB"/><text x="995" y="189" font-size="30" font-weight="800" text-anchor="middle" fill="var(--ink)">C</text><rect x="1011" y="223" width="58" height="40" rx="8" fill="#FDE68A" stroke="#B45309" stroke-width="2"/><text x="1041" y="253" font-size="28" font-weight="800" text-anchor="middle" fill="#111">4</text><text x="1165" y="179" font-size="30" font-weight="800" text-anchor="middle" fill="var(--ink)">D</text><rect x="1181" y="213" width="64" height="40" rx="8" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="2"/><text x="1211" y="243" font-size="28" font-weight="800" text-anchor="middle" fill="#111">∞</text><text x="850" y="439" font-size="30" font-weight="800" text-anchor="middle" fill="var(--ink)">E</text><rect x="866" y="473" width="58" height="40" rx="8" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="2"/><text x="896" y="503" font-size="28" font-weight="800" text-anchor="middle" fill="#111">3</text><text x="1105" y="374" font-size="30" font-weight="800" text-anchor="middle" fill="var(--ink)">G</text><rect x="1121" y="408" width="64" height="40" rx="8" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="2"/><text x="1151" y="438" font-size="28" font-weight="800" text-anchor="middle" fill="#111">∞</text></svg><p style="text-align:center;font-size:13px;color:var(--ink-3)">B 추가 후 — 초록 = T 에 넣은 간선 (B, q), 노랑 = 바뀐 cost</p></div></div>
+    <div class="tablewrap"><table><thead><tr><th>v</th><th>cost (전)</th><th>E (전)</th><th>cost (후)</th><th>E (후)</th><th></th></tr></thead><tbody><tr><td>A</td><td>4</td><td>p</td><td>3</td><td>B</td><td><b>바뀜</b></td></tr><tr><td>B</td><td>2</td><td>q</td><td>F 로 이동</td><td>—</td><td></td></tr><tr><td>C</td><td>∞</td><td>—</td><td>4</td><td>B</td><td><b>바뀜</b></td></tr><tr><td>D</td><td>∞</td><td>—</td><td>∞</td><td>—</td><td></td></tr><tr><td>E</td><td>3</td><td>r</td><td>3</td><td>r</td><td></td></tr><tr><td>G</td><td>∞</td><td>—</td><td>∞</td><td>—</td><td></td></tr></tbody></table></div>
+    <p>B 를 F 에 넣으면 <b>새로운 컷이 생김</b> (B 와 이어진 A, C) → cost 갱신: A 는 4 → <b>3</b> (B − A 간선 3), C 는 ∞ → <b>4</b> (B − C 간선 4).</p>
+    <div class="codebox pseudo"><div class="head"><span><span class="tag">pseudo</span>한 라운드 (판서 설명을 코드로)</span><button class="copy">복사</button></div><pre><code><span class="cm"># cost[v] 가 최소인 노드 v 를 min heap 루트에서 뽑음 → 이번에 F 로 영입</span>
+v = extract_min(heap)
+T = T ∪ {(v, E[v])}           <span class="cm"># E[v]: 그 cost 를 만든 간선의 F 쪽 끝 점</span>
+F = F ∪ {v}
+<span class="cm"># 새로 생긴 컷의 간선 (v 의 이웃 중 V − F) 만 확인</span>
+<span class="kw">for</span> w <span class="kw">in</span> adj[v]:
+    <span class="kw">if</span> w not <span class="kw">in</span> F and weight(v, w) &lt; cost[w]:
+        cost[w] = weight(v, w)  <span class="cm"># 더 싼 간선이 생겼으면 갱신</span>
+        E[w] = v</code></pre></div>
+    <div class="call ask"><div class="t">이름 붙임</div><p>판서 그림에 노드 이름이 없어서 정리를 위해 F 쪽 p, q, r, V − F 쪽 A ~ G 로 붙였습니다.</p></div>
+    <details class="raw"><summary>필기 원문</summary><div class="txt">여기서 비용이 가작 작은 애는 2가 될 것이고
+이 2를 이번 턴에 추가해서 새로운 F로 영입을 하고 싶어
+그럼 얘를 어떻게 정할건데
+왼쪽에 있는 애들이 u 였고
+반대편(아직 포함 안된) 애들이 v였음
+이 엣지의 비용이 최소가 되게 하는 엣지를 선택했어(MST에)
+어떻게 선택할지를 생각해보면
+우리 각각 노드마다 cost[v]라는 값을 만들어줌
+
+예를들어서 4랑 5랑 이어져있는 노드의 cost[v]는 더 작은 4가 되는거고~
+
+직접적으로 연결돼있지 않으면 그 cost값은 무한대로 둚
+
+그래서 매번 라운드마다 컷 중 가장 비용이 낮은 애를 추가시켜야하는데
+즉 cost[v]가 최소가 되는 노드 v를 포함해야한다는 것임(F에)
+
+그럼 이제 그 노드를 찾으면 반대편 노드도 같이 기록을 해야함. 그 코스트를 유발하는 엣지의끝 점을 E[v]라고 저장
+
+근데 우리는 cost[v] 중 최소 노드를 빼야하는데 이거에 가장 좋은게 min heap 을 사용하는거임(루트가 항상 최소값)
+그러면 min heap의 루트노드를 뽑으면 됨. 이 루트의 비용을 유발하는 상대편이 E[v]에 있고
+즉 그러면 우리는(v, E[v])를 T에 추가하면 됨
+
+그러면 그 노드까지 포함해서 새로운 F가 됨(F 영역이 늘어남. 방금 추가한 노드까지 포함해서)
+그렇다면 cost[v]도 업데이트를 해줘야함
+
+이 과정에서 cost[v]가 2인걸 추가하면서 cost[v] 4인것과 무한대였던게 바뀌어야함(새로운 컷이 생겨버렸기 때문)
+그러면 cost[v]가 4가 아닌 3이 되고 무한대는 4가 됨</div></details>
+  </section>
+  <!-- 05 -->
   <section id="sg">
-    <h2 class="st"><span class="sq">04</span>용어 정리</h2>
+    <h2 class="st"><span class="sq">05</span>용어 정리</h2>
     <div class="terms">
       <div class="term"><b>F</b><span class="e">—</span><p>지금까지 고려한(MST 에 붙인) 노드의 set.</p></div>
       <div class="term"><b>V − F</b><span class="e">—</span><p>F 에 아직 없는 나머지 노드.</p></div>
@@ -565,16 +624,19 @@ V-F도 있을 것임(벤다이어그램으로 하되 여기 영역은 연한 선
       <div class="term"><b>s.t.</b><span class="e">such that</span><p>"~ 를 만족하는". 조건을 붙일 때 쓰는 약자.</p></div>
       <div class="term"><b>∈</b><span class="e">element of</span><p>집합에 속한다. u ∈ F = u 는 F 의 원소.</p></div>
       <div class="term"><b>∪</b><span class="e">union</span><p>합집합.</p></div>
+      <div class="term"><b>cost[v]</b><span class="e">—</span><p>V − F 의 노드 v 와 F 를 직접 잇는 간선 중 최소 비용. 없으면 ∞.</p></div>
+      <div class="term"><b>E[v]</b><span class="e">—</span><p>cost[v] 를 만든 간선의 F 쪽 끝 점.</p></div>
+      <div class="term"><b>min heap</b><span class="e">—</span><p>부모가 자식보다 작은 완전 이진 트리. 루트 = 최솟값.</p></div>
     </div>
   </section>
-  <!-- 05 -->
+  <!-- 06 -->
   <section id="sq">
-    <h2 class="st"><span class="sq">05</span>확인 필요</h2>
+    <h2 class="st"><span class="sq">06</span>확인 필요</h2>
     <p>아직 없음.</p>
   </section>
-  <!-- 06 -->
+  <!-- 07 -->
   <section id="sx">
-    <h2 class="st"><span class="sq">06</span>예상 문제</h2>
+    <h2 class="st"><span class="sq">07</span>예상 문제</h2>
     <p>수업이 끝나면 채웁니다.</p>
   </section>
 
@@ -606,6 +668,11 @@ V-F도 있을 것임(벤다이어그램으로 하되 여기 영역은 연한 선
       <div><span class="w">such that</span><span class="ipa">/sʌtʃ ðæt/</span><span class="pos">conj.</span></div>
       <div><p class="mean">~ 를 만족하는</p>
       <p class="ex">Find an edge (u, v) <b>such that</b> u ∈ F.<span class="ko">u ∈ F 를 만족하는 간선 (u, v) 를 찾아라.</span></p></div>
+    </li>
+    <li class="vword">
+      <div><span class="w">infinity</span><span class="ipa">/ɪnˈfɪnɪti/</span><span class="pos">n.</span></div>
+      <div><p class="mean">무한대</p>
+      <p class="ex">Unreachable nodes start at <b>infinity</b>.<span class="ko">닿지 않는 노드는 무한대에서 시작한다.</span></p></div>
     </li>
   </ul>
 
@@ -672,6 +739,39 @@ V-F도 있을 것임(벤다이어그램으로 하되 여기 영역은 연한 선
 사진참고해줘(이런식으로 그래프가 있다고 하고 설명 이어갈 예정)
 저 사이에 컷 선을 하나 두면 돼(여기 있는 것들이 컷</div>
         <div class="where"><a href="#s3">03. 구현을 생각하기 위한 그림 — F, V − F, 컷</a></div>
+      </div>
+    </div>
+    <div class="rawitem">
+      <div class="seq">04<span>&nbsp;</span></div>
+      <div>
+        <div class="body">여기서 비용이 가작 작은 애는 2가 될 것이고
+이 2를 이번 턴에 추가해서 새로운 F로 영입을 하고 싶어
+그럼 얘를 어떻게 정할건데
+왼쪽에 있는 애들이 u 였고
+반대편(아직 포함 안된) 애들이 v였음
+이 엣지의 비용이 최소가 되게 하는 엣지를 선택했어(MST에)
+어떻게 선택할지를 생각해보면
+우리 각각 노드마다 cost[v]라는 값을 만들어줌
+
+예를들어서 4랑 5랑 이어져있는 노드의 cost[v]는 더 작은 4가 되는거고~
+
+직접적으로 연결돼있지 않으면 그 cost값은 무한대로 둚
+
+그래서 매번 라운드마다 컷 중 가장 비용이 낮은 애를 추가시켜야하는데
+즉 cost[v]가 최소가 되는 노드 v를 포함해야한다는 것임(F에)
+
+그럼 이제 그 노드를 찾으면 반대편 노드도 같이 기록을 해야함. 그 코스트를 유발하는 엣지의끝 점을 E[v]라고 저장
+
+근데 우리는 cost[v] 중 최소 노드를 빼야하는데 이거에 가장 좋은게 min heap 을 사용하는거임(루트가 항상 최소값)
+그러면 min heap의 루트노드를 뽑으면 됨. 이 루트의 비용을 유발하는 상대편이 E[v]에 있고
+즉 그러면 우리는(v, E[v])를 T에 추가하면 됨
+
+그러면 그 노드까지 포함해서 새로운 F가 됨(F 영역이 늘어남. 방금 추가한 노드까지 포함해서)
+그렇다면 cost[v]도 업데이트를 해줘야함
+
+이 과정에서 cost[v]가 2인걸 추가하면서 cost[v] 4인것과 무한대였던게 바뀌어야함(새로운 컷이 생겨버렸기 때문)
+그러면 cost[v]가 4가 아닌 3이 되고 무한대는 4가 됨</div>
+        <div class="where"><a href="#s4">04. cost[v] 와 E[v] — 컷의 최소 간선을 빨리 찾기</a></div>
       </div>
     </div>
   </div>
