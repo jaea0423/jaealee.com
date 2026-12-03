@@ -103,3 +103,16 @@ def build(M):
     b = s.index('\n  </div>\n</div>', a)
     s = s[:a] + rl + s[b:]
     return s
+
+def codebox(title, code, tag='pseudo'):
+    """code: 줄 끝 '# 주석' 은 회색으로. 키워드 몇 개는 굵게"""
+    import re as _re
+    out = []
+    for line in code.strip('\n').split('\n'):
+        c = ''
+        if '#' in line:
+            i = line.index('#'); line, c = line[:i], line[i:]
+        t = esc(line)
+        t = _re.sub(r'\b(while|for|in|if|return|def)\b', r'<span class="kw">\1</span>', t)
+        out.append(t + (f'<span class="cm">{esc(c)}</span>' if c else ''))
+    return f'<div class="codebox pseudo"><div class="head"><span><span class="tag">{tag}</span>{title}</span><button class="copy">복사</button></div><pre><code>' + '\n'.join(out) + '</code></pre></div>'
