@@ -429,6 +429,8 @@ ul.dots{margin:8px 0 12px 20px;line-height:1.75}ul.dots li{margin:3px 0}
         <label><input type="checkbox"><span>min heap 을 쓰는 이유</span></label>
         <label><input type="checkbox"><span>delete_min · decrease_key 역할</span></label>
         <label><input type="checkbox"><span>초기화 3줄 (cost · E · F, T, Q) 의미</span></label>
+        <label><input type="checkbox"><span>while 문 한 바퀴 흐름 (delete_min → T 추가 → 이웃 갱신)</span></label>
+        <label><input type="checkbox"><span>cost(v, w) 와 cost[w] 차이</span></label>
       </div>
       <div class="pbar"><i id="barFill"></i></div>
     </div>
@@ -484,6 +486,7 @@ ul.dots{margin:8px 0 12px 20px;line-height:1.75}ul.dots li{margin:3px 0}
     <div class="key"><div class="n">핵심 5</div><p><b>cost[v]</b> = v 와 F 를 직접 잇는 간선 중 최소 (없으면 ∞), <b>E[v]</b> = 그 간선의 F 쪽 끝. 매 라운드 cost 최소인 v 를 <b>min heap</b> 루트로 뽑아 (v, E[v]) 를 T 에 추가 → v 의 이웃 cost 갱신.</p></div>
     <div class="key"><div class="n">핵심 6</div><p>min heap 함수: <b>delete_min</b> (루트 = cost 최소 노드를 빼고 재정렬), <b>decrease_key</b> (cost[v] 가 작아지면 힙 안 위치 조정).</p></div>
     <div class="key"><div class="n">핵심 7</div><p>Prim 초기화: cost = ∞, E = None, F = False (불리언 리스트), T = [], Q = cost 를 키로 한 min heap.</p></div>
+    <div class="key"><div class="n">핵심 8</div><p>반복: delete_min → F[v] = True → E[v] 가 있으면 (E[v], v) 를 T 에 → 이웃 w 중 F 밖이고 더 싸면 cost · E 갱신 + decrease_key. 반복 n 번, T 간선 n − 1 개.</p></div>
   </div>
 
   <!-- 01 -->
@@ -652,6 +655,42 @@ Q = Heap(V, cost)</code></pre></div>
 <li>"F 는 리스트로 1(True)/0(False)" — 맞습니다. 앞의 집합 F 와 같은 것을 <b>불리언 리스트</b> 로 바꿔 표현한 것이라 <code>v ∈ F</code> 가 <code>F[v] == True</code> 가 됩니다.</li>
 </ul></p></div>
     <div class="call extra"><div class="t">보충 — 시작 노드 (추측)</div><p>이대로면 모든 cost 가 ∞ 라 첫 delete_min 에서 아무 노드나 나옵니다. 보통은 시작 노드 r 의 cost[r] = 0 으로 두어 r 이 먼저 나오게 합니다. 수업에서 이 줄이 나오는지 확인해 주세요. (교재 일반형 기준 추측)</p></div>
+    <h3>수도코드를 파이썬 형태로 — 반복</h3>
+    <div class="codebox pseudo"><div class="head"><span><span class="tag">python</span>Prim 수도코드 → 파이썬 형태 (반복 4 ~ 5)</span><button class="copy">복사</button></div><pre><code><span class="cm"># 4. 힙에 노드가 남아 있는 동안 반복 (노드 n 개 → n 번)</span>
+<span class="kw">while</span> Q is not empty:
+    <span class="cm"># cost 가 가장 작은 노드를 꺼냄</span>
+    v = Q.delete_min()
+    <span class="cm"># 고려했으니 F 에 넣음</span>
+    F[v] = True
+
+    <span class="cm"># 첫 노드만 E[v] = None (이어줄 상대가 없음)</span>
+    <span class="kw">if</span> E[v] != None:
+        <span class="cm"># F 와 v 를 잇던 간선을 MST 에 추가</span>
+        T.append((E[v], v))
+
+    <span class="cm"># v 에 붙어 있는(incident) 간선 (v, w) 를 모두 확인</span>
+    <span class="kw">for</span> each edge (v, w) incident to v:
+        <span class="cm"># w 가 아직 F 밖이고, v 를 거치는 게 더 싸면 갱신</span>
+        <span class="cm"># cost(v, w) = 간선 가중치 (cost[w] 와 다른 것)</span>
+        <span class="kw">if</span> F[w] == False and cost(v, w) &lt; cost[w]:
+            cost[w] = cost(v, w)
+            <span class="cm"># 작아진 cost 에 맞게 힙 안 위치 조정</span>
+            Q.decrease_key(w, cost[w])
+            <span class="cm"># w 를 F 와 잇는 간선의 F 쪽 끝 = v</span>
+            E[w] = v
+
+<span class="cm"># 5. MST 간선 집합 반환</span>
+<span class="kw">return</span> T</code></pre></div>
+    <div class="call warn"><div class="t">필기 확인</div><p><ul>
+<li><code>Q..delete_min()</code> → <code>Q.delete_min()</code> (점 하나 오타)</li>
+<li><b>"while Q is not empty = |T| &lt; n−1"</b> 은 정확히 같지 않습니다. 힙에서 노드를 하나씩 빼므로 반복은 <b>n 번</b> 돕니다. 첫 번째로 꺼낸 노드는 E[v] = None 이라 간선을 안 넣으므로, 끝났을 때 T 에 들어간 간선은 <b>n − 1 개</b> 가 됩니다. 결과는 같지만 반복 횟수는 n 입니다.</li>
+<li><code>cost(v, w)</code> (소괄호) = 간선 가중치, <code>cost[w]</code> (대괄호) = w 와 F 를 잇는 최소 비용. 필기대로 서로 다른 것입니다.</li>
+<li>"a 가 뽑혔다고 가정" — 처음엔 cost 가 전부 ∞ 로 같아서 어느 노드가 나올지 정해져 있지 않기 때문입니다. 앞의 보충처럼 cost[a] = 0 으로 두면 a 가 확실히 먼저 나옵니다.</li>
+</ul></p></div>
+    <h3>예제: a 가 먼저 뽑혔을 때 (첫 라운드)</h3>
+    <div class="fig"><svg width="100%" viewBox="0 0 660 366" role="img" style="display:block;max-width:600px;margin:0 auto"><title>a 를 꺼낸 뒤</title><line x1="50" y1="170" x2="160" y2="50" stroke="#DC2626" stroke-width="2.2" stroke-dasharray="7 5"/><rect x="94.0" y="100.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="105.0" y="115.0" font-size="13" font-weight="700" text-anchor="middle" fill="#DC2626">4</text><line x1="50" y1="170" x2="160" y2="290" stroke="#DC2626" stroke-width="2.2" stroke-dasharray="7 5"/><rect x="94.0" y="220.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="105.0" y="235.0" font-size="13" font-weight="700" text-anchor="middle" fill="#DC2626">8</text><line x1="160" y1="50" x2="330" y2="50" stroke="var(--line)" stroke-width="1.6"/><rect x="234.0" y="40.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="245.0" y="55.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">8</text><line x1="160" y1="50" x2="160" y2="290" stroke="var(--line)" stroke-width="1.6"/><rect x="149.0" y="160.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="160.0" y="175.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">11</text><line x1="330" y1="50" x2="250" y2="170" stroke="var(--line)" stroke-width="1.6"/><rect x="279.0" y="100.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="290.0" y="115.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">2</text><line x1="330" y1="50" x2="500" y2="50" stroke="var(--line)" stroke-width="1.6"/><rect x="404.0" y="40.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="415.0" y="55.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">7</text><line x1="330" y1="50" x2="500" y2="290" stroke="var(--line)" stroke-width="1.6"/><rect x="404.0" y="160.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="415.0" y="175.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">4</text><line x1="500" y1="50" x2="500" y2="290" stroke="var(--line)" stroke-width="1.6"/><rect x="489.0" y="160.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="500.0" y="175.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">14</text><line x1="500" y1="50" x2="610" y2="170" stroke="var(--line)" stroke-width="1.6"/><rect x="544.0" y="100.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="555.0" y="115.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">9</text><line x1="610" y1="170" x2="500" y2="290" stroke="var(--line)" stroke-width="1.6"/><rect x="544.0" y="220.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="555.0" y="235.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">10</text><line x1="160" y1="290" x2="250" y2="170" stroke="var(--line)" stroke-width="1.6"/><rect x="194.0" y="220.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="205.0" y="235.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">7</text><line x1="330" y1="290" x2="250" y2="170" stroke="var(--line)" stroke-width="1.6"/><rect x="279.0" y="220.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="290.0" y="235.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">6</text><line x1="330" y1="290" x2="160" y2="290" stroke="var(--line)" stroke-width="1.6"/><rect x="234.0" y="280.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="245.0" y="295.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">1</text><line x1="500" y1="290" x2="330" y2="290" stroke="var(--line)" stroke-width="1.6"/><rect x="404.0" y="280.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="415.0" y="295.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">2</text><circle cx="50" cy="170" r="20" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/><text x="50" y="175" font-size="15" font-weight="800" text-anchor="middle" fill="#111">a</text><circle cx="160" cy="50" r="20" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><text x="160" y="55" font-size="15" font-weight="800" text-anchor="middle" fill="#111">b</text><circle cx="330" cy="50" r="20" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><text x="330" y="55" font-size="15" font-weight="800" text-anchor="middle" fill="#111">c</text><circle cx="500" cy="50" r="20" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><text x="500" y="55" font-size="15" font-weight="800" text-anchor="middle" fill="#111">d</text><circle cx="610" cy="170" r="20" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><text x="610" y="175" font-size="15" font-weight="800" text-anchor="middle" fill="#111">e</text><circle cx="500" cy="290" r="20" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><text x="500" y="295" font-size="15" font-weight="800" text-anchor="middle" fill="#111">f</text><circle cx="330" cy="290" r="20" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><text x="330" y="295" font-size="15" font-weight="800" text-anchor="middle" fill="#111">g</text><circle cx="160" cy="290" r="20" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><text x="160" y="295" font-size="15" font-weight="800" text-anchor="middle" fill="#111">h</text><circle cx="250" cy="170" r="20" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><text x="250" y="175" font-size="15" font-weight="800" text-anchor="middle" fill="#111">i</text><text x="330" y="354" font-size="13" text-anchor="middle" fill="var(--ink-2)">F = {a} — a 에 붙은 간선 (a, b) 4, (a, h) 8 로 b, h 의 cost 갱신</text></svg></div>
+    <div class="tablewrap"><table><thead><tr><th>노드</th><th>cost 전 → 후</th><th>E 전 → 후</th></tr></thead><tbody><tr><td>a</td><td>∞ (꺼냄)</td><td>None → T 에 안 넣음</td></tr><tr><td>b</td><td>∞ → <b>4</b></td><td>None → <b>a</b></td></tr><tr><td>h</td><td>∞ → <b>8</b></td><td>None → <b>a</b></td></tr><tr><td>나머지 (c ~ g, i)</td><td>∞ 그대로</td><td>None 그대로</td></tr></tbody></table></div>
+    <p>다음 라운드에서는 힙 루트가 cost 4 인 b → (a, b) 가 T 에 들어갑니다. (전체 진행은 2번 섹션 표와 같습니다.)</p>
     <details class="raw"><summary>필기 원문</summary><div class="txt">우리가 min heap을 이용할건데 
 delete_min도 사용해야하고(가장 비용이 작은 노드를 빼내기 위해서(루트노드를 빼내고 재정렬)
 decrease_key 라는 함수도 사용
@@ -669,7 +708,27 @@ cost[v]가 갱신이 되면 힙에서 힙에 맞게 위치를 바꿔주는 함�
         E[v] = None    #처음에는 안 정해져있음
         F[v] = False     #F 는 지금까지 고려한 노드 집합인데 리스트로 고려했으면 1(True), 고려안했으면 0(false)인 리스트로 표현할거임.
 2. T = [ ]         # T는 Mst를 구성하는 엣지 집합(아직 추가한거 없음)
-3. Q = Heap(V, cost)      #cost는 인덱스값이고 이 값을 기준으로 민힙을 만들어서 리스트로 저장하는 Q라는 리스트를 선언한거임</div></details>
+3. Q = Heap(V, cost)      #cost는 인덱스값이고 이 값을 기준으로 민힙을 만들어서 리스트로 저장하는 Q라는 리스트를 선언한거임
+
+그렇다면 아까 그 예제 기준으로 모든 노도는 무한대이고 E[v]도 None에서 시작함
+
+4. while Q is not empty:    #내가 써먹을 수 있는 노드들이 남았다면(|T|&lt;n-1)
+        v = Q..delete_min()
+        F[v] = True     #고려했으니까 트루로 바꿈
+
+아까 예제 보면
+delete min 하면 노드 하나 튀어나올건데 그게 a라고 해보면
+그게 방금 꺼낸 v이고 F[v] = True가 된거임(a가 뽑혔다고 가정)
+
+        if E[v] != None:     #내가 고른 노드 반대편에 누가 있다면
+            T.append((E[v], v))
+        for each edge(v, w) incident to v:
+            if F[w] == False and cost(v,w) &lt; cost[w] :      #cost(v,w)는 아까 본 cost[v]가 아니고 그냥 weight임
+                cost[w] = cost(v,w)
+                Q.decrease_key(w, cost[w])
+                E[w] = v
+                
+5. return T</div></details>
   </section>
   <!-- 06 -->
   <section id="sg">
@@ -688,6 +747,7 @@ cost[v]가 갱신이 되면 힙에서 힙에 맞게 위치를 바꿔주는 함�
       <div class="term"><b>delete_min</b><span class="e">—</span><p>min heap 의 루트(최솟값)를 빼내고 재정렬.</p></div>
       <div class="term"><b>decrease_key</b><span class="e">—</span><p>값이 작아진 원소를 힙 조건에 맞게 위로 옮김.</p></div>
       <div class="term"><b>키</b><span class="e">key</span><p>힙에서 정렬 기준이 되는 값. 여기서는 cost[v].</p></div>
+      <div class="term"><b>인접한 / 붙어 있는</b><span class="e">incident</span><p>간선이 그 노드를 끝점으로 가짐. "edge incident to v" = v 에 붙은 간선.</p></div>
     </div>
   </section>
   <!-- 07 -->
@@ -855,7 +915,27 @@ cost[v]가 갱신이 되면 힙에서 힙에 맞게 위치를 바꿔주는 함�
         E[v] = None    #처음에는 안 정해져있음
         F[v] = False     #F 는 지금까지 고려한 노드 집합인데 리스트로 고려했으면 1(True), 고려안했으면 0(false)인 리스트로 표현할거임.
 2. T = [ ]         # T는 Mst를 구성하는 엣지 집합(아직 추가한거 없음)
-3. Q = Heap(V, cost)      #cost는 인덱스값이고 이 값을 기준으로 민힙을 만들어서 리스트로 저장하는 Q라는 리스트를 선언한거임</div>
+3. Q = Heap(V, cost)      #cost는 인덱스값이고 이 값을 기준으로 민힙을 만들어서 리스트로 저장하는 Q라는 리스트를 선언한거임
+
+그렇다면 아까 그 예제 기준으로 모든 노도는 무한대이고 E[v]도 None에서 시작함
+
+4. while Q is not empty:    #내가 써먹을 수 있는 노드들이 남았다면(|T|&lt;n-1)
+        v = Q..delete_min()
+        F[v] = True     #고려했으니까 트루로 바꿈
+
+아까 예제 보면
+delete min 하면 노드 하나 튀어나올건데 그게 a라고 해보면
+그게 방금 꺼낸 v이고 F[v] = True가 된거임(a가 뽑혔다고 가정)
+
+        if E[v] != None:     #내가 고른 노드 반대편에 누가 있다면
+            T.append((E[v], v))
+        for each edge(v, w) incident to v:
+            if F[w] == False and cost(v,w) &lt; cost[w] :      #cost(v,w)는 아까 본 cost[v]가 아니고 그냥 weight임
+                cost[w] = cost(v,w)
+                Q.decrease_key(w, cost[w])
+                E[w] = v
+                
+5. return T</div>
         <div class="where"><a href="#s5">05. 코드 자세히 — 예제 그래프 (a ~ i)</a></div>
       </div>
     </div>
