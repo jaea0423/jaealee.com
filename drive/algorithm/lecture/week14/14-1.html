@@ -428,6 +428,7 @@ ul.dots{margin:8px 0 12px 20px;line-height:1.75}ul.dots li{margin:3px 0}
         <label><input type="checkbox"><span>판서 그림 cost 값 (전 · 후)</span></label>
         <label><input type="checkbox"><span>min heap 을 쓰는 이유</span></label>
         <label><input type="checkbox"><span>delete_min · decrease_key 역할</span></label>
+        <label><input type="checkbox"><span>초기화 3줄 (cost · E · F, T, Q) 의미</span></label>
       </div>
       <div class="pbar"><i id="barFill"></i></div>
     </div>
@@ -482,6 +483,7 @@ ul.dots{margin:8px 0 12px 20px;line-height:1.75}ul.dots li{margin:3px 0}
     <div class="key"><div class="n">핵심 4</div><p>판서 그림: F 와 V − F 를 잇는 간선 6개 (4, 5, 3, 2, 5, 3) 가 컷. 컷 선 하나로 표시.</p></div>
     <div class="key"><div class="n">핵심 5</div><p><b>cost[v]</b> = v 와 F 를 직접 잇는 간선 중 최소 (없으면 ∞), <b>E[v]</b> = 그 간선의 F 쪽 끝. 매 라운드 cost 최소인 v 를 <b>min heap</b> 루트로 뽑아 (v, E[v]) 를 T 에 추가 → v 의 이웃 cost 갱신.</p></div>
     <div class="key"><div class="n">핵심 6</div><p>min heap 함수: <b>delete_min</b> (루트 = cost 최소 노드를 빼고 재정렬), <b>decrease_key</b> (cost[v] 가 작아지면 힙 안 위치 조정).</p></div>
+    <div class="key"><div class="n">핵심 7</div><p>Prim 초기화: cost = ∞, E = None, F = False (불리언 리스트), T = [], Q = cost 를 키로 한 min heap.</p></div>
   </div>
 
   <!-- 01 -->
@@ -627,6 +629,29 @@ F = F ∪ {v}
     
     <p>코드를 자세히 보기 위해 지난 시간 (13-2) 의 a ~ i 그래프를 그대로 사용.</p>
     <div class="fig"><svg width="100%" viewBox="0 0 660 366" role="img" style="display:block;max-width:600px;margin:0 auto"><title>예제 그래프</title><line x1="50" y1="170" x2="160" y2="50" stroke="var(--line)" stroke-width="1.6"/><rect x="94.0" y="100.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="105.0" y="115.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">4</text><line x1="50" y1="170" x2="160" y2="290" stroke="var(--line)" stroke-width="1.6"/><rect x="94.0" y="220.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="105.0" y="235.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">8</text><line x1="160" y1="50" x2="330" y2="50" stroke="var(--line)" stroke-width="1.6"/><rect x="234.0" y="40.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="245.0" y="55.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">8</text><line x1="160" y1="50" x2="160" y2="290" stroke="var(--line)" stroke-width="1.6"/><rect x="149.0" y="160.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="160.0" y="175.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">11</text><line x1="330" y1="50" x2="250" y2="170" stroke="var(--line)" stroke-width="1.6"/><rect x="279.0" y="100.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="290.0" y="115.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">2</text><line x1="330" y1="50" x2="500" y2="50" stroke="var(--line)" stroke-width="1.6"/><rect x="404.0" y="40.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="415.0" y="55.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">7</text><line x1="330" y1="50" x2="500" y2="290" stroke="var(--line)" stroke-width="1.6"/><rect x="404.0" y="160.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="415.0" y="175.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">4</text><line x1="500" y1="50" x2="500" y2="290" stroke="var(--line)" stroke-width="1.6"/><rect x="489.0" y="160.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="500.0" y="175.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">14</text><line x1="500" y1="50" x2="610" y2="170" stroke="var(--line)" stroke-width="1.6"/><rect x="544.0" y="100.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="555.0" y="115.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">9</text><line x1="610" y1="170" x2="500" y2="290" stroke="var(--line)" stroke-width="1.6"/><rect x="544.0" y="220.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="555.0" y="235.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">10</text><line x1="160" y1="290" x2="250" y2="170" stroke="var(--line)" stroke-width="1.6"/><rect x="194.0" y="220.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="205.0" y="235.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">7</text><line x1="330" y1="290" x2="250" y2="170" stroke="var(--line)" stroke-width="1.6"/><rect x="279.0" y="220.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="290.0" y="235.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">6</text><line x1="330" y1="290" x2="160" y2="290" stroke="var(--line)" stroke-width="1.6"/><rect x="234.0" y="280.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="245.0" y="295.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">1</text><line x1="500" y1="290" x2="330" y2="290" stroke="var(--line)" stroke-width="1.6"/><rect x="404.0" y="280.0" width="22" height="19" rx="4" fill="var(--bg)"/><text x="415.0" y="295.0" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink-3)">2</text><circle cx="50" cy="170" r="20" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><text x="50" y="175" font-size="15" font-weight="800" text-anchor="middle" fill="#111">a</text><circle cx="160" cy="50" r="20" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><text x="160" y="55" font-size="15" font-weight="800" text-anchor="middle" fill="#111">b</text><circle cx="330" cy="50" r="20" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><text x="330" y="55" font-size="15" font-weight="800" text-anchor="middle" fill="#111">c</text><circle cx="500" cy="50" r="20" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><text x="500" y="55" font-size="15" font-weight="800" text-anchor="middle" fill="#111">d</text><circle cx="610" cy="170" r="20" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><text x="610" y="175" font-size="15" font-weight="800" text-anchor="middle" fill="#111">e</text><circle cx="500" cy="290" r="20" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><text x="500" y="295" font-size="15" font-weight="800" text-anchor="middle" fill="#111">f</text><circle cx="330" cy="290" r="20" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><text x="330" y="295" font-size="15" font-weight="800" text-anchor="middle" fill="#111">g</text><circle cx="160" cy="290" r="20" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><text x="160" y="295" font-size="15" font-weight="800" text-anchor="middle" fill="#111">h</text><circle cx="250" cy="170" r="20" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><text x="250" y="175" font-size="15" font-weight="800" text-anchor="middle" fill="#111">i</text><text x="330" y="354" font-size="13" text-anchor="middle" fill="var(--ink-2)">13-2 와 같은 그래프 — 노드 9개, 간선 14개, MST 비용 37</text></svg></div>
+    <h3>수도코드를 파이썬 형태로 — 초기화</h3>
+    <div class="codebox pseudo"><div class="head"><span><span class="tag">python</span>Prim 수도코드 → 파이썬 형태 (초기화 1 ~ 3)</span><button class="copy">복사</button></div><pre><code>import math                  <span class="cm"># math.inf 를 쓰려면 필요 (보충)</span>
+
+<span class="cm"># 1. 모든 노드 초기화</span>
+<span class="kw">for</span> v <span class="kw">in</span> V:
+    <span class="cm"># 무한대 = 아직 F 와 이어지는 간선이 없음</span>
+    cost[v] = math.inf
+    <span class="cm"># 처음에는 어느 간선인지 안 정해져 있음</span>
+    E[v] = None
+    <span class="cm"># F[v] = True 면 F 에 들어간(고려한) 노드</span>
+    F[v] = False
+
+<span class="cm"># 2. MST 를 이루는 간선 집합 (아직 비어 있음)</span>
+T = []
+
+<span class="cm"># 3. cost 를 키(key) 로 하는 min heap</span>
+Q = Heap(V, cost)</code></pre></div>
+    <div class="tablewrap"><table><thead><tr><th>변수</th><th>자료형</th><th>뜻</th></tr></thead><tbody><tr><td>cost[v]</td><td>숫자 (처음 ∞)</td><td>v 와 F 를 잇는 가장 싼 간선의 가중치</td></tr><tr><td>E[v]</td><td>노드 (처음 None)</td><td>그 간선의 F 쪽 끝 노드 → 간선 (v, E[v])</td></tr><tr><td>F[v]</td><td>True / False</td><td>v 가 F 에 들어갔는지 (집합 F 를 불리언 리스트로 표현)</td></tr><tr><td>T</td><td>리스트</td><td>MST 에 넣은 간선들</td></tr><tr><td>Q</td><td>min heap</td><td>아직 F 밖 노드들을 cost 기준으로 정렬 → 루트 = cost 최소</td></tr></tbody></table></div>
+    <div class="call warn"><div class="t">필기 확인</div><p><ul>
+<li><b>"cost는 인덱스값"</b> → 정확히는 <b>키(key, 우선순위)</b> 입니다. 힙에 들어가는 원소는 노드 v 이고, 정렬 기준이 cost[v] 입니다. 인덱스는 v 쪽입니다.</li>
+<li>"F 는 리스트로 1(True)/0(False)" — 맞습니다. 앞의 집합 F 와 같은 것을 <b>불리언 리스트</b> 로 바꿔 표현한 것이라 <code>v ∈ F</code> 가 <code>F[v] == True</code> 가 됩니다.</li>
+</ul></p></div>
+    <div class="call extra"><div class="t">보충 — 시작 노드 (추측)</div><p>이대로면 모든 cost 가 ∞ 라 첫 delete_min 에서 아무 노드나 나옵니다. 보통은 시작 노드 r 의 cost[r] = 0 으로 두어 r 이 먼저 나오게 합니다. 수업에서 이 줄이 나오는지 확인해 주세요. (교재 일반형 기준 추측)</p></div>
     <details class="raw"><summary>필기 원문</summary><div class="txt">우리가 min heap을 이용할건데 
 delete_min도 사용해야하고(가장 비용이 작은 노드를 빼내기 위해서(루트노드를 빼내고 재정렬)
 decrease_key 라는 함수도 사용
@@ -634,7 +659,17 @@ cost[v]가 갱신이 되면 힙에서 힙에 맞게 위치를 바꿔주는 함�
 
 그럼 이제 코드를 자세히 들여다봄
 
-지난시간에 우리가 사용했던 a~i까지 있떤 그래프 계속 사용할거임. 이번에도 가져와야해</div></details>
+지난시간에 우리가 사용했던 a~i까지 있떤 그래프 계속 사용할거임. 이번에도 가져와야해
+
+그 예제 그래프 가져와서 수도코드를 파이썬의 형태로 적어보겠음
+(프림알고리즘 수도코드임)
+
+1. for each node v:
+        cost[v] = math.inf     #무한대라는 뜻임
+        E[v] = None    #처음에는 안 정해져있음
+        F[v] = False     #F 는 지금까지 고려한 노드 집합인데 리스트로 고려했으면 1(True), 고려안했으면 0(false)인 리스트로 표현할거임.
+2. T = [ ]         # T는 Mst를 구성하는 엣지 집합(아직 추가한거 없음)
+3. Q = Heap(V, cost)      #cost는 인덱스값이고 이 값을 기준으로 민힙을 만들어서 리스트로 저장하는 Q라는 리스트를 선언한거임</div></details>
   </section>
   <!-- 06 -->
   <section id="sg">
@@ -652,6 +687,7 @@ cost[v]가 갱신이 되면 힙에서 힙에 맞게 위치를 바꿔주는 함�
       <div class="term"><b>min heap</b><span class="e">—</span><p>부모가 자식보다 작은 완전 이진 트리. 루트 = 최솟값.</p></div>
       <div class="term"><b>delete_min</b><span class="e">—</span><p>min heap 의 루트(최솟값)를 빼내고 재정렬.</p></div>
       <div class="term"><b>decrease_key</b><span class="e">—</span><p>값이 작아진 원소를 힙 조건에 맞게 위로 옮김.</p></div>
+      <div class="term"><b>키</b><span class="e">key</span><p>힙에서 정렬 기준이 되는 값. 여기서는 cost[v].</p></div>
     </div>
   </section>
   <!-- 07 -->
@@ -809,7 +845,17 @@ cost[v]가 갱신이 되면 힙에서 힙에 맞게 위치를 바꿔주는 함�
 
 그럼 이제 코드를 자세히 들여다봄
 
-지난시간에 우리가 사용했던 a~i까지 있떤 그래프 계속 사용할거임. 이번에도 가져와야해</div>
+지난시간에 우리가 사용했던 a~i까지 있떤 그래프 계속 사용할거임. 이번에도 가져와야해
+
+그 예제 그래프 가져와서 수도코드를 파이썬의 형태로 적어보겠음
+(프림알고리즘 수도코드임)
+
+1. for each node v:
+        cost[v] = math.inf     #무한대라는 뜻임
+        E[v] = None    #처음에는 안 정해져있음
+        F[v] = False     #F 는 지금까지 고려한 노드 집합인데 리스트로 고려했으면 1(True), 고려안했으면 0(false)인 리스트로 표현할거임.
+2. T = [ ]         # T는 Mst를 구성하는 엣지 집합(아직 추가한거 없음)
+3. Q = Heap(V, cost)      #cost는 인덱스값이고 이 값을 기준으로 민힙을 만들어서 리스트로 저장하는 Q라는 리스트를 선언한거임</div>
         <div class="where"><a href="#s5">05. 코드 자세히 — 예제 그래프 (a ~ i)</a></div>
       </div>
     </div>
