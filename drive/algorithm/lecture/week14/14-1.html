@@ -411,9 +411,10 @@ ul.dots{margin:8px 0 12px 20px;line-height:1.75}ul.dots li{margin:3px 0}
         <li><a href="#s3"><span class="num">03</span>구현을 생각하기 위한 그림 — F, V − F, 컷</a></li>
         <li><a href="#s4"><span class="num">04</span>cost[v] 와 E[v] — 컷의 최소 간선을 빨리 찾기</a></li>
         <li><a href="#s5"><span class="num">05</span>코드 자세히 — 예제 그래프 (a ~ i)</a></li>
-        <li><a href="#sg"><span class="num">06</span>용어 정리</a></li>
-        <li><a href="#sq"><span class="num">07</span>확인 필요</a></li>
-        <li><a href="#sx"><span class="num">08</span>예상 문제</a></li>
+        <li><a href="#s6"><span class="num">06</span>Prim 수행시간</a></li>
+        <li><a href="#sg"><span class="num">07</span>용어 정리</a></li>
+        <li><a href="#sq"><span class="num">08</span>확인 필요</a></li>
+        <li><a href="#sx"><span class="num">09</span>예상 문제</a></li>
       </ul>
       <hr>
       <div class="cap">복습 체크</div>
@@ -432,6 +433,8 @@ ul.dots{margin:8px 0 12px 20px;line-height:1.75}ul.dots li{margin:3px 0}
         <label><input type="checkbox"><span>while 문 한 바퀴 흐름 (delete_min → T 추가 → 이웃 갱신)</span></label>
         <label><input type="checkbox"><span>cost(v, w) 와 cost[w] 차이</span></label>
         <label><input type="checkbox"><span>a ~ i 예제를 while 한 바퀴씩 cost · E · T 손으로 추적</span></label>
+        <label><input type="checkbox"><span>수행시간 부분별 합 → O((m + n) log n)</span></label>
+        <label><input type="checkbox"><span>delete_min = heapify_down, decrease_key = heapify_up</span></label>
       </div>
       <div class="pbar"><i id="barFill"></i></div>
     </div>
@@ -446,7 +449,7 @@ ul.dots{margin:8px 0 12px 20px;line-height:1.75}ul.dots li{margin:3px 0}
 
     <div id="vocabNav" hidden>
       <div class="cap">단어장</div>
-      <p style="font-size:13px;opacity:.85;margin:0 0 12px;line-height:1.6">이번 차시에 나온 전공 필수 단어 <b id="vTotal">3</b>개입니다.</p>
+      <p style="font-size:13px;opacity:.85;margin:0 0 12px;line-height:1.6">이번 차시에 나온 전공 필수 단어 <b id="vTotal">7</b>개입니다.</p>
       <hr>
       <div class="cap">사용법</div>
       <p style="font-size:12.5px;opacity:.8;margin:0;line-height:1.65">뜻 가리기를 켜면 회색 칸을 눌러 하나씩 확인할 수 있습니다. 퀴즈는 아래 목록에서 문제를 자동으로 만듭니다.</p>
@@ -462,7 +465,7 @@ ul.dots{margin:8px 0 12px 20px;line-height:1.75}ul.dots li{margin:3px 0}
     <span class="chip">14주차 · 1차시</span>
     <button class="chip extra-chip" id="extraChip"></button>
     <h1>Prim 알고리즘</h1>
-    <p class="sub">지난 시간 이어서 — F 와 V − F 의 컷, 최소 간선 추가</p>
+    <p class="sub">F 와 V − F 의 컷 → cost · E · min heap 으로 구현 → a ~ i 예제 추적 → 수행시간 O((m + n) log n)</p>
     <div class="metaline">
       <span>2026.12.03 (목)</span>
       <span><b>윤지현</b> 교수님</span>
@@ -477,6 +480,7 @@ ul.dots{margin:8px 0 12px 20px;line-height:1.75}ul.dots li{margin:3px 0}
     <a href="#s3"><b>03</b> 구현을 생각하기 위한 </a>
     <a href="#s4"><b>04</b> cost[v] 와 E[</a>
     <a href="#s5"><b>05</b> 코드 자세히 — 예제 </a>
+    <a href="#s6"><b>06</b> Prim 수행시간</a>
   </nav>
 
   <div class="keys">
@@ -490,6 +494,7 @@ ul.dots{margin:8px 0 12px 20px;line-height:1.75}ul.dots li{margin:3px 0}
     <div class="key"><div class="n">핵심 8</div><p>반복: delete_min → F[v] = True → E[v] 가 있으면 (E[v], v) 를 T 에 → 이웃 w 중 F 밖이고 더 싸면 cost · E 갱신 + decrease_key. 반복 n 번, T 간선 n − 1 개.</p></div>
     <div class="key"><div class="n">핵심 9</div><p>예제 추적: a → b → c → i → f → g → h → d → e 순으로 꺼냄, T 합 37. 꺼낸 노드의 이웃 중 F 밖이고 간선이 더 싸면 cost · E 갱신.</p></div>
     <div class="key"><div class="n">핵심 10</div><p>시험 대비: 그래프가 주어지면 while 한 바퀴마다 v · T 추가 · 이웃 cost/E 갱신 을 표로 채울 수 있어야 함. 검산: while n 번, T 간선 n − 1 개.</p></div>
+    <div class="key"><div class="n">핵심 11</div><p>수행시간: 초기화 O(n) + make heap O(n) + delete_min n 번 O(n log n) + decrease_key 최대 m 번 O(m log n) = <b>O((m + n) log n)</b>.</p></div>
   </div>
 
   <!-- 01 -->
@@ -851,8 +856,55 @@ e선택
 d-e가 포함되고 끝남</div></details>
   </section>
   <!-- 06 -->
+  <section id="s6">
+    <h2 class="st"><span class="sq">06</span>Prim 수행시간</h2>
+    <div class="badges"><span class="badge exam">시험 ★★★</span></div>
+    
+    <p>가정: |V| = n, |E| = m. 수도코드 부분별로 더함.</p>
+    <div class="tablewrap"><table><thead><tr><th>코드 부분</th><th>하는 일</th><th>횟수</th><th>시간</th></tr></thead><tbody><tr><td>1. 초기화</td><td>cost · E · F 를 노드마다 지정</td><td>n 번</td><td>O(n)</td></tr><tr><td>2. T = []</td><td>빈 리스트</td><td>1 번</td><td>O(1)</td></tr><tr><td>3. Q = Heap(V, cost)</td><td>make heap</td><td>1 번</td><td>O(n log n) → <b>O(n)</b> 가능</td></tr><tr><td>4. delete_min</td><td>루트 빼고 heapify_down</td><td>while n 번</td><td><b>O(n log n)</b></td></tr><tr><td>4. for 안 decrease_key</td><td>cost 줄이고 heapify_up</td><td>while + for 합쳐 간선 수만큼 (2m)</td><td><b>O(m log n)</b></td></tr><tr><td>4. 나머지 (F[v] = True, T.append …)</td><td>상수 시간</td><td></td><td>O(1) 씩</td></tr><tr><td>합계</td><td></td><td></td><td><b>O((m + n) log n)</b></td></tr></tbody></table></div>
+    <div style="text-align:center;font-size:1.15em;margin:.8em 0"><b>O(n) + O(1) + O(n) + O(n log n) + O(m log n) = O((m + n) log n)</b><br><span style="font-size:.85em;color:var(--ink-2)">n = |V|, m = |E| · 1 ~ 3 은 차수가 낮아서 무시</span></div>
+    <div class="call key"><div class="t">질문 답 — delete_min 이 O(log n) 인 이유</div><p>네, <b>heapify_down</b> 때문입니다. 루트를 빼고 마지막 원소를 루트 자리로 올린 뒤, 자식과 비교하며 아래로 내립니다. 힙 높이가 log n 이므로 O(log n).<br>
+단, <b>decrease_key 는 heapify_up 만</b> 씁니다 ("up or down" 이 아님). min heap 에서 값이 <b>작아지면</b> 부모보다 작아질 수는 있어도 자식보다 커질 일은 없으므로 위로만 올라갑니다.</p></div>
+    <div class="call warn"><div class="t">필기 확인</div><p><ul>
+<li>"while 과 for 를 합치면 m 번" → 정확히는 <b>2m 번</b>. 간선 (v, w) 는 v 를 꺼낼 때 한 번, w 를 꺼낼 때 한 번 — 양 끝에서 두 번 봅니다. 상수배라 O(m) 은 같습니다.</li>
+<li>decrease_key 는 cost 가 실제로 줄어들 때만 호출되므로 최대 m 번 (2m 번 확인 중 일부) → O(m log n).</li>
+</ul></p></div>
+    <div class="call extra"><div class="t">보충</div><p><ul>
+<li><b>make heap 이 O(n) 인 이유</b>: 아래 레벨부터 heapify_down 을 하는 방법 (bottom-up). 노드 대부분이 아래쪽에 있어 내려갈 거리가 짧아 합이 O(n). 이 예제는 처음 cost 가 전부 ∞ (시작 노드만 0) 라 사실 이미 힙 조건을 만족합니다.</li>
+<li><b>연결 그래프면 m ≥ n − 1</b> 이라 O((m + n) log n) = <b>O(m log n)</b> 로도 씁니다.</li>
+<li>"다른 heap" — 피보나치 힙 (Fibonacci heap) 을 쓰면 decrease_key 가 평균 O(1) 이라 O(m + n log n). 범위 밖.</li>
+<li>Kruskal 은 간선 정렬 O(m log m) 이 지배 → O(m log n) 과 같은 급 (m ≤ n² 이라 log m ≤ 2 log n).</li>
+</ul></p></div>
+    <details class="raw"><summary>필기 원문</summary><div class="txt">마지막으로 수행시간 알아보고 마칠건데
+수행시간 생각해보면 (가정 : |V| = n, |E| = m)
+수도코드에서 1에 해당하는 부분은 각 노드마다 값을 지정해주니까 O(n)만큼 걸림
+2부분은 O(1)
+3부분은 맨 처음 힙 만들 때는 O(n log n)임. 근데 사실 우리가 배울 때 O(n log n)으로 배운거고(자료구조 수업 기준), 사실 더 잘하는 방법도 가능해서 O(n)까지도 가능. 즉 3에서 메이크힙은 O(n)임
+4부분
+
+while문을 계속 돌텐데
+돌 때 마다 delete min 이 수행되고 여긴 O(log n)이 수행됨(이게 heapify_up/down 때문인가)
+그리고 이 while 문은 대략 n번 돌고
+즉 와일문에서 이 부분은 O(n log n)이 수행됨
+나머지는 상수시간이고
+
+그리고 while문을 돌면서 for문도 돌아야하는데 
+while이랑 for문을 합치면 m번 반복해야하는데
+decrease도 heapify_up or down 이라 O(log n)
+while for 합쳐서 O(m log n)이 수행되는거임
+
+즉 전부 다 합쳐보면 O(n log n + m log n)이 되고(1~2는 차수가 낮아서 신경쓰지 않아도 됨)
+즉 O((m+n) log n) ⇒ 프림 알고리즘 수행시간
+
+(m = |E|, n=|V|)가 됨
+
+참고로 우리가 한 min heap은 자식이 2개인 heap을 생각한건데 이게 아니라 다른 heap이면 좀 더 줄일 수 있음(그냥 그렇다고만 생각하고 우리 범위 밖임. 신경 안써도 됨)
+
+수업 끝</div></details>
+  </section>
+  <!-- 07 -->
   <section id="sg">
-    <h2 class="st"><span class="sq">06</span>용어 정리</h2>
+    <h2 class="st"><span class="sq">07</span>용어 정리</h2>
     <div class="terms">
       <div class="term"><b>F</b><span class="e">—</span><p>지금까지 고려한(MST 에 붙인) 노드의 set.</p></div>
       <div class="term"><b>V − F</b><span class="e">—</span><p>F 에 아직 없는 나머지 노드.</p></div>
@@ -868,17 +920,63 @@ d-e가 포함되고 끝남</div></details>
       <div class="term"><b>decrease_key</b><span class="e">—</span><p>값이 작아진 원소를 힙 조건에 맞게 위로 옮김.</p></div>
       <div class="term"><b>키</b><span class="e">key</span><p>힙에서 정렬 기준이 되는 값. 여기서는 cost[v].</p></div>
       <div class="term"><b>인접한 / 붙어 있는</b><span class="e">incident</span><p>간선이 그 노드를 끝점으로 가짐. "edge incident to v" = v 에 붙은 간선.</p></div>
+      <div class="term"><b>make heap</b><span class="e">build heap</span><p>배열을 힙으로 만듦. bottom-up 으로 O(n).</p></div>
+      <div class="term"><b>heapify_down / up</b><span class="e">—</span><p>원소를 자식 쪽 / 부모 쪽으로 옮겨 힙 조건 회복. 각 O(log n).</p></div>
     </div>
   </section>
-  <!-- 07 -->
-  <section id="sq">
-    <h2 class="st"><span class="sq">07</span>확인 필요</h2>
-    <p>아직 없음.</p>
-  </section>
   <!-- 08 -->
+  <section id="sq">
+    <h2 class="st"><span class="sq">08</span>확인 필요</h2>
+    <ul>
+<li>시작 노드: 수업은 "a 가 뽑혔다고 가정". 교재 코드에 <code>cost[r] = 0</code> 줄이 있는지 확인.</li>
+<li>동점 (c 8, h 8) 일 때 꺼내는 순서 — 시험에서 규칙 (알파벳 순 등) 을 주는지.</li>
+<li>make heap 을 시험 답에 O(n) 으로 쓸지, O(n log n) 으로 쓸지 (어느 쪽이든 전체 O((m + n) log n) 은 같음).</li>
+</ul>
+  </section>
+  <!-- 09 -->
   <section id="sx">
-    <h2 class="st"><span class="sq">08</span>예상 문제</h2>
-    <p>수업이 끝나면 채웁니다.</p>
+    <h2 class="st"><span class="sq">09</span>예상 문제</h2>
+    <p style="font-size:13px;color:var(--ink-3);margin-bottom:14px">시험은 <b>필기 내에서 약 80%</b> 출제 — 필기 예시를 그대로 또는 입력만 바꿔 냈습니다. 난이도 — <b style="color:var(--c2)">기본</b> 수업 그대로 · <b style="color:var(--accent-deep)">응용</b> 새 입력 · 비교 · <b style="color:var(--c3)">심화</b> 수업 논리를 새 상황에. 답을 누르면 열립니다.</p>
+    <div class="q">
+      <div class="qh"><span class="qn">Q1</span><span>MST 와 Prim 알고리즘의 관계는?</span><span class="type">개념</span><span class="lv b">기본</span></div>
+      <div class="ans"><span class="lab">답</span>MST 는 문제 (모든 노드를 잇는 가중치 합 최소 트리), Prim 은 그 문제를 푸는 알고리즘. Kruskal 도 MST 알고리즘.</div>
+    </div>
+    <div class="q">
+      <div class="qh"><span class="qn">Q2</span><span>cost[v] 와 E[v] 의 뜻은?</span><span class="type">개념</span><span class="lv b">기본</span></div>
+      <div class="ans"><span class="lab">답</span>cost[v] = v 와 F 를 잇는 간선 중 최소 가중치 (없으면 ∞). E[v] = 그 간선의 F 쪽 끝 노드 → 간선 (E[v], v).</div>
+    </div>
+    <div class="q">
+      <div class="qh"><span class="qn">Q3</span><span>if E[v] != None 이 필요한 이유는?</span><span class="type">코드</span><span class="lv b">기본</span></div>
+      <div class="ans"><span class="lab">답</span>처음 꺼낸 시작 노드는 F 와 잇는 간선이 없어 E = None. 이때는 T 에 넣을 간선이 없으므로 건너뜀. 그래서 while 은 n 번, T 간선은 n − 1 개.</div>
+    </div>
+    <div class="q">
+      <div class="qh"><span class="qn">Q4</span><span>cost(v, w) 와 cost[w] 의 차이, 갱신 조건은?</span><span class="type">코드</span><span class="lv m">응용</span></div>
+      <div class="ans"><span class="lab">답</span>cost(v, w) = 간선 가중치, cost[w] = w 의 현재 최소 비용. F[w] == False 이고 cost(v, w) &lt; cost[w] 이면 cost[w] = cost(v, w), E[w] = v, decrease_key.</div>
+    </div>
+    <div class="q">
+      <div class="qh"><span class="qn">Q5</span><span>a ~ i 예제에서 a 부터 시작할 때 꺼내는 순서와 MST 비용은? (동점은 c 먼저)</span><span class="type">추적</span><span class="lv b">기본</span></div>
+      <div class="ans"><span class="lab">답</span>a → b → c → i → f → g → h → d → e, 비용 37.</div>
+    </div>
+    <div class="q">
+      <div class="qh"><span class="qn">Q6</span><span>b 를 꺼낸 라운드에서 h 의 cost 와 E 는? 이유는?</span><span class="type">추적</span><span class="lv m">응용</span></div>
+      <div class="ans"><span class="lab">답</span>cost(b, h) = 11 ≥ cost[h] = 8 이라 갱신 안 함 → cost[h] = 8, E[h] = a 그대로.</div>
+    </div>
+    <div class="q">
+      <div class="qh"><span class="qn">Q7</span><span>같은 그래프에서 <b>e 부터</b> 시작 (cost[e] = 0, 동점은 알파벳 순). while 마다 v, T 추가 간선, 갱신을 표로 채워라.</span><span class="type">추적</span><span class="lv h">심화</span></div>
+      <div class="ans"><span class="lab">답</span>순서 e → d → c → i → f → g → h → a → b, 비용 37.<div class="tablewrap"><table><thead><tr><th>while</th><th>v (cost)</th><th>T 에 추가</th><th>갱신 w cost (E)</th></tr></thead><tbody><tr><td>1</td><td>e (0)</td><td>—</td><td>d 9 (e), f 10 (e)</td></tr><tr><td>2</td><td>d (9)</td><td>(e, d) 9</td><td>c 7 (d)</td></tr><tr><td>3</td><td>c (7)</td><td>(d, c) 7</td><td>b 8 (c), f 4 (c), i 2 (c)</td></tr><tr><td>4</td><td>i (2)</td><td>(c, i) 2</td><td>g 6 (i), h 7 (i)</td></tr><tr><td>5</td><td>f (4)</td><td>(c, f) 4</td><td>g 2 (f)</td></tr><tr><td>6</td><td>g (2)</td><td>(f, g) 2</td><td>h 1 (g)</td></tr><tr><td>7</td><td>h (1)</td><td>(g, h) 1</td><td>a 8 (h)</td></tr><tr><td>8</td><td>a (8)</td><td>(h, a) 8</td><td>b 4 (a)</td></tr><tr><td>9</td><td>b (4)</td><td>(a, b) 4</td><td>—</td></tr></tbody></table></div></div>
+    </div>
+    <div class="q">
+      <div class="qh"><span class="qn">Q8</span><span>Prim 의 수행시간과 각 항의 출처는?</span><span class="type">시간</span><span class="lv b">기본</span></div>
+      <div class="ans"><span class="lab">답</span>O((m + n) log n). delete_min 을 n 번 → O(n log n), decrease_key 를 최대 m 번 → O(m log n). 초기화 · make heap O(n) 은 차수가 낮아 무시.</div>
+    </div>
+    <div class="q">
+      <div class="qh"><span class="qn">Q9</span><span>decrease_key 가 heapify_up 만 쓰는 이유는?</span><span class="type">시간</span><span class="lv m">응용</span></div>
+      <div class="ans"><span class="lab">답</span>min heap 에서 키가 작아지면 부모보다 작아질 수는 있지만 자식보다 커지지는 않음 → 위로만 이동. O(log n).</div>
+    </div>
+    <div class="q">
+      <div class="qh"><span class="qn">Q10</span><span>while 과 for 를 합친 반복이 m 이 아니라 2m 인 이유와, 그래도 O(m log n) 인 이유는?</span><span class="type">시간</span><span class="lv h">심화</span></div>
+      <div class="ans"><span class="lab">답</span>간선 (v, w) 를 양 끝 노드에서 한 번씩 봄 → 2m. 상수배는 O 에서 무시. decrease_key 는 실제로 줄어들 때만 호출 (최대 m 번).</div>
+    </div>
   </section>
 
 <footer><span>알고리즘 · 14주차 1차시 · 2026.12.03</span><span>jaealee.com</span></footer>
@@ -914,6 +1012,26 @@ d-e가 포함되고 끝남</div></details>
       <div><span class="w">infinity</span><span class="ipa">/ɪnˈfɪnɪti/</span><span class="pos">n.</span></div>
       <div><p class="mean">무한대</p>
       <p class="ex">Unreachable nodes start at <b>infinity</b>.<span class="ko">닿지 않는 노드는 무한대에서 시작한다.</span></p></div>
+    </li>
+    <li class="vword">
+      <div><span class="w">incident</span><span class="ipa">/ˈɪnsɪdənt/</span><span class="pos">adj.</span></div>
+      <div><p class="mean">(간선이 노드에) 붙어 있는</p>
+      <p class="ex">for each edge (v, w) incident to v<span class="ko">v 에 붙어 있는 각 간선 (v, w) 에 대해</span></p></div>
+    </li>
+    <li class="vword">
+      <div><span class="w">decrease</span><span class="ipa">/dɪˈkriːs/</span><span class="pos">v.</span></div>
+      <div><p class="mean">줄이다</p>
+      <p class="ex">decrease_key lowers the key of w.<span class="ko">decrease_key 는 w 의 키를 줄인다.</span></p></div>
+    </li>
+    <li class="vword">
+      <div><span class="w">such that</span><span class="ipa">/sʌtʃ ðæt/</span><span class="pos">phr.</span></div>
+      <div><p class="mean">~ 을 만족하는 (s.t.)</p>
+      <p class="ex">find a min edge (u, v) s.t. u ∈ F<span class="ko">u ∈ F 를 만족하는 최소 간선 (u, v) 를 찾아라</span></p></div>
+    </li>
+    <li class="vword">
+      <div><span class="w">empty</span><span class="ipa">/ˈempti/</span><span class="pos">adj.</span></div>
+      <div><p class="mean">비어 있는</p>
+      <p class="ex">while Q is not empty<span class="ko">Q 가 비어 있지 않은 동안</span></p></div>
     </li>
   </ul>
 
@@ -1119,6 +1237,38 @@ c-d T에 추가
 e선택
 d-e가 포함되고 끝남</div>
         <div class="where"><a href="#s5">05. 코드 자세히 — 예제 그래프 (a ~ i)</a></div>
+      </div>
+    </div>
+    <div class="rawitem">
+      <div class="seq">06<span>&nbsp;</span></div>
+      <div>
+        <div class="body">마지막으로 수행시간 알아보고 마칠건데
+수행시간 생각해보면 (가정 : |V| = n, |E| = m)
+수도코드에서 1에 해당하는 부분은 각 노드마다 값을 지정해주니까 O(n)만큼 걸림
+2부분은 O(1)
+3부분은 맨 처음 힙 만들 때는 O(n log n)임. 근데 사실 우리가 배울 때 O(n log n)으로 배운거고(자료구조 수업 기준), 사실 더 잘하는 방법도 가능해서 O(n)까지도 가능. 즉 3에서 메이크힙은 O(n)임
+4부분
+
+while문을 계속 돌텐데
+돌 때 마다 delete min 이 수행되고 여긴 O(log n)이 수행됨(이게 heapify_up/down 때문인가)
+그리고 이 while 문은 대략 n번 돌고
+즉 와일문에서 이 부분은 O(n log n)이 수행됨
+나머지는 상수시간이고
+
+그리고 while문을 돌면서 for문도 돌아야하는데 
+while이랑 for문을 합치면 m번 반복해야하는데
+decrease도 heapify_up or down 이라 O(log n)
+while for 합쳐서 O(m log n)이 수행되는거임
+
+즉 전부 다 합쳐보면 O(n log n + m log n)이 되고(1~2는 차수가 낮아서 신경쓰지 않아도 됨)
+즉 O((m+n) log n) ⇒ 프림 알고리즘 수행시간
+
+(m = |E|, n=|V|)가 됨
+
+참고로 우리가 한 min heap은 자식이 2개인 heap을 생각한건데 이게 아니라 다른 heap이면 좀 더 줄일 수 있음(그냥 그렇다고만 생각하고 우리 범위 밖임. 신경 안써도 됨)
+
+수업 끝</div>
+        <div class="where"><a href="#s6">06. Prim 수행시간</a></div>
       </div>
     </div>
   </div>
