@@ -239,7 +239,7 @@ CH.append(('1', 'Backtracking method', '11주차 1차시', [
    ['Greedy Method', '현재 상태에서 가장 좋은 choice 를 반복', 'choice 를 되돌리지 않음<br>→ optimal 이라는 증명 필요'],
    ('sel', ['Backtracking', '가능한 choice 를 다 해 보고, 막히면 되돌아감', 'solution 이 있으면 무조건 찾음<br>→ 오래 걸릴 수 있음'])], ['30%', '40%', '30%'])}'''),
  unit('feature', f'''<ul class="dot"><li>사실 backtracking 은 {hl('가능한 방식을 다 해 보는 것')} — 막히면 되돌아가서 다시 시작</li>
- <li>오래 걸릴 수 있다<br>→ 하지만 {hl('한계함수 (bounding function) 로 쓸데없는 branch 를 제외')}하면 시간을 크게 줄일 수 있다 (5장)<br>ex) Subset Sum 가지치기: recursive call 255 → 93 (4장)</li>
+ <li>오래 걸릴 수 있다<br>→ 하지만 {hl('한계함수 (bounding function) 로 쓸데없는 branch 를 제외')}하면 시간을 크게 줄일 수 있다 (5장){fn('보충', 'ex) Subset Sum 가지치기: recursive call 255 → 93 (4장).')}</li>
  <li>start → goal path 가 1개 이상 존재한다면 {hl('무조건 solution 을 찾을 수 있다')}</li>
  <li>greedy, DC, DP 로 solution 이 없을 때 {hl('최후의 보루')}로 쓰는 algorithm (비효율적이기 때문){fn('보충', '이 내용은 12주차 1차시 일반형 설명 때 나왔다.')}</li></ul>'''),
 ]))
@@ -268,16 +268,16 @@ CH.append(('2', 'example 1 : 미로 탈출', '11주차 1차시', [
    ['11', '남쪽 → (4, 4) goal']], ['12%', '88%'])}'''),
  unit('find_way(x, y) — path 가 있으면 true', f'''<p>한 칸은 {v('M')}[{v('x')}][{v('y')}]{fn('참고', '미로판을 M, row 를 x, column 을 y 라 함 (5 × 5 미로면 x, y = 0 ~ 4).')}<br>갈 수 있는 칸은 {hl('safe')}.{fn('참고', '막힌 칸을 unsafe 라 할 수도 있지만 코드에서 필요 없어서 따로 정의하지 않는다.')}</p>{code('pseudocode', 'find_way(x, y)', """
 def find_way(x, y):                   # 첫 call: find_way(0, 0)
-    if x == n - 1 and y == n - 1:     # goal 지점
-        return true
-    if M[x][y] == safe:               # 현재 위치가 흰 칸
-        try_down = find_way(x + 1, y)    # 1순위: 남쪽
-        if try_down == true:
-            return true
-        try_east = find_way(x, y + 1)    # 남쪽이 막혔으면 동쪽
-        return try_east
-    else:                             # 현재 위치가 벽
-        return false""")}
+    if x == n - 1 and y == n - 1:     # goal 에 도착
+        return true                   # path 찾음
+    if M[x][y] == safe:               # 갈 수 있는 칸이면
+        try_down = find_way(x + 1, y) # 1순위: 남쪽으로 recursive call
+        if try_down == true:          # 남쪽으로 goal 까지 갔으면
+            return true               # 동쪽은 볼 필요 없음
+        try_east = find_way(x, y + 1) # 남쪽이 막혔으면 돌아와서 동쪽
+        return try_east               # 동쪽 결과가 이 칸의 결과
+    else:                             # 벽이면
+        return false                  # 이 칸으로는 못 감 → 돌아감 (backtrack)""")}
  <ul class="dot"><li>남쪽이 실패하면 돌아와서 동쪽으로 시도 = backtrack{fn('판서 정정', '처음 판서는 두 번째 if 와 else 가 첫 if 안쪽에 들여써져 있었다 → 그러면 goal 이 아닐 때 아무것도 안 함. 12주차 1차시에 교수님이 if · if · else 를 같은 높이로 고치셨다.')}{fn('판서 정정', 'fine_way → find_way (오타).')}{fn('보충', '미로 밖 (x ≥ n 또는 y ≥ n) 검사가 없어서 실제로 돌리면 범위 밖 index 가 된다. 함수 맨 앞에 if x >= n or y >= n: return false 를 두면 된다.')}</li></ul>'''),
 ]))
 
