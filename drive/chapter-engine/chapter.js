@@ -63,6 +63,8 @@ document.querySelectorAll('.sheet').forEach(s => { notes(s); const ds = s.queryS
 const tl = cover.querySelector('.toc');
 toc.forEach(e => { tl.insertAdjacentHTML('beforeend', '<div class="c"><span>' + e.t + '</span><span class="pg">' + e.p + ' page</span></div>');
   e.subs.forEach(x => tl.insertAdjacentHTML('beforeend', '<div class="s"><span>' + x.t + '</span><span class="pg">' + x.p + '</span></div>')); });
+// 목차가 표지 한 쪽을 넘으면 줄 간격만 좁힘 (글자 크기는 그대로)
+{ const cb = tl.closest('.body'); if (cb && cb.scrollHeight - cb.clientHeight > 1) tl.classList.add('dense'); }
 document.getElementById('total').textContent = page + '쪽';
 document.documentElement.dataset.ready = '1';
 });
