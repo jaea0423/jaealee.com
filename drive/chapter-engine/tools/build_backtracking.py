@@ -541,7 +541,7 @@ def subsetsum_sol(A, S):
     return subsetsum_sol(B, S)           # 실패면 제외 case: S 를 그대로""")}
 
  <p style="margin-top:3mm"><b>상태 공간 트리 (State-Space Tree)</b></p><figure>{FIG_SOL}<figcaption>아래 줄 = return 값. 포함 case 가 성공하면 제외 case 는 보지 않는다 (코드도 실제로 멈춤){fn('판서 정정', '필기의 result [Z] + result 는 return [z] + result (return 과 + 빠짐). 대문자 Z 는 element 하나라 소문자 z 로.')}</figcaption></figure>'''),
- unit('subsetsum_sol2(k) — solution 을 모두 출력', f'''<p>{X} = element 마다 넣으면 1, 안 넣으면 0. 첫 call: <code>subsetsum_sol2(0)</code><br><br>ex) [1, 0, 1, 0, 0, 0, 0] = {{8, 7}}, [0, 0, 0, 1, 0, 1, 0] = {{5, 10}}</p>
+ unit('subsetsum_sol2(k) — solution 을 모두 출력', f'''<p>{X} = element 마다 포함 1, 제외 0<br>첫 call: <code>subsetsum_sol2(0)</code><br>ex) problem 의 example {v('A')} = [8, 6, 7, 5, 3, 10, 9] 이면 [1, 0, 1, 0, 0, 0, 0] = {{8, 7}}, [0, 0, 0, 1, 0, 1, 0] = {{5, 10}}</p>
  {code('pseudocode', 'subsetsum_sol2(k)', """
 # 하나 찾고 멈추지 않고 모두 출력 — X 를 끝까지 (1 / 0) 다 정한 뒤 합을 확인
 def subsetsum_sol2(k):
