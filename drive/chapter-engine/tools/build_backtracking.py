@@ -97,20 +97,26 @@ def fig_board(X, W=300, title=''):
     o.append('</svg>'); return ''.join(o)
 
 def fig_diag():
-    W, C = 680, 46; o = [f'<svg viewBox="0 0 {W} 300" role="img"><title>대각선 판정</title>']
+    W, C = 680, 46; o = [f'<svg viewBox="0 0 {W} 296" role="img"><title>대각선 판정</title>']
     x0, y0 = 40, 30
     for r in range(5):
         for c in range(5):
             o.append(f'<rect x="{x0 + c * C}" y="{y0 + r * C}" width="{C}" height="{C}" fill="#fff" stroke="#000" stroke-width="1"/>')
     qi, qk = (1, 4), (4, 1)
-    for (r, c), lab in ((qi, 'i 행, X[i]'), (qk, 'k 행, c')):
-        o.append(f'<rect x="{x0 + c * C}" y="{y0 + r * C}" width="{C}" height="{C}" fill="{YEL}" stroke="#000" stroke-width="1.6"/><text x="{x0 + c * C + C / 2}" y="{y0 + r * C + C / 2 + 7}" font-size="19" font-weight="800" text-anchor="middle">Q</text>')
+    for (r, c), lab in ((qi, '1'), (qk, '2')):
+        o.append(f'<rect x="{x0 + c * C}" y="{y0 + r * C}" width="{C}" height="{C}" fill="{YEL}" stroke="#000" stroke-width="1.6"/><text x="{x0 + c * C + C / 2 - 4}" y="{y0 + r * C + C / 2 + 7}" font-size="19" font-weight="800" text-anchor="middle">Q<tspan font-size="12" dy="5">{lab}</tspan></text>')
     cx = lambda c: x0 + c * C + C / 2; cy = lambda r: y0 + r * C + C / 2
-    o.append(f'<line x1="{cx(4)}" y1="{cy(1)}" x2="{cx(1)}" y2="{cy(4)}" stroke="{RED}" stroke-width="2.4"/>')
-    o.append(f'<line x1="{cx(1)}" y1="{cy(4)}" x2="{cx(4)}" y2="{cy(4)}" stroke="#000" stroke-width="2" stroke-dasharray="6 4"/><line x1="{cx(4)}" y1="{cy(4)}" x2="{cx(4)}" y2="{cy(1)}" stroke="#000" stroke-width="2" stroke-dasharray="6 4"/>')
-    tx = x0 + 5 * C + 40
-    for j, s in enumerate(['위쪽 queen: row i, column X[i]', '새 queen: row k, column c', '밑변 = |c − X[i]|  (column 차이)', '높이 = |k − i|  (row 차이)', '밑변 = 높이  →  같은 diagonal (빨강)', '왼쪽 위 · 오른쪽 위 모두 → 절댓값']):
-        o.append(f'<text x="{tx}" y="{y0 + 30 + j * 34}" font-size="15" font-weight="{800 if j == 4 else 600}" fill="{RED if j == 4 else "#000"}">{s}</text>')
+    h = C / 2   # 선이 Q 글자를 가리지 않게 칸 가장자리에서 시작
+    o.append(f'<line x1="{cx(4) - h}" y1="{cy(1) + h}" x2="{cx(1) + h}" y2="{cy(4) - h}" stroke="{RED}" stroke-width="2.4"/>')
+    o.append(f'<line x1="{cx(1) + h}" y1="{cy(4)}" x2="{cx(4)}" y2="{cy(4)}" stroke="#000" stroke-width="2" stroke-dasharray="6 4"/><line x1="{cx(4)}" y1="{cy(4)}" x2="{cx(4)}" y2="{cy(1) + h}" stroke="#000" stroke-width="2" stroke-dasharray="6 4"/>')
+    for k in range(5):   # row · column 번호
+        o.append(f'<text x="{x0 - 9}" y="{cy(k) + 5}" font-size="13" fill="#6B7280" text-anchor="end">{k}</text><text x="{cx(k)}" y="{y0 - 8}" font-size="13" fill="#6B7280" text-anchor="middle">{k}</text>')
+    # 밑변 · 높이 옆에 식
+    o.append(f'<text x="{(cx(1) + cx(4)) / 2}" y="{y0 + 5 * C + 22}" font-size="15" font-weight="700" text-anchor="middle">밑변 = |c − X[i]|</text>')
+    o.append(f'<text x="{x0 + 5 * C + 10}" y="{(cy(1) + cy(4)) / 2 + 5}" font-size="15" font-weight="700">높이 = |k − i|</text>')
+    tx = x0 + 5 * C + 150
+    for j, (q, s) in enumerate([('1', 'row = i, column = X[i]'), ('2', 'row = k, column = c')]):
+        o.append(f'<text x="{tx}" y="{y0 + 40 + j * 34}" font-size="15" font-weight="600">Q<tspan font-size="10" dy="4">{q}</tspan><tspan dy="-4">: {s}</tspan></text>')
     o.append('</svg>'); return ''.join(o)
 
 def fig_bt(root, W=680, DX=None, DY=78, title='', bw=84, bh=30):
@@ -290,12 +296,14 @@ def find_way(x, y):
 CH.append(('3', 'example 2 : N-Queens', '11주차 1차시', [
  unit('', f'''<dl class="def"><dt>problem</dt><dd>{v('N')} × {v('N')} 체스판에 queen {v('N')} 개를 놓되 {hl('서로 같은 row, column, diagonal 에 있으면 안 됨')}</dd>
  <dt>input</dt><dd>체스판 크기 {v('N')}</dd>
- <dt>output</dt><dd>가능한 배치 {X} 를 모두 출력<br>({X}[{v('k')}] = {v('k')} 번째 row 에 놓인 queen 의 column index)</dd>
+ <dt>output</dt><dd>가능한 배치 {X} (모두 출력)<br>({X}[{v('k')}] = {v('k')} 번째 row 에 놓인 queen 의 column index)</dd>
  <dt>example</dt><dd>input: {v('N')} = 4<br>output: {X} = [1, 3, 0, 2], [2, 0, 3, 1]</dd></dl>'''),
  unit('4-Queens 의 solution 2가지', f'''<div class="figrow"><figure>{fig_board([1, 3, 0, 2], title='solution 1')}<figcaption>{X} = [1, 3, 0, 2]</figcaption></figure><figure>{fig_board([2, 0, 3, 1], title='solution 2')}<figcaption>{X} = [2, 0, 3, 1]</figcaption></figure></div>
- <p>{X}[0] 부터 채운다: {X}[0] = 0 (0 row 0 column) 가능 → {X}[1] 은 0 안 됨, 1 안 됨, 2 가능 → … 이런 식으로 채워 나가고 막히면 backtrack.</p>'''),
+ <p>{X}[0] 부터 채운다: {X}[0] = 0 가능 → {X}[1] 은 0 안 됨, 1 안 됨, 2 가능 → … 막히면 backtrack.</p>'''),
  unit('diagonal 판정', f'''<figure>{fig_diag()}</figure>
- <p>위쪽 row {v('i')} 의 queen (column {X}[{v('i')}]) 과 새로 놓을 row {v('k')}, column {v('c')} 를 이어 만든 직각삼각형의<br>{hl('밑변 |c − X[i]| 과 높이 |k − i| 가 같으면 같은 diagonal')}.<br>왼쪽 위에 있으면 부호가 반대라서 절댓값으로 비교.</p>'''),
+ <p>Q<sub>1</sub> = 이미 놓은 위쪽 queen, Q<sub>2</sub> = 새로 놓을 queen.<br>둘을 이어 만든 직각삼각형의 {hl('밑변 |c − X[i]| 과 높이 |k − i| 가 같으면 같은 diagonal')}.</p>
+ <ul class="dot"><li>절댓값을 쓰는 이유: Q<sub>1</sub> 이 Q<sub>2</sub> 의 오른쪽 위에 있으면 c − X[i] 가 음수 (그림: 1 − 4 = −3), 왼쪽 위에 있으면 양수<br>→ 방향과 상관없이 {hl('길이만 비교')}하려고 절댓값</li>
+ <li>그림: 밑변 |1 − 4| = 3, 높이 |4 − 1| = 3 → 같은 diagonal</li></ul>'''),
  unit('nqueens(k) · is_safe(k, c) — X[k] 를 정함', f'''<p>첫 call: <code>nqueens(0)</code></p>{code('pseudocode', 'nqueens(k) · is_safe(k, c)', """
 def nqueens(k):
     if k == N:                  # 0 ~ N-1 row 를 모두 채움
