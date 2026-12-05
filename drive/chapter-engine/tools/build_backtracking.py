@@ -436,7 +436,8 @@ def is_safe(k, c):
 ]))
 
 # 4 ──────────────────────────────
-dp_rows = [[f'{i} ({DP_A[i]})'] + ['T' if DP[i][s] else '' for s in range(16)] for i in range(3)]
+dp_rows = [[str(i), str(DP_A[i])] + [hl('T') if DP[i][s] else 'F' for s in range(16)] for i in range(3)]   # T 만 형광펜
+assert DP[1][14] and DP[0][8] and DP[2][15] and DP[1][8] and not DP[1][9]
 CH.append(('4', 'example 3 : Subset Sum', '11주차 1차시 ~ 12주차 1차시', [
  unit('', f'''<dl class="def"><dt>problem</dt><dd>set {v('A')} 의 subset 중 {hl('element 의 합이 S 가 되는 subset')} 이 존재하는지 (혹은 그 subset 이 무엇인지)</dd>
  <dt>input</dt><dd>set {v('A')} (단, 양의 정수)<br>목표 합 {v('S')}</dd>
@@ -469,10 +470,16 @@ def subsetsum2(A, i, S):
         without = subsetsum2(A, i - 1, S)         # 제외 case: S 는 그대로
         return with or without        # 두 case 중 하나만 True 여도 True return""")}
  <p>subsetsum1 과 하는 일은 같고, list 를 잘라 넘기는 대신 {hl('index i 하나만 줄여')} 넘긴다<br>→ 인자가 (i, S) 두 숫자라서 점화식 · DP table 로 옮길 수 있다.{fn('보충', '필기의 질문 "저번 코드랑 뭐가 다른지" 에 대한 답.')}</p>'''),
- unit('점화식 → DP table', f'''<div class="eq">DP[{v('i')}][{v('S')}] = DP[{v('i')} − 1][{v('S')} − A[{v('i')}]] or DP[{v('i')} − 1][{v('S')}]</div>
- <p>DP[{v('i')}][{v('S')}] = A[0] ~ A[{v('i')}] 로 합 {v('S')} 를 만들 수 있으면 True. 원하는 값은 마지막 칸 DP[{n_} − 1][{v('S')}].</p>
- {table(['i (A[i])'] + [f'^{s}' for s in range(16)], dp_rows, ['12%'] + ['5.5%'] * 16)}
- <ul class="dot"><li>A = [8, 6, 7], S = 15: 빈칸 = False, DP[2][15] = T</li>
+ unit('점화식 → DP table', f'''<div class="eq">DP[{v('i')}][{v('s')}] = DP[{v('i')} − 1][{v('s')} − A[{v('i')}]] or DP[{v('i')} − 1][{v('s')}]</div>
+ <ul class="dot"><li>DP[{v('i')}][{v('s')}] = A[0] ~ A[{v('i')}] 로 {hl('합 s 를 만들 수 있으면 T')}, 없으면 F</li>
+ <li>column 0 ~ 15 = 만들려는 합 {v('s')} (0 ~ 목표 S). 원하는 값은 마지막 칸 DP[2][15]</li>
+ <li>합 {v('s')} 를 만드는 방법은 두 가지 (subsetsum2 의 with · without 과 같음)<br>
+ → A[{v('i')}] 를 넣음: A[0] ~ A[{v('i')} − 1] 로 {v('s')} − A[{v('i')}] 를 만들면 됨 → DP[{v('i')} − 1][{v('s')} − A[{v('i')}]]<br>
+ → A[{v('i')}] 를 안 넣음: A[0] ~ A[{v('i')} − 1] 로 {v('s')} 를 그대로 만들어야 함 → DP[{v('i')} − 1][{v('s')}]<br>
+ → 둘 중 하나라도 T 면 T (or)</li>
+ <li>ex) DP[2][15]: A[2] = 7 을 넣으면 DP[1][8] = T → {hl('T')}<br>ex) DP[1][9]: A[1] = 6 을 넣으면 DP[0][3] = F, 안 넣으면 DP[0][9] = F → F</li></ul>
+ {table(['^i', '^A[i]'] + [f'^{s}' for s in range(16)], dp_rows, ['5.5%', '6.5%'] + ['5.5%'] * 16)}
+ <ul class="dot"><li>A = [8, 6, 7], S = 15{fn('보충', 's − A[i] 가 음수면 넣는 경우는 없음 (F). column 0 은 아무것도 안 넣으면 되므로 항상 T.')}</li>
  <li>table 의 크기 = row {n_} × column ({v('S')} + 1), 칸마다 or 한 번 (기본 연산)</li>
  <li>∴ {hl(f'{v("T")}({n_}) = O({n_}{v("S")})')}</li></ul>'''),
  unit('O(nS) 의 문제점', f'''<p>ex) {v('A')} = [1억, 5억, 1.5억, …, 7억] (10개), {v('S')} = 20억 → O({n_}{v('S')}) = O(10 × 20억)</p>
