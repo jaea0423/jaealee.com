@@ -623,9 +623,9 @@ def Backtrack(k):
  <p>for each possible candidate c for X[k] = 후보 c 를 하나씩 X[k] 에 넣어 보는 반복<br>ex) N-Queens 면 <code>for c in range(N):</code></p>'''),
  unit('예제별 X[k] · candidate c · 한계함수 B', f'''{table(['problem', 'X[k] 의 뜻', 'candidate c', '한계함수 B'], [
    ['N-Queens', 'row k 의 queen column', '0 ~ N − 1', '같은 column · diagonal 아님 (is_safe)'],
-   ['Subset Sum', 'A[k] 포함 여부', '1 (포함) / 0 (제외)', '지금까지 합 + A[k] ≤ S (가지치기)'],
+   ['Subset Sum', 'A[k] 포함 여부', '1 / 0', '지금까지 합 + A[k] ≤ S (가지치기)'],
    ['미로', 'k 번째 이동 방향', '↓ / →', '벽 · 미로 밖 아님'],
-   ['0/1 Knapsack', 'item k 포함 여부', '1 (포함) / 0 (제외)', 'size ≤ K, 상한 &gt; MP (7장)']], ['20%', '24%', '22%', '34%'])}
+   ['0/1 Knapsack', 'item k 포함 여부', '1 / 0', 'size ≤ K, 상한 &gt; MP (7장)']], ['20%', '24%', '22%', '34%'])}
  <p>backtracking 은 모든 경우를 고려해서 비효율적이지만, {hl('B 를 잘 설계해 쓸데없는 branch 를 제외')}하면 시간을 크게 줄여 쓸 만한 algorithm 이 된다.{fn('확인 필요', 'N-Queens 의 B 를 판서에서 정확히 어떻게 적으셨는지 필기에 없다 ("못 들음").')}</p>'''),
  unit('상태 공간 트리 (State-Space Tree, SST)', f'''<p>recursive call tree 에서 node 하나 = 지금까지 정한 상태 = {hl('상태 (state)')}<br>이 tree 를 {hl('SST')} 라 부른다.{fn('주의', '용어를 외우라는 것이 아니라 지식으로 알려 주신 것 (교수님).')}</p>
 '''),
@@ -634,13 +634,12 @@ def Backtrack(k):
 # 6 ──────────────────────────────
 CH.append(('6', 'example 4 : Knapsack', '12주차 2차시', [
  unit('', f'''<dl class="def"><dt>problem</dt><dd>크기 {v('K')} 인 knapsack (배낭) 에 {hl('size 합이 K 를 넘지 않게')} item 을 골라 담아 {hl('profit 합을 maximize')}</dd>
- <dt>input</dt><dd>knapsack 크기 {v('K')}<br>item 별 size list {v('S')}<br>profit list {v('P')}</dd>
+ <dt>input</dt><dd>knapsack 크기 {v('K')}<br>item 별 size list {v('S')}<br>item 별 profit list {v('P')}</dd>
  <dt>output</dt><dd>담을 수 있는 profit 합의 maximum</dd>
- <dt>example</dt><dd>input: <span style="display:inline-block;vertical-align:top">{v('K')} = 16<br>{v('S')} = [2, 5, 10, 5]<br>{v('P')} = [40, 30, 50, 10]</span>{fn('판서 정정', '필기의 K-=16 → K = 16.')}</dd></dl>
+ <dt>example</dt><dd>input: <span style="display:inline-block;vertical-align:top">{v('K')} = 16<br>{v('S')} = [2, 5, 10, 5]<br>{v('P')} = [40, 30, 50, 10]</span></dd></dl>
  {table(['condition', '내용'], [['1 (제약)', '선택한 item 의 size 합 ≤ K'], ['2 (목표)', '선택한 item 의 profit 합 maximum']], ['25%', '75%'])}'''),
- unit('두 종류', f'''{table(['', 'fractional knapsack', '0/1 knapsack'], [['뜻', 'item 을 쪼개 담을 수 있음 (일부만 넣어도 됨)', '포함 (1) 하거나 제외 (0), 쪼갤 수 없음'], ['ex)', 'size 2 · profit 40 → size 1 · profit 20 두 조각', '통째로만'], ['method', '가성비 greedy', 'backtracking']], ['16%', '42%', '42%'])}
- <div class="eq">fractional optimal solution 의 profit ≥ 0/1 optimal solution 의 profit (항상)</div>
- <p>쪼개서 빈칸 없이 꽉꽉 채울 수 있기 때문.<br>→ {hl('이 사실이 0/1 을 푸는 algorithm 에서 상한으로 쓰인다')} (7장).</p>'''),
+ unit('두 종류', f'''{table(['', 'fractional knapsack', '0/1 knapsack'], [['뜻', 'item 을 쪼개 담을 수 있음 (일부만 넣어도 됨)', '포함 (1) 하거나 제외 (0), 쪼갤 수 없음'], ['method', 'greedy', 'backtracking']], ['16%', '42%', '42%'])}
+ <p>{hl('fractional optimal solution 의 profit ≥ 0/1 optimal solution 의 profit')} (항상)<br>쪼개서 빈칸 없이 꽉꽉 채울 수 있기 때문.</p>'''),
  unit('fractional — 가성비 greedy', f'''<div class="figrow"><figure>{FIG_FR}</figure><div>
  <p>가성비 {v('P')} / {v('S')} = 20, 6, 5, 2 (이미 가성비 순으로 나열).<br>{hl('가성비 좋은 것부터 최대로 넣음')} = greedy.</p>
  {table(['item', '^size', '^profit', '^가성비', '^넣은 양', '^얻은 profit'], FR_ROWS + [('tot', ['total', '', '', '', '16', hl('115')])], ['16%', '13%', '15%', '16%', '20%', '20%'])}
