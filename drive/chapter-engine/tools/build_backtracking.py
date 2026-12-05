@@ -458,16 +458,17 @@ def subsetsum1(A, S):
  <p>with, without = z 를 포함한 / 제외한 case 의 결과.{fn('보충', 'with 는 python keyword 라 실제 python 코드에서는 변수 이름으로 쓸 수 없다 (ex) with_z). pseudocode 로는 상관없다.')}</p>'''),
  unit('상태 공간 트리 (State-Space Tree) — A = [8, 6, 7], S = 15', f'''<figure>{FIG_SS}<figcaption>node = 남은 목표 S, branch = 오른쪽에 적힌 element 를 포함 (○) 할지 제외 (✕) 할지{fn('보충', '교수님 설명대로 첫 True 에서 멈췄다. 위 코드는 with 와 without 을 둘 다 계산한 뒤 or 하므로 실제로는 나머지도 돈다. return subsetsum1(B, S − z) or subsetsum1(B, S) 로 쓰면 첫 True 에서 멈춘다.')}</figcaption></figure>'''),
  unit('subsetsum2(A, i, S) — 남은 element 를 index i 로', f'''<p>첫 call: <code>subsetsum2(A, len(A) - 1, S)</code></p>{code('pseudocode', 'subsetsum2(A, i, S)', """
+# subsetsum1 과 같은 일 — list 를 자르지 않고 index i 만 줄임 (A[0] ~ A[i] 가 남은 element)
 def subsetsum2(A, i, S):
-    if S == 0:
+    if S == 0:                        # 목표 합이 됐다면
         return True
-    elif S < 0 or i == -1:
+    elif S < 0 or i == -1:            # 목표 합보다 넘쳤거나 남은 element 가 없음
         return False
-    else:                             # A[i] 를 넣을지 말지
-        with = subsetsum2(A, i - 1, S - A[i])
-        without = subsetsum2(A, i - 1, S)
-        return with or without""")}
- <p>{{A[0], …, A[i]}} 중 합이 S 인 subset 이 있는가 — subsetsum1 과 하는 일은 같고, list 를 잘라 넘기는 대신 {hl('index i 하나만 줄여')} 넘긴다<br>→ 인자가 (i, S) 두 숫자라서 점화식 · DP table 로 옮길 수 있다.{fn('보충', '필기의 질문 "저번 코드랑 뭐가 다른지" 에 대한 답.')}</p>'''),
+    else:                             # 맨 뒤 A[i] 를 넣을지 말지
+        with = subsetsum2(A, i - 1, S - A[i])     # 포함 case: S 가 A[i] 만큼 줄어듦
+        without = subsetsum2(A, i - 1, S)         # 제외 case: S 는 그대로
+        return with or without        # 두 case 중 하나만 True 여도 True return""")}
+ <p>subsetsum1 과 하는 일은 같고, list 를 잘라 넘기는 대신 {hl('index i 하나만 줄여')} 넘긴다<br>→ 인자가 (i, S) 두 숫자라서 점화식 · DP table 로 옮길 수 있다.{fn('보충', '필기의 질문 "저번 코드랑 뭐가 다른지" 에 대한 답.')}</p>'''),
  unit('점화식 → DP table', f'''<div class="eq">DP[{v('i')}][{v('S')}] = DP[{v('i')} − 1][{v('S')} − A[{v('i')}]] or DP[{v('i')} − 1][{v('S')}]</div>
  <p>DP[{v('i')}][{v('S')}] = A[0] ~ A[{v('i')}] 로 합 {v('S')} 를 만들 수 있으면 True. 원하는 값은 마지막 칸 DP[{n_} − 1][{v('S')}].</p>
  {table(['i (A[i])'] + [f'^{s}' for s in range(16)], dp_rows, ['12%'] + ['5.5%'] * 16)}
