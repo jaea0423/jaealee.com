@@ -454,7 +454,7 @@ def dp_table():
             elif t == 'T': t = hl('T')
             cells += f'<td class="c">{t}</td>'
         body += f'<tr><td class="c">{i}</td><td class="c" style="{sep}">{DP_A[i]}</td>{cells}</tr>'
-    note = '<div style="text-align:right;font-size:8pt;margin-top:-1mm">↑ 원하는 값 DP[2][15]</div>'
+    note = '<div style="text-align:right;font-size:8pt;margin-top:-1mm;padding-right:calc(2.75% - .4em)">원하는 값 DP[2][15] ↑</div>'   # 화살표가 동그라미 T 아래
     return f'<table class="t"><colgroup>{cols}</colgroup><thead>{h1}{h2}</thead><tbody>{body}</tbody></table>{note}'
 DP_TABLE = dp_table()
 CH.append(('4', 'example 3 : Subset Sum', '11주차 1차시 ~ 12주차 1차시', [
@@ -493,22 +493,23 @@ def subsetsum2(A, i, S):
  <ul class="dot"><li>DP[{v('i')}][{v('s')}] = A[0] ~ A[{v('i')}] 로 {hl('합 s 를 만들 수 있으면 T')}, 없으면 F</li></ul>
  {DP_TABLE}
  <ul class="dot"><li>A = [8, 6, 7], S = 15{fn('보충', 's − A[i] 가 음수면 포함 case 는 없음 (F). s = 0 은 아무것도 안 넣으면 되므로 항상 T.')}</li>
- <li>table size = row {n_} × column ({v('S')} + 1), cell 하나 = or 한 번 → O(1)</li>
+ <li>table size = row {n_} × column ({v('S')} + 1)<br>cell 하나 = O(1){fn('보충', 'cell 하나를 채울 때 or 연산 한 번 (기본 연산).')}</li>
  <li>∴ {hl(f'{v("T")}({n_}) = O({n_}{v("S")})')}</li></ul>'''),
- unit('O(nS) 의 문제점', f'''<p>ex) {v('A')} = [1억, 5억, 1.5억, …, 7억] (10개), {v('S')} = 20억 → O({n_}{v('S')}) = O(10 × 20억)</p>
- <p>수행시간에 input 의 {hl('크기가 아니라 값')} ({v('S')}) 이 들어가면 비정상적으로 크게 유추될 수 있다 → 바람직하지 않음.{fn('보충', '이런 수행시간을 의사 다항 시간 (pseudo-polynomial time) 이라고 한다. S 를 나타내는 bit 수 log S 로 보면 S 는 그 지수이다.')}</p>'''),
+ unit('O(nS) 의 문제점', f'''<p>수행시간에 input 의 {hl('크기가 아니라 값')} ({v('S')}) 이 들어가면 비정상적으로 크게 유추될 수 있다 → 바람직하지 않음.{fn('보충', '이런 수행시간을 의사 다항 시간 (pseudo-polynomial time) 이라고 한다. S 를 나타내는 bit 수 log S 로 보면 S 는 그 지수이다.')}</p>
+ <p>ex) {v('A')} = [1억, 5억, 1.5억, …, 7억] (10개), {v('S')} = 20억 → O({n_}{v('S')}) = O(10 × 20억)</p>'''),
  unit('subsetsum_sol(A, S) — solution 하나를 return', f'''{code('pseudocode', 'subsetsum_sol(A, S)', """
+# subsetsum1 과 같은 방식 — True / False 대신 solution subset 하나를 return (없으면 None)
 def subsetsum_sol(A, S):
-    if S == 0:
-        return []                    # 다 맞췄음
-    if S < 0 or len(A) == 0:
-        return None                  # 불가능
-    z = A[0]
+    if S == 0:                   # 목표 합이 됐다면
+        return []                # 빈 list 를 return → 위에서 element 를 앞에 붙여 감
+    if S < 0 or len(A) == 0:     # 목표 합보다 넘쳤거나 남은 element 가 없음
+        return None              # 이 쪽으로는 solution 없음
+    z = A[0]                     # 0번째와 나머지로 element 를 분할
     B = A[1:]
-    result = subsetsum_sol(B, S - z)     # z 를 넣고 시도
-    if result is not None:
-        return [z] + result              # 성공 → z 를 앞에 붙임
-    return subsetsum_sol(B, S)           # 실패 → z 를 빼고 시도""")}
+    result = subsetsum_sol(B, S - z)     # 포함 case: z 를 넣고 나머지로 S − z 를 만들어 봄
+    if result is not None:               # 포함 case 성공이면
+        return [z] + result              # z 를 앞에 붙여 return
+    return subsetsum_sol(B, S)           # 실패면 제외 case: z 를 빼고 S 를 그대로""")}
  <p>z = 이번에 넣을지 정할 element, B = 나머지 element (recursive call 에 넘기려고 나눈 것).{fn('판서 정정', '필기의 result [Z] + result 는 return [z] + result (return 과 + 빠짐). 대문자 Z 는 element 하나라 소문자 z 로.')}</p>'''),
  unit('subsetsum_sol2(k) — solution 을 모두 출력', f'''<p>{X} = element 마다 넣으면 1, 안 넣으면 0. 첫 call: <code>subsetsum_sol2(0)</code><br><br>ex) [1, 0, 1, 0, 0, 0, 0] = {{8, 7}}, [0, 0, 0, 1, 0, 1, 0] = {{5, 10}}</p>
  {code('pseudocode', 'subsetsum_sol2(k)', """
