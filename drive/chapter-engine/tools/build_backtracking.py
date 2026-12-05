@@ -103,12 +103,12 @@ def fig_diag():
         for c in range(5):
             o.append(f'<rect x="{x0 + c * C}" y="{y0 + r * C}" width="{C}" height="{C}" fill="#fff" stroke="#000" stroke-width="1"/>')
     qi, qk = (1, 4), (4, 1)
-    for (r, c), lab in ((qi, '1'), (qk, '2')):
-        o.append(f'<rect x="{x0 + c * C}" y="{y0 + r * C}" width="{C}" height="{C}" fill="{YEL}" stroke="#000" stroke-width="1.6"/><text x="{x0 + c * C + C / 2 - 4}" y="{y0 + r * C + C / 2 + 7}" font-size="19" font-weight="800" text-anchor="middle">Q<tspan font-size="12" dy="5">{lab}</tspan></text>')
     cx = lambda c: x0 + c * C + C / 2; cy = lambda r: y0 + r * C + C / 2
-    h = C / 2   # 선이 Q 글자를 가리지 않게 칸 가장자리에서 시작
-    o.append(f'<line x1="{cx(4) - h}" y1="{cy(1) + h}" x2="{cx(1) + h}" y2="{cy(4) - h}" stroke="{RED}" stroke-width="2.4"/>')
-    o.append(f'<line x1="{cx(1) + h}" y1="{cy(4)}" x2="{cx(4)}" y2="{cy(4)}" stroke="#000" stroke-width="2" stroke-dasharray="6 4"/><line x1="{cx(4)}" y1="{cy(4)}" x2="{cx(4)}" y2="{cy(1) + h}" stroke="#000" stroke-width="2" stroke-dasharray="6 4"/>')
+    for (r, c), lab in ((qi, '1'), (qk, '2')):
+        o.append(f'<rect x="{x0 + c * C}" y="{y0 + r * C}" width="{C}" height="{C}" fill="{YEL}" stroke="#000" stroke-width="1.6"/><text x="{cx(c)}" y="{cy(r) + 5}" font-size="19" font-weight="800" text-anchor="middle">Q<tspan font-size="12" dy="4">{lab}</tspan></text>')
+    # 대각선 · 밑변 · 높이: 두 Q 중심끼리, 글자보다 위 (나중에 그림)
+    o.append(f'<line x1="{cx(4)}" y1="{cy(1)}" x2="{cx(1)}" y2="{cy(4)}" stroke="{RED}" stroke-width="2.4"/>')
+    o.append(f'<line x1="{cx(1)}" y1="{cy(4)}" x2="{cx(4)}" y2="{cy(4)}" stroke="#000" stroke-width="2" stroke-dasharray="6 4"/><line x1="{cx(4)}" y1="{cy(4)}" x2="{cx(4)}" y2="{cy(1)}" stroke="#000" stroke-width="2" stroke-dasharray="6 4"/>')
     for k in range(5):   # row · column 번호
         o.append(f'<text x="{x0 - 9}" y="{cy(k) + 5}" font-size="13" fill="#6B7280" text-anchor="end">{k}</text><text x="{cx(k)}" y="{y0 - 8}" font-size="13" fill="#6B7280" text-anchor="middle">{k}</text>')
     # 밑변 · 높이 옆에 식
@@ -301,26 +301,27 @@ CH.append(('3', 'example 2 : N-Queens', '11주차 1차시', [
  unit('4-Queens 의 solution 2가지', f'''<div class="figrow"><figure>{fig_board([1, 3, 0, 2], title='solution 1')}<figcaption>{X} = [1, 3, 0, 2]</figcaption></figure><figure>{fig_board([2, 0, 3, 1], title='solution 2')}<figcaption>{X} = [2, 0, 3, 1]</figcaption></figure></div>
  <p>{X}[0] 부터 채운다: {X}[0] = 0 가능 → {X}[1] 은 0 안 됨, 1 안 됨, 2 가능 → … 막히면 backtrack.</p>'''),
  unit('diagonal 판정', f'''<figure>{fig_diag()}</figure>
- <p>Q<sub>1</sub> = 이미 놓은 위쪽 queen, Q<sub>2</sub> = 새로 놓을 queen.<br>둘을 이어 만든 직각삼각형의 {hl('밑변 |c − X[i]| 과 높이 |k − i| 가 같으면 같은 diagonal')}.</p>
- <ul class="dot"><li>절댓값을 쓰는 이유: Q<sub>1</sub> 이 Q<sub>2</sub> 의 오른쪽 위에 있으면 c − X[i] 가 음수 (그림: 1 − 4 = −3), 왼쪽 위에 있으면 양수<br>→ 방향과 상관없이 {hl('길이만 비교')}하려고 절댓값</li>
- <li>그림: 밑변 |1 − 4| = 3, 높이 |4 − 1| = 3 → 같은 diagonal</li></ul>'''),
- unit('nqueens(k) · is_safe(k, c) — X[k] 를 정함', f'''<p>첫 call: <code>nqueens(0)</code></p>{code('pseudocode', 'nqueens(k) · is_safe(k, c)', """
+ <p>Q<sub>1</sub> = 이미 놓은 위쪽 queen, Q<sub>2</sub> = 새로 놓을 queen.<br>{hl('밑변 |c − X[i]| 과 높이 |k − i| 가 같으면 같은 diagonal')}.</p>
+'''),
+ unit('nqueens(k) · is_safe(k, c) — X[k] 를 정함', f'''<ul class="dot"><li><b>nqueens(k)</b>: row k 에 queen 을 놓을 column 을 정하고 다음 row 로 넘어감 (X[k] 결정)</li>
+ <li><b>is_safe(k, c)</b>: row k, column c 에 놓아도 위쪽 queen 들과 충돌 (같은 column · diagonal) 이 없는지 확인</li>
+ <li>첫 call: <code>nqueens(0)</code></li></ul>{code('pseudocode', 'nqueens(k) · is_safe(k, c)', """
 def nqueens(k):
-    if k == N:                  # 0 ~ N-1 row 를 모두 채움
-        print(X)
+    if k == N:                  # row 0 ~ N-1 에 모두 놓았다면
+        print(X)                # 배치 하나 완성 → 출력
         return
-    for c in range(N):          # row k 의 column 0 ~ N-1 을 차례로
-        if is_safe(k, c):
+    for c in range(N):          # row k 의 column 0 ~ N-1 을 차례로 시도
+        if is_safe(k, c):       # 놓아도 충돌이 없으면
             X[k] = c
-            nqueens(k + 1)
+            nqueens(k + 1)      # 다음 row 로
 
-def is_safe(k, c):              # X[0] ~ X[k-1] 은 이미 정해짐
-    for i in range(k):
-        if X[i] == c:           # 같은 column (같은 row 는 이미 걸러져 있음)
+def is_safe(k, c):
+    for i in range(k):          # 이미 놓은 row 0 ~ k-1 의 queen 과 비교
+        if X[i] == c:           # 같은 column
             return False
-        if abs(X[i] - c) == abs(i - k):   # 같은 diagonal
+        if abs(X[i] - c) == abs(i - k):   # 같은 diagonal (밑변 = 높이)
             return False
-    return True""")}
+    return True                 # 충돌 없음""")}
  <ul class="dot"><li>row 마다 queen 을 하나씩 놓으므로 같은 row 는 처음부터 생기지 않는다</li>
  <li>for 가 끝나면 이 row 에는 더 놓을 곳이 없음 → 위 row 로 돌아감 = backtrack{fn('판서 정정', '필기의 N-queens(k) / Nqueens(k+1) / pueudocode 등 이름 · 오타는 nqueens 로 통일. for 줄의 "$ c" 는 콜론.')}</li></ul>'''),
 ]))
