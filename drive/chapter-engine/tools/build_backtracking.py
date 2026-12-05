@@ -424,7 +424,7 @@ def is_safe(k, c):
  <li>for 가 끝나면 이 row 에는 더 놓을 곳이 없음 → 위 row 로 돌아감 = backtrack{fn('판서 정정', '필기의 N-queens(k) / Nqueens(k+1) / pueudocode 등 이름 · 오타는 nqueens 로 통일. for 줄의 "$ c" 는 콜론.')}</li></ul>'''),
  unit('상태 공간 트리 (State-Space Tree) — 4-Queens', f'''<figure>{FIG_QA}<figcaption>X[0] = 0 쪽 — 전부 실패. [1] 은 아래 그림에서 이어짐</figcaption></figure>
  <figure>{FIG_QB}<figcaption>X[0] = 1 쪽</figcaption></figure>
- <p>가장 먼저 발견한 정답 배치 {X} = [1, 3, 0, 2]<br>✕ = is_safe 가 False (같은 column · diagonal), 끝에 상자가 없는 branch = 정답을 찾아서 탐색하지 않은 branch</p>'''),
+ <p>가장 먼저 발견한 정답 배치 {X} = [1, 3, 0, 2]<br>nqueens 는 print(X) 후에도 계속 돌아 [2, 0, 3, 1] 까지 출력하지만, 그림은 과제처럼 첫 정답까지만 그렸다.</p>'''),
 ]))
 
 # 4 ──────────────────────────────
