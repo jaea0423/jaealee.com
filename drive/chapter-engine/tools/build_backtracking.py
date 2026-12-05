@@ -191,7 +191,7 @@ def fig_sst(root, W=680, DY=70, title='', levels=None, backtrack=False, fs=13, b
         if nd[2] == 'todo':
             o.append(f'<rect x="{x - 20}" y="{y}" width="40" height="{bh2}" fill="#fff"/>'); continue
         dash = ' stroke-dasharray="5 3"' if nd[2] == 'more' else ''
-        o.append(f'<rect x="{x - bw / 2}" y="{y}" width="{bw}" height="{bh2}" fill="{YEL if nd[2] == 'ans' else '#fff'}" stroke="#000" stroke-width="1.5"{dash}/>')
+        o.append(f'<rect x="{x - bw / 2}" y="{y}" width="{bw}" height="{bh2}" fill="{YEL if nd[2] in ('ans', 'hl') else '#fff'}" stroke="#000" stroke-width="1.5"{dash}/>')
         ty = y + (bh2 / 2 + fs * .36 if not sub(nd) else bh / 2 + fs * .3)
         o.append(f'<text x="{x}" y="{ty}" font-size="{fs}" font-weight="800" text-anchor="middle">{nd[0]}</text>')
         if sub(nd): o.append(f'<text x="{x}" y="{y + bh2 - 7}" font-size="{fs - 2}" font-weight="600" text-anchor="middle">{sub(nd)}</text>')
@@ -385,20 +385,33 @@ def fig_ksst():
 FIG_KSST = fig_sst(ks_tree(), DY=82, levels=['X[0]', 'X[1]', 'X[2]'], title='0/1 knapsack SST')
 
 def fig_vtri():
+    """일반화 그림: 큰 삼각형 = SST 전체, 꼭짓점 = root, v 아래 작은 삼각형 = 앞으로 정할 부분"""
     W, Hh = 680, 300
-    o = [f'<svg viewBox="0 0 {W} {Hh}" role="img"><title>노드 v</title>', '<polygon points="230,10 30,270 430,270" fill="#fff" stroke="#000" stroke-width="1.5"/>']
-    pts = [(230, 18), (205, 55), (240, 92), (212, 129), (238, 166)]
+    o = [f'<svg viewBox="0 0 {W} {Hh}" role="img"><title>노드 v</title>', '<polygon points="230,12 20,288 440,288" fill="#fff" stroke="#000" stroke-width="1.5"/>']
+    pts = [(230, 12), (208, 50), (240, 88), (214, 126), (236, 162)]
     o.append('<polyline points="' + ' '.join(f'{x},{y}' for x, y in pts) + '" fill="none" stroke="#000" stroke-width="2.4"/>')
-    for x, y in pts[:-1]: o.append(f'<circle cx="{x}" cy="{y}" r="5" fill="#fff" stroke="#000" stroke-width="1.4"/>')
+    o.append(f'<circle cx="230" cy="12" r="7" fill="#000"/><text x="218" y="17" font-size="13" font-weight="800" text-anchor="end">root</text>')
+    for x, y in pts[1:-1]: o.append(f'<circle cx="{x}" cy="{y}" r="5" fill="#fff" stroke="#000" stroke-width="1.4"/>')
     vx, vy = pts[-1]; o.append(f'<circle cx="{vx}" cy="{vy}" r="12" fill="{YEL}" stroke="#000" stroke-width="1.6"/><text x="{vx}" y="{vy + 5}" font-size="14" font-weight="800" text-anchor="middle">v</text>')
-    for cx, lab, an in ((190, 'X[i] = 1', 'end'), (290, 'X[i] = 0', 'start')):
-        o.append(f'<line x1="{vx}" y1="{vy + 12}" x2="{cx}" y2="210" stroke="#000" stroke-width="1.8"/><circle cx="{cx}" cy="210" r="6" fill="#fff" stroke="#000" stroke-width="1.4"/>')
-        o.append(f'<polygon points="{cx},216 {cx - 34},270 {cx + 34},270" fill="#fff" stroke="#000" stroke-width="1.3"/>')
-        o.append(f'<text x="{(vx + cx) / 2 + (-10 if an == "end" else 10)}" y="194" font-size="13" font-weight="800" text-anchor="{an}">{lab}</text>')
-    tx = 460
-    for j, s in enumerate(['root → v : X[0] ~ X[i − 1] 결정 완료', 'v 의 두 branch : X[i] 결정', '작은 삼각형 : X[i + 1] ~ X[n − 1]', 'p(v) = v 까지 넣은 profit 합', 's(v) = v 까지 넣은 size 합']):
-        o.append(f'<text x="{tx}" y="{40 + j * 40}" font-size="14" font-weight="{800 if j < 3 else 600}">{s}</text>')
+    for cx, lab, an in ((186, 'X[i] = 1', 'end'), (286, 'X[i] = 0', 'start')):
+        o.append(f'<line x1="{vx}" y1="{vy + 12}" x2="{cx}" y2="206" stroke="#000" stroke-width="1.8"/><circle cx="{cx}" cy="206" r="6" fill="#fff" stroke="#000" stroke-width="1.4"/>')
+        o.append(f'<polygon points="{cx},212 {cx - 30},262 {cx + 30},262" fill="#fff" stroke="#000" stroke-width="1.3"/>')
+        o.append(f'<text x="{(vx + cx) / 2 + (-10 if an == "end" else 10)}" y="190" font-size="13" font-weight="800" text-anchor="{an}">{lab}</text>')
+    tx = 470
+    for j, t in enumerate(['root → v : X[0] ~ X[i − 1] 정함', 'v 의 두 branch : X[i] 정함', '작은 삼각형 : X[i + 1] ~ X[n − 1]']):
+        o.append(f'<text x="{tx}" y="{60 + j * 44}" font-size="14" font-weight="700">{t}</text>')
     o.append('</svg>'); return ''.join(o)
+def ks_full_tree():
+    """P = [15, 16, 6], S = [3, 4, 2] 의 SST 전체 (거르기 전). v = [1] 강조"""
+    P3, S3 = [15, 16, 6], [3, 4, 2]
+    def go(X):
+        p = sum(a for a, x in zip(P3, X) if x); sz = sum(a for a, x in zip(S3, X) if x)
+        lab = '[' + ','.join(map(str, X)) + ']' if X else '[ ]'
+        st = 'hl' if X == [1] else 'ok'
+        ch = [] if len(X) == 3 else [go(X + [1]), go(X + [0])]
+        return [lab, str(X[-1]) if X else '', st, ch, f'p {p} · s {sz}']
+    return go([])
+FIG_KFULL = fig_sst(ks_full_tree(), DY=80, fs=12, levels=['X[0]', 'X[1]', 'X[2]'], title='0/1 knapsack SST 전체')
 FIG_V = fig_vtri()
 
 
@@ -664,10 +677,14 @@ ks_rows = [
    ('bad', ['5', '[1, 0] → X[2] = 0', '15 + frac(3, 2) = 15 + 0 = 15', '15 ≤ 21 → (2)']),
    ('bad', ['6', '[ ] → X[0] = 0', '0 + frac(1, 5) = 16 + 3 = 19', '19 ≤ 21 → (3)'])]
 CH.append(('7', 'example 4 : 0/1 Knapsack backtracking', '12주차 2차시 ~ 13주차 1차시', [
- unit('', f'''<dl class="def"><dt>example</dt><dd>input: <span style="display:inline-block;vertical-align:top">{v('P')} = [15, 16, 6]<br>{v('S')} = [3, 4, 2]<br>{v('K')} = 5</span><br>가성비 5, 4, 3 (sort 되어 있지 않으면 먼저 sort)</dd>
- <dt>solution 형태</dt><dd>{X} = [_, _, _] → 2<sup>3</sup> = 8가지<br>item 4개면 2<sup>4</sup> = 16가지를 봐야 하는 것이 backtracking 의 단점</dd></dl>'''),
- unit('상태 공간 트리와 node v · p(v) · s(v)', f'''<p>{X} = [ ] 에서 시작, 왼쪽 branch {x_(0)} = 1 (포함), 오른쪽 branch {x_(0)} = 0 (제외). [1] 의 child 는 [1, 1], [1, 0] …</p><figure>{FIG_V}</figure>
- <p>v 에서 {x_(v('i'))} 를 정하고, v 의 두 child 아래에서 {x_(v('i') + ' + 1')} ~ {x_(v('n') + ' − 1')} 를 정한다.{fn('보충', 'v 를 root 로 하는 subtree 전체로 보면 X[i] 도 정하므로 i ~ n − 1.')}</p>'''),
+ unit('', f'''<dl class="def"><dt>example</dt><dd>input: <span style="display:inline-block;vertical-align:top">{v('P')} = [15, 16, 6]<br>{v('S')} = [3, 4, 2]<br>{v('K')} = 5</span><br>가성비 5, 4, 3{fn('참고', '가성비 내림차순 (큰 것부터) 으로 sort 되어 있어야 한다. sort 되어 있지 않으면 먼저 sort. 상한 (fractional) 을 가성비 큰 것부터 채워서 구하기 때문.')}</dd>
+ <dt>solution 형태</dt><dd>{X} = [_, _, _] → 2<sup>3</sup> = 8가지</dd></dl>'''),
+ unit('상태 공간 트리 (SST) 와 node v · p(v) · s(v)', f'''<p>{X} = [ ] 에서 시작, 왼쪽 branch {x_(v('i'))} = 1 (포함), 오른쪽 branch {x_(v('i'))} = 0 (제외)</p>
+ <figure>{FIG_KFULL}<figcaption>거르기 전 SST 전체. node = 지금까지 정한 X, 아래 줄 = p(v) · s(v)</figcaption></figure>
+ <dl class="def"><dt>node v</dt><dd>SST 의 node 하나 = {x_(0)} ~ {x_(v('i') + ' − 1')} 까지 정한 상태</dd>
+ <dt>p(v), s(v)</dt><dd>v 까지 포함한 item 의 profit 합, size 합</dd>
+ <dt>ex) v = [1]</dt><dd>(노랑) {x_(0)} = 1 은 정함 → p(v) = 15, s(v) = 3<br>v 에서 {x_(1)} 을 정하고, 그 아래에서 {x_(2)} 를 정함</dd></dl>
+ <p style="margin-top:3mm"><b>일반화</b></p><figure>{FIG_V}<figcaption>큰 삼각형 = SST 전체</figcaption></figure>'''),
  unit('한계함수 — MP 와 두 branch 의 상한', f'''<dl class="def"><dt>MP</dt><dd>maximum current profit — {hl('지금까지 찾은 solution 중 가장 큰 profit')}</dd>
  <dt>상한</dt><dd>그 branch 에서 얻을 수 있는 profit 의 maximum<br>= 남은 크기를 {hl('fractional 로 채운 값')} (0/1 ≤ fractional 이므로)</dd></dl>
  {table(['', '왼쪽 branch X[i] = 1', '오른쪽 branch X[i] = 0'], [['남은 크기', 'K − s(v) − S[i]', 'K − s(v)'], ['상한', 'p(v) + P[i] + fractional(i + 1, K − s(v) − S[i])', 'p(v) + fractional(i + 1, K − s(v))'], ['방문 안 함', '상한 ≤ MP', '상한 ≤ MP']], ['18%', '41%', '41%'])}
