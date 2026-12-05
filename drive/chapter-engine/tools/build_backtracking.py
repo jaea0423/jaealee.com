@@ -328,12 +328,12 @@ PRUNE_CODE = code_diff('pseudocode', 'subsetsum_sol2(k) — 가지치기', [
 def ks_tree():
     """0/1 knapsack 판서 example — 왼쪽 = 넣음 (1), 오른쪽 = 안 넣음 (0)"""
     return ['[ ]', '', 'ok', [
-        ['[1]', '1 (상한 23)', 'ok', [
+        ['[1]', '1 (upper bound 23)', 'ok', [
             ['[1,1]', '1', 'x', [], 'size 7 > 5'],
-            ['[1,0]', '0 (상한 21)', 'ok', [
-                ['[1,0,1]', '1 (상한 21)', 'ans', [], 'p 21 → MP'],
-                ['[1,0,0]', '0', 'x', [], '상한 15 ≤ 21']], 'p 15 · s 3']], 'p 15 · s 3'],
-        ['[0]', '0', 'x', [], '상한 19 ≤ 21']], 'p 0 · s 0']
+            ['[1,0]', '0 (upper bound 21)', 'ok', [
+                ['[1,0,1]', '1 (upper bound 21)', 'ans', [], 'p 21 → MP'],
+                ['[1,0,0]', '0', 'x', [], 'upper bound 15 ≤ 21']], 'p 15 · s 3']], 'p 15 · s 3'],
+        ['[0]', '0', 'x', [], 'upper bound 19 ≤ 21']], 'p 0 · s 0']
 
 def fig_bag(fills, note, U=14, K=16, S=S4, P=P4k, items=True):
     """배낭 그림: 왼쪽 눈금 (맨 위 = K), 가운데 배낭, 오른쪽 item 목록. 아래 글은 배낭 아래 가운데"""
@@ -367,14 +367,14 @@ def fig_ksst():
     W, Hh = 680, 400
     o = [f'<svg viewBox="0 0 {W} {Hh}" role="img"><title>0/1 knapsack 상태 공간 트리</title>']
     N = {'r': (340, 14, '[ ]', 'p 0 · s 0'), 'a': (190, 124, '[1]', 'p 15 · s 3'), 'b': (290, 234, '[1, 0]', 'p 15 · s 3'), 'c': (200, 344, '[1, 0, 1]', 'p 21 · s 5')}
-    Xn = {'x1': (80, 234, '[1, 1]', 'size 7 > 5'), 'x2': (420, 344, '[1, 0, 0]', '상한 15 ≤ 21'), 'x3': (540, 124, '[0]', '상한 19 ≤ 21')}
+    Xn = {'x1': (80, 234, '[1, 1]', 'size 7 > 5'), 'x2': (420, 344, '[1, 0, 0]', 'upper bound 15 ≤ 21'), 'x3': (540, 124, '[0]', 'upper bound 19 ≤ 21')}
     def ln(a, b, lab, cut=False, right=False):
         x1, y1 = a[0], a[1] + 44; x2, y2 = b[0], b[1]
         o.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{RED if cut else "#000"}" stroke-width="1.6"{" stroke-dasharray=\"6 4\"" if cut else ""}/>')
         o.append(f'<text x="{(x1 + x2) / 2 + (9 if right else -9)}" y="{(y1 + y2) / 2}" font-size="12.5" font-weight="700" text-anchor="{"start" if right else "end"}">{lab}</text>')
-    ln(N['r'], N['a'], 'X[0] = 1 · 상한 23'); ln(N['r'], Xn['x3'], 'X[0] = 0 · 상한 19', True, True)
-    ln(N['a'], Xn['x1'], 'X[1] = 1', True); ln(N['a'], N['b'], 'X[1] = 0 · 상한 21', False, True)
-    ln(N['b'], N['c'], 'X[2] = 1 · 상한 21'); ln(N['b'], Xn['x2'], 'X[2] = 0 · 상한 15', True, True)
+    ln(N['r'], N['a'], 'X[0] = 1 · upper bound 23'); ln(N['r'], Xn['x3'], 'X[0] = 0 · upper bound 19', True, True)
+    ln(N['a'], Xn['x1'], 'X[1] = 1', True); ln(N['a'], N['b'], 'X[1] = 0 · upper bound 21', False, True)
+    ln(N['b'], N['c'], 'X[2] = 1 · upper bound 21'); ln(N['b'], Xn['x2'], 'X[2] = 0 · upper bound 15', True, True)
     for k, (x, y, a, b) in N.items():
         o.append(f'<rect x="{x - 60}" y="{y}" width="120" height="44" rx="7" fill="{YEL if k == "c" else "#fff"}" stroke="#000" stroke-width="1.6"/>')
         o.append(f'<text x="{x}" y="{y + 18}" font-size="13.5" font-weight="800" text-anchor="middle">{a}</text><text x="{x}" y="{y + 36}" font-size="12.5" font-weight="600" text-anchor="middle">{b}</text>')
@@ -644,7 +644,7 @@ def Backtrack(k):
    ['N-Queens', 'row k 의 queen column', '0 ~ N − 1', '같은 column · diagonal 아님 (is_safe)'],
    ['Subset Sum', 'A[k] 포함 여부', '1 / 0', '지금까지 합 + A[k] ≤ S (가지치기)'],
    ['미로', 'k 번째 이동 방향', '↓ / →', '벽 · 미로 밖 아님'],
-   ['0/1 Knapsack', 'item k 포함 여부', '1 / 0', 'size ≤ K, 상한 &gt; MP (7장)']], ['20%', '24%', '22%', '34%'])}
+   ['0/1 Knapsack', 'item k 포함 여부', '1 / 0', 'size ≤ K, upper bound &gt; MP (7장)']], ['20%', '24%', '22%', '34%'])}
  <p>backtracking 은 모든 경우를 고려해서 비효율적이지만, {hl('B 를 잘 설계해 쓸데없는 branch 를 제외')}하면 시간을 크게 줄여 쓸 만한 algorithm 이 된다.{fn('확인 필요', 'N-Queens 의 B 를 판서에서 정확히 어떻게 적으셨는지 필기에 없다 ("못 들음").')}</p>'''),
  unit('상태 공간 트리 (State-Space Tree, SST)', f'''<p>recursive call tree 에서 node 하나 = 지금까지 정한 상태 = {hl('상태 (state)')}<br>이 tree 를 {hl('SST')} 라 부른다.{fn('주의', '용어를 외우라는 것이 아니라 지식으로 알려 주신 것 (교수님).')}</p>
 '''),
@@ -670,33 +670,36 @@ CH.append(('6', 'example 4 : Knapsack', '12주차 2차시', [
 
 # 7 ──────────────────────────────
 ks_rows = [
-   ['1', '[ ] → X[0] = 1', '0 + 15 + frac(1, 2) = 15 + 8 = 23', '23 &gt; MP 0 → [1] (p 15, s 3)'],
-   ('bad', ['2', '[1] → X[1] = 1', 'size 4 &gt; 남은 2', '(1) 넘침']),
-   ['3', '[1] → X[1] = 0', '15 + frac(2, 2) = 15 + 6 = 21', '21 &gt; MP → [1, 0] (p 15, s 3 그대로)'],
-   ('sel', ['4', '[1, 0] → X[2] = 1', '15 + 6 + frac(3, 0) = 21', '&gt; MP → [1, 0, 1] → MP = 21']),
-   ('bad', ['5', '[1, 0] → X[2] = 0', '15 + frac(3, 2) = 15 + 0 = 15', '15 ≤ 21 → (2)']),
-   ('bad', ['6', '[ ] → X[0] = 0', '0 + frac(1, 5) = 16 + 3 = 19', '19 ≤ 21 → (3)'])]
+   ['1', '[1]', '15 + item 1 (4, 16) 을 남은 2 만큼 → 8 = 23', '23 &gt; MP 0 → 진행'],
+   ('bad', ['2', '[1,1]', 'size 3 + 4 = 7 &gt; K 5', '(1) 넘침 → ✕']),
+   ['3', '[1,0]', '15 + item 2 (2, 6) 를 남은 2 만큼 → 6 = 21', '21 &gt; MP 0 → 진행'],
+   ('sel', ['4', '[1,0,1]', '15 + 6 = 21 (leaf, size 5)', 'solution → MP = 21']),
+   ('bad', ['5', '[1,0,0]', '15 + 남은 item 없음 0 = 15', '15 ≤ 21 → (2) ✕']),
+   ('bad', ['6', '[0]', '0 + item 1 (4, 16) 전부 + item 2 반 (1, 3) = 19', '19 ≤ 21 → (3) ✕'])]
 CH.append(('7', 'example 4 : 0/1 Knapsack backtracking', '12주차 2차시 ~ 13주차 1차시', [
- unit('', f'''<dl class="def"><dt>example</dt><dd>input: <span style="display:inline-block;vertical-align:top">{v('P')} = [15, 16, 6]<br>{v('S')} = [3, 4, 2]<br>{v('K')} = 5</span><br>가성비 5, 4, 3{fn('참고', '가성비 내림차순 (큰 것부터) 으로 sort 되어 있어야 한다. sort 되어 있지 않으면 먼저 sort. 상한 (fractional) 을 가성비 큰 것부터 채워서 구하기 때문.')}</dd>
+ unit('', f'''<dl class="def"><dt>example</dt><dd>input: <span style="display:inline-block;vertical-align:top">{v('P')} = [15, 16, 6]<br>{v('S')} = [3, 4, 2]<br>{v('K')} = 5</span><br>가성비 5, 4, 3{fn('참고', '가성비 내림차순 (큰 것부터) 으로 sort 되어 있어야 한다. sort 되어 있지 않으면 먼저 sort. upper bound (fractional) 을 가성비 큰 것부터 채워서 구하기 때문.')}</dd>
  <dt>solution 형태</dt><dd>{X} = [_, _, _] → 2<sup>3</sup> = 8가지</dd></dl>'''),
  unit('상태 공간 트리 (SST) 와 node v · p(v) · s(v)', f'''<p>{X} = [ ] 에서 시작, 왼쪽 branch {x_(v('i'))} = 1 (포함), 오른쪽 branch {x_(v('i'))} = 0 (제외)</p>
  <figure>{FIG_KFULL}<figcaption>거르기 전 SST 전체. node = 지금까지 정한 X, 아래 줄 = p(v) · s(v)<br>노랑 = v 예시 [1]: X[0] = 1 을 정함 → p(v) = 15, s(v) = 3</figcaption></figure>
  <dl class="def"><dt>node v</dt><dd>SST 의 node 하나 = {x_(0)} ~ {x_(v('i') + ' − 1')} 까지 정한 상태</dd>
  <dt>p(v)</dt><dd>v 까지 포함한 item 의 profit 합</dd>
  <dt>s(v)</dt><dd>v 까지 포함한 item 의 size 합</dd></dl>
- <p style="margin-top:3mm"><b>일반화</b></p><figure>{FIG_V}<figcaption>큰 삼각형 = SST 전체, 회색 삼각형 = v 의 child 아래 subtree (leaf 까지)</figcaption></figure>'''),
- unit('한계함수 — MP 와 두 branch 의 상한', f'''<dl class="def"><dt>MP</dt><dd>maximum current profit — {hl('지금까지 찾은 solution 중 가장 큰 profit')}</dd>
- <dt>상한</dt><dd>그 branch 에서 얻을 수 있는 profit 의 maximum<br>= 남은 크기를 {hl('fractional 로 채운 값')} (0/1 ≤ fractional 이므로)</dd></dl>
- {table(['', '왼쪽 branch X[i] = 1', '오른쪽 branch X[i] = 0'], [['남은 크기', 'K − s(v) − S[i]', 'K − s(v)'], ['상한', 'p(v) + P[i] + fractional(i + 1, K − s(v) − S[i])', 'p(v) + fractional(i + 1, K − s(v))'], ['방문 안 함', '상한 ≤ MP', '상한 ≤ MP']], ['18%', '41%', '41%'])}
- <p>거르는 3가지</p>
- <ul class="dot"><li>(1) 이미 넘쳐서 들어갈 수 없는 branch</li><li>(2) 포함해도 되는데 굳이 제외하는 branch (상한 ≤ MP)</li><li>(3) {hl('fractional 상한 ≤ MP')} — (3) 이 가장 중요{fn('보충', '(2) 와 (3) 은 같은 식 (오른쪽 상한 ≤ MP). (2) 는 남은 item 이 없어 fractional 부분이 0 인 경우.')}</li></ul>'''),
- unit('동작 (판서 example)', f'''<figure>{FIG_KSST}<figcaption>✕ = 거른 branch (아래 줄 = 거른 이유), branch 1 = 포함 · 0 = 제외</figcaption></figure>
- {table(['^step', 'branch', '계산', 'judgment'], ks_rows, ['9%', '22%', '37%', '32%'])}
- <ul class="dot"><li>frac(a, b): a = 다음에 볼 item (i + 1), b = 남은 크기<br>ex) frac(1, 2) 는 item 1 (4, 16) 을 2 만큼 → 16 × {frac(2, 4)} = 8<br>frac(1, 5) 는 16 + item 2 반 (6 × {frac(1, 2)} = 3) = 19</li>
- <li>[1, 0] 의 s(v) 가 3 인 이유: fractional 은 상한을 본 것이지 실제로 포함한 것이 아님</li>
- <li>19 는 찾은 solution 이 아니라 상한 — 쪼갠 값이라 0/1 로는 만들 수 없음</li>
- <li>결과 {hl('MP = 21, X = [1, 0, 1]')}{fn('확인 필요', '판서는 [1] 에서 MP 를 15 (지금 profit) 로 갱신했고, 아래 update_best 코드는 leaf · 꽉 찼을 때만 갱신한다 (그 경우 [1] 에서 MP = 0). 이 example 에서는 judgment 와 결과가 같다.')}</li></ul>'''),
- unit('frac_knapsack(i, size) — fractional 상한 B', f'''<p>B = item i ~ n − 1 을 남은 크기 size 에 fractional 로 채운 값 = 남은 item 으로 더 얻을 수 있는 profit 의 상한 (fractional).<br>변수: S[i] size, P[i] profit, K knapsack 크기, n item 수, size 남은 크기</p>{code('python', 'frac_knapsack(i, size)', """
+'''),
+ unit('', f'''<p><b>node v 일반화</b></p><figure>{FIG_V}<figcaption>큰 삼각형 = SST 전체, 회색 삼각형 = v 의 child 아래 subtree (leaf 까지)</figcaption></figure>''', 'newpage'),
+ unit('한계함수 — MP 와 두 branch 의 upper bound', f'''<dl class="def"><dt>MP</dt><dd>maximum current profit — {hl('지금까지 찾은 solution 중 가장 큰 profit')}</dd>
+ <dt>upper bound</dt><dd>그 branch 에서 얻을 수 있는 profit 의 maximum<br>= 남은 size 를 {hl('fractional 로 채운 값')} (0/1 ≤ fractional 이므로)</dd></dl>
+ {table(['', '왼쪽 branch X[i] = 1', '오른쪽 branch X[i] = 0'], [['남은 size', 'K − s(v) − S[i]', 'K − s(v)'], ['upper bound', 'p(v) + P[i] + fractional(i + 1, K − s(v) − S[i])', 'p(v) + fractional(i + 1, K − s(v))'], ['방문 안 함', 'upper bound ≤ MP', 'upper bound ≤ MP']], ['18%', '41%', '41%'])}
+ <p style="margin-top:3mm"><b>거르는 3가지</b></p>
+ {table(['^No.', '거르는 branch', '이유', 'ex) (아래 SST)'], [
+   ['(1)', '이미 넘쳐서 들어갈 수 없는 branch', 'size 합 &gt; K → solution 이 될 수 없음', '[1,1]: size 7 &gt; 5'],
+   ['(2)', '포함해도 되는데 굳이 제외하는 branch (upper bound ≤ MP)', '남은 item 이 없어 더 얻을 profit 이 없음 → 지금 profit 으로는 MP 를 못 넘음' + fn('보충', '(2) 와 (3) 은 같은 식 (오른쪽 upper bound ≤ MP). (2) 는 남은 item 이 없어 fractional 부분이 0 인 경우.'), '[1,0,0]: 15 ≤ 21'],
+   ['(3)', hl('fractional upper bound ≤ MP'), '남은 부분을 쪼개서 꽉 채워도 (가장 좋은 경우) MP 를 못 넘으면, 0/1 로는 더더욱 못 넘음', '[0]: 19 ≤ 21']], ['9%', '28%', '41%', '22%'])}'''),
+ unit('동작', f'''<figure>{FIG_KSST}<figcaption>✕ = 거른 branch (아래 줄 = 거른 이유), branch 1 = 포함 · 0 = 제외</figcaption></figure>
+ {table(['^step', 'node', 'upper bound (지금 profit + 남은 size 를 fractional 로)', '판단'], ks_rows, ['8%', '13%', '47%', '32%'])}
+ <ul class="dot"><li>[1,0] 의 s(v) 가 3 인 이유: fractional 은 upper bound 를 본 것이지 실제로 포함한 것이 아님</li>
+ <li>19 는 찾은 solution 이 아니라 upper bound — 쪼갠 값이라 0/1 로는 만들 수 없음</li>
+ <li>결과 {hl('MP = 21, X = [1, 0, 1]')}{fn('확인 필요', '판서는 [1] 에서 MP 를 15 (지금 profit) 로 갱신했고, 아래 update_best 코드는 leaf · 꽉 찼을 때만 갱신한다 (그 경우 [1] 에서 MP = 0). 이 example 에서는 판단과 결과가 같다.')}</li></ul>'''),
+ unit('frac_knapsack(i, size) — fractional upper bound B', f'''<p>B = item i ~ n − 1 을 남은 size 에 fractional 로 채운 값 = 남은 item 으로 더 얻을 수 있는 profit 의 upper bound (fractional).<br>변수: S[i] size, P[i] profit, K knapsack 크기, n item 수, size = 남은 size</p>{code('python', 'frac_knapsack(i, size)', """
 def frac_knapsack(i, size):
     B = 0
     items = sorted(range(i, n), key=lambda j: P[j] / S[j], reverse=True)   # 가성비 내림차순
@@ -742,7 +745,7 @@ build(OUT, title='Backtracking 개념노트', run='알고리즘 - 개념노트 -
         ('문제 · 답', [('problem', '문제'), ('example', '예시 · 예제'), ('input · output', '입력 · 출력'), ('solution', '해'), ('optimal', '최적'), ('optimality', '최적성'), ('candidate', '후보'), ('condition', '조건'), ('minimum · maximum', '최소 · 최대'), ('maximize', '최대화'), ('judgment', '판단')]),
         ('진행', [('recursive call', '재귀 호출'), ('call · return', '호출 · 반환'), ('step', '단계'), ('sort', '정렬'), ('ascending order', '오름차순'), ('index', '인덱스'), ('pseudocode', '의사코드')]),
         ('자료구조', [('tree', '트리'), ('node', '노드'), ('root', '루트'), ('leaf', '리프'), ('branch', '가지'), ('child', '자식'), ('subtree', '서브트리'), ('set · subset', '집합 · 부분집합'), ('element', '원소'), ('list', '리스트'), ('table', '표 (DP 테이블)')]),
-        ('예제', [('path', '경로'), ('row · column', '행 · 열'), ('diagonal', '대각선'), ('queen', '퀸'), ('knapsack', '배낭'), ('item', '물건'), ('size', '크기 (무게)'), ('profit', '가치'), ('fractional', '쪼갤 수 있는'), ('MP (maximum current profit)', '지금까지 찾은 최대 가치')]),
+        ('예제', [('upper bound · lower bound', '상한 · 하한'), ('path', '경로'), ('row · column', '행 · 열'), ('diagonal', '대각선'), ('queen', '퀸'), ('knapsack', '배낭'), ('item', '물건'), ('size', '크기 (무게)'), ('profit', '가치'), ('fractional', '쪼갤 수 있는'), ('MP (maximum current profit)', '지금까지 찾은 최대 가치')]),
         ('다른 기법', [('Divide and Conquer (DC)', '분할 정복'), ('Dynamic Programming (DP)', '동적 계획법'), ('Greedy Method', '그리디 방법')])],
-        note='한계함수 (bounding function) · 상태 공간 트리 (State-Space Tree, SST) · 상한 은 수업에서 한글로 쓴 용어라 본문에서도 한글로 씁니다.')))
+        note='한계함수 (bounding function) · 상태 공간 트리 (State-Space Tree, SST) 는 수업에서 한글로 쓴 용어라 본문에서도 한글로 씁니다.')))
 print('ok', OUT, len(FN), 'notes')
