@@ -119,7 +119,7 @@ def fig_diag():
         o.append(f'<text x="{tx}" y="{y0 + 40 + j * 34}" font-size="15" font-weight="600">Q<tspan font-size="10" dy="4">{q}</tspan><tspan dy="-4">: {s}</tspan></text>')
     o.append('</svg>'); return ''.join(o)
 
-def fig_sst(root, W=680, DY=70, title='', levels=None, backtrack=False, fs=13, bh=28, todo_w=.5, goal_note='정답 발견', bt_label=True):
+def fig_sst(root, W=680, DY=70, title='', levels=None, backtrack=False, fs=13, bh=28, todo_w=1, goal_note='', bt_label=True):
     """과제 형식 SST. node = [라벨, branch 라벨, 상태, 자식, (아래줄)]
     상태: ok = 상자, x = 상자 + 큰 ✕ (실패), ans = 상자 + 동그라미 + '정답 발견', todo = 상자 없는 branch (탐색 안 함), more = 점선 상자 (다른 그림에서 이어짐)"""
     sub = lambda nd: nd[4] if len(nd) > 4 else ''
@@ -166,7 +166,7 @@ def fig_sst(root, W=680, DY=70, title='', levels=None, backtrack=False, fs=13, b
     def edges(nd):
         for c in nd[3]:
             x1, y1, x2 = X_(nd), Y_(nd) + bh2, X_(c)
-            y2 = Y_(c) if c[2] != 'todo' else Y_(c) + bh2 * .4
+            y2 = Y_(c)   # 탐색 안 한 branch 도 같은 길이 (끝에 보이지 않는 흰 상자)
             o.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#000" stroke-width="1.4"/>')
             mx, my = .45 * x1 + .55 * x2, .45 * y1 + .55 * y2
             right = x2 >= x1 + 1; mid = abs(x2 - x1) < 1
@@ -187,10 +187,11 @@ def fig_sst(root, W=680, DY=70, title='', levels=None, backtrack=False, fs=13, b
             edges(c)
     edges(root)
     for nd in allnodes(root):
-        if nd[2] == 'todo': continue
         x, y = X_(nd), Y_(nd); bw = bw_(nd)
+        if nd[2] == 'todo':
+            o.append(f'<rect x="{x - 20}" y="{y}" width="40" height="{bh2}" fill="#fff"/>'); continue
         dash = ' stroke-dasharray="5 3"' if nd[2] == 'more' else ''
-        o.append(f'<rect x="{x - bw / 2}" y="{y}" width="{bw}" height="{bh2}" fill="#fff" stroke="#000" stroke-width="1.5"{dash}/>')
+        o.append(f'<rect x="{x - bw / 2}" y="{y}" width="{bw}" height="{bh2}" fill="{YEL if nd[2] == 'ans' else '#fff'}" stroke="#000" stroke-width="1.5"{dash}/>')
         ty = y + (bh2 / 2 + fs * .36 if not sub(nd) else bh / 2 + fs * .3)
         o.append(f'<text x="{x}" y="{ty}" font-size="{fs}" font-weight="800" text-anchor="middle">{nd[0]}</text>')
         if sub(nd): o.append(f'<text x="{x}" y="{y + bh2 - 7}" font-size="{fs - 2}" font-weight="600" text-anchor="middle">{sub(nd)}</text>')
@@ -237,11 +238,11 @@ def queens_sst(n, prefix=(), only=None):
             if safe(X, c): simulate(list(X) + [c])
     return go(list(prefix), '')
 SST4 = maze_sst(G4); SST5 = maze_sst(G5)
-FIG_SST4 = fig_sst(SST4, DY=66, backtrack=True, title='4 × 4 미로 SST')
-FIG_SST5 = fig_sst(SST5, DY=56, backtrack=True, bt_label=False, title='5 × 5 미로 SST')
+FIG_SST4 = fig_sst(SST4, DY=66, title='4 × 4 미로 SST')
+FIG_SST5 = fig_sst(SST5, DY=56, title='5 × 5 미로 SST')
 QA = queens_sst(4, (), {0: 'full', 1: 'more'}); QB = queens_sst(4, (1,), None)
-FIG_QA = fig_sst(QA, DY=82, fs=12, todo_w=1.3, levels=['X[0]', 'X[1]', 'X[2]', 'X[3]'], title='4-Queens SST — X[0] = 0', goal_note='')
-FIG_QB = fig_sst(QB, DY=82, fs=12, todo_w=.8, levels=['X[1]', 'X[2]', 'X[3]'], title='4-Queens SST — X[0] = 1')
+FIG_QA = fig_sst(QA, DY=82, fs=12, levels=['X[0]', 'X[1]', 'X[2]', 'X[3]'], title='4-Queens SST — X[0] = 0')
+FIG_QB = fig_sst(QB, DY=82, fs=12, levels=['X[1]', 'X[2]', 'X[3]'], title='4-Queens SST — X[0] = 1')
 def ss_tree():
     """subsetsum1 (A = [8, 6, 7], S = 15) — 교수님 설명 순서, 첫 True 에서 멈춤"""
     def nd(lab, e, st='ok', ch=()): return [lab, e, st, list(ch)]
@@ -249,7 +250,7 @@ def ss_tree():
         nd('S = 7', '8 ○', 'ok', [nd('S = 1', '6 ○', 'ok', [nd('S = −6', '7 ○', 'x'), nd('S = 1', '7 ✕', 'x')]),
                                   nd('S = 7', '6 ✕', 'ok', [nd('S = 0', '7 ○', 'ans')])]),
         nd('', '8 ✕ (보류)', 'todo')])
-FIG_SS = fig_sst(ss_tree(), DY=74, backtrack=True, title='Subset Sum SST', todo_w=1)
+FIG_SS = fig_sst(ss_tree(), DY=74, title='Subset Sum SST')
 def ks_tree():
     """0/1 knapsack 판서 example — 왼쪽 = 넣음 (1), 오른쪽 = 안 넣음 (0)"""
     return ['[ ]', '', 'ok', [
@@ -301,7 +302,7 @@ def fig_ksst():
         o.append(f'<rect x="{x - 60}" y="{y}" width="120" height="44" rx="7" fill="#F7D9D1" stroke="{RED}" stroke-width="1.5" stroke-dasharray="6 4"/>')
         o.append(f'<text x="{x}" y="{y + 18}" font-size="13.5" font-weight="800" text-anchor="middle" fill="{RED}">{a} ✕</text><text x="{x}" y="{y + 36}" font-size="12.5" font-weight="600" text-anchor="middle">{b}</text>')
     o.append('</svg>'); return ''.join(o)
-FIG_KSST = fig_sst(ks_tree(), DY=82, levels=['X[0]', 'X[1]', 'X[2]'], title='0/1 knapsack SST', goal_note='')
+FIG_KSST = fig_sst(ks_tree(), DY=82, levels=['X[0]', 'X[1]', 'X[2]'], title='0/1 knapsack SST')
 
 def fig_vtri():
     W, Hh = 680, 300
@@ -368,9 +369,9 @@ CH.append(('2', 'example 1 : 미로 탈출', '11주차 1차시', [
    ['10', '남쪽 → (4, 3) 벽 → <mark>backtrack</mark>, 동쪽 → (3, 4)'],
    ['11', '남쪽 → (4, 4) <mark>goal</mark>']], ['12%', '88%'])}'''),
  unit('SST — 4 × 4 미로', f'''<figure>{FIG_SST4}</figure>
- <p>발견 path: {' → '.join(f'({x}, {y})' for x, y in P4)}{fn('참고', 'SST (상태 공간 트리, State-Space Tree) 는 5장. node = 지금 위치, ✕ = 벽 · 미로 밖 (실패), 상자 없는 branch = 정답을 찾아서 탐색하지 않은 branch.')}</p>'''),
+ <p>발견 path: {' → '.join(f'({x}, {y})' for x, y in P4)}{fn('참고', 'SST (상태 공간 트리, State-Space Tree) 는 5장. node = 지금 위치, ✕ = 벽 · 미로 밖 (실패 → backtrack), 노랑 = 정답, 끝에 상자가 없는 branch = 정답을 찾아서 탐색하지 않은 branch.')}</p>'''),
  unit('SST — 5 × 5 미로', f'''<figure>{FIG_SST5}</figure>
- <p>발견 path: {' → '.join(f'({x}, {y})' for x, y in P5)}<br>곡선 화살표 = backtrack</p>'''),
+ <p>발견 path: {' → '.join(f'({x}, {y})' for x, y in P5)}</p>'''),
  unit('find_way(x, y) — path 가 있으면 true', f'''<p>한 칸은 {v('M')}[{v('x')}][{v('y')}]{fn('참고', '미로판을 M, row 를 x, column 을 y 라 함 (5 × 5 미로면 x, y = 0 ~ 4).')}<br>갈 수 있는 칸은 {hl('safe')}.{fn('참고', '막힌 칸을 unsafe 라 할 수도 있지만 코드에서 필요 없어서 따로 정의하지 않는다.')}<br>첫 call: <code>find_way(0, 0)</code></p>{code('pseudocode', 'find_way(x, y)', """
 def find_way(x, y):
     if x == n - 1 and y == n - 1:     # goal 에 도착한다면
@@ -423,7 +424,7 @@ def is_safe(k, c):
  <li>for 가 끝나면 이 row 에는 더 놓을 곳이 없음 → 위 row 로 돌아감 = backtrack{fn('판서 정정', '필기의 N-queens(k) / Nqueens(k+1) / pueudocode 등 이름 · 오타는 nqueens 로 통일. for 줄의 "$ c" 는 콜론.')}</li></ul>'''),
  unit('SST — 4-Queens', f'''<figure>{FIG_QA}<figcaption>X[0] = 0 쪽 — 전부 실패. [1] 은 아래 그림에서 이어짐</figcaption></figure>
  <figure>{FIG_QB}<figcaption>X[0] = 1 쪽</figcaption></figure>
- <p>가장 먼저 발견한 정답 배치 {X} = [1, 3, 0, 2]<br>✕ = is_safe 가 False (같은 column · diagonal), 상자 없는 branch = 정답을 찾아서 탐색하지 않은 branch</p>'''),
+ <p>가장 먼저 발견한 정답 배치 {X} = [1, 3, 0, 2]<br>✕ = is_safe 가 False (같은 column · diagonal), 끝에 상자가 없는 branch = 정답을 찾아서 탐색하지 않은 branch</p>'''),
 ]))
 
 # 4 ──────────────────────────────
@@ -447,7 +448,7 @@ def subsetsum1(A, S):
     without_z = subsetsum1(B, S)      # 제외: S 는 그대로
     return with_z or without_z        # 하나만 True 여도 True""")}
  <p>필기의 with, without 은 python 예약어 (with) 와 겹쳐 이름을 바꿨다.{fn('보충', 'with 는 python keyword 라 실제 코드에서는 변수 이름으로 쓸 수 없다. pseudocode 로는 의미가 같다.')}</p>'''),
- unit('SST — A = [8, 6, 7], S = 15', f'''<figure>{FIG_SS}<figcaption>node = 남은 목표 S, branch 8 ○ = 8 을 넣음, 8 ✕ = 안 넣음, 상자 없는 branch = 보류 (탐색 안 함)</figcaption></figure>
+ unit('SST — A = [8, 6, 7], S = 15', f'''<figure>{FIG_SS}<figcaption>node = 남은 목표 S, branch 8 ○ = 8 을 넣음, 8 ✕ = 안 넣음, 끝에 상자가 없는 branch = 보류 (탐색 안 함)</figcaption></figure>
  <ul class="dot"><li>8 ○ → S = 7 → 6 ○ → S = 1 → 7 ○ 이면 S = −6 (가망 없음) → backtrack<br>→ 7 ✕ 이면 S = 1 인데 element 가 없음 → backtrack</li>
  <li>S = 7 로 돌아가 6 ✕ → S = 7 → 7 ○ → {hl('S = 0 → True')}, 더 backtracking 할 필요 없음{fn('보충', '교수님 설명대로 첫 True 에서 멈췄다. 위 코드는 with 와 without 을 둘 다 계산한 뒤 or 하므로 실제로는 나머지도 돈다. return subsetsum1(B, S − z) or subsetsum1(B, S) 로 쓰면 첫 True 에서 멈춘다.')}</li>
  <li>root 의 8 ✕ 쪽 (S = 15) 은 선택한 쪽을 타고 가다 backtracking 할 것이므로 보류</li></ul>'''),
