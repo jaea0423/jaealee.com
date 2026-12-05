@@ -703,7 +703,9 @@ CH.append(('7', 'example 4 : 0/1 Knapsack backtracking', '12주차 2차시 ~ 13�
 def frac_knapsack(i, size):
     B = 0
     items = sorted(range(i, n), key=lambda j: P[j] / S[j], reverse=True)
-    # item i ~ n-1 을 가성비 (P[j] / S[j]) 큰 순서로 정렬 = descending order
+    # key = 비교 기준 → lambda j: P[j] / S[j] = item j 의 가성비를 return 하는 함수
+    # reverse=True = 큰 것부터 (descending order)
+    # → item i ~ n-1 을 가성비 큰 순서로 정렬
     for j in items:                   # 가성비 큰 item 부터 하나씩
         if size == 0:                 # 남은 size 가 없다면
             break
@@ -713,11 +715,7 @@ def frac_knapsack(i, size):
         else:                         # 넘치면 남은 size 만큼만 잘라서 포함
             B += P[j] * (size / S[j])
             size = 0
-    return B""")}
- <ul class="dot"><li><code>sorted(range(i, n), …)</code>: item 번호 i ~ n − 1 을 정렬한 list</li>
- <li><code>key=lambda j: P[j] / S[j]</code>: 정렬할 때 비교할 값 = item j 의 가성비<br>(lambda = 이름 없는 짧은 함수. j 를 받아 P[j] / S[j] 를 return)</li>
- <li><code>reverse=True</code>: 큰 것부터 (descending order). 없으면 작은 것부터 (ascending order)</li>
- <li>ex) i = 1 이면 item 1, 2 의 가성비 4, 3 → items = [1, 2]</li></ul>'''),
+    return B""")}'''),
  unit('knapsack(i, size, profit) · update_best(profit)', f'''<ul class="dot"><li><b>knapsack(i, size, profit)</b>: X[i] 를 정함. size = 남은 size (K − s(v)), profit = 지금 profit p(v)</li>
  <li><b>update_best(profit)</b>: 더 좋은 solution 이면 MP 갱신</li>
  <li>첫 call: <code>knapsack(0, K, 0)</code> → 끝나면 MP, best_X 가 답</li></ul>{code('python', 'knapsack(i, size, profit) · update_best(profit)', """
