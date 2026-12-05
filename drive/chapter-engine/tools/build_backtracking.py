@@ -690,10 +690,10 @@ CH.append(('7', 'example 4 : 0/1 Knapsack backtracking', '12주차 2차시 ~ 13�
  <dt>upper bound</dt><dd>그 branch 에서 얻을 수 있는 profit 의 maximum<br>= 남은 size 를 {hl('fractional 로 채운 값')} (0/1 ≤ fractional 이므로)</dd></dl>
  {table(['', '왼쪽 branch X[i] = 1', '오른쪽 branch X[i] = 0'], [['남은 size', 'K − s(v) − S[i]', 'K − s(v)'], ['upper bound', 'p(v) + P[i] + fractional(i + 1, K − s(v) − S[i])', 'p(v) + fractional(i + 1, K − s(v))'], ['방문 안 함', 'upper bound ≤ MP', 'upper bound ≤ MP']], ['18%', '41%', '41%'])}
  <p style="margin-top:3mm"><b>거르는 3가지</b></p>
- {table(['^No.', '거르는 branch', '이유', 'ex) (아래 SST)'], [
-   ['(1)', '이미 넘쳐서 들어갈 수 없는 branch', 'size 합 &gt; K → solution 이 될 수 없음', '[1,1]: size 7 &gt; 5'],
-   ['(2)', '포함해도 되는데 굳이 제외하는 branch (upper bound ≤ MP)', '남은 item 이 없어 더 얻을 profit 이 없음 → 지금 profit 으로는 MP 를 못 넘음' + fn('보충', '(2) 와 (3) 은 같은 식 (오른쪽 upper bound ≤ MP). (2) 는 남은 item 이 없어 fractional 부분이 0 인 경우.'), '[1,0,0]: 15 ≤ 21'],
-   ['(3)', hl('fractional upper bound ≤ MP'), '남은 부분을 쪼개서 꽉 채워도 (가장 좋은 경우) MP 를 못 넘으면, 0/1 로는 더더욱 못 넘음', '[0]: 19 ≤ 21']], ['9%', '28%', '41%', '22%'])}'''),
+ {table(['^No.', '거르는 branch', '이유'], [
+   ['(1)', '이미 넘쳐서 들어갈 수 없는 branch', 'size 합 &gt; K → solution 이 될 수 없음'],
+   ['(2)', '포함해도 되는데 굳이 제외하는 branch (upper bound ≤ MP)', '남은 item 이 없어 더 얻을 profit 이 없음 → 지금 profit 으로는 MP 를 못 넘음' + fn('보충', '(2) 와 (3) 은 같은 식 (오른쪽 upper bound ≤ MP). (2) 는 남은 item 이 없어 fractional 부분이 0 인 경우.')],
+   ['(3)', hl('fractional upper bound ≤ MP'), '남은 부분을 쪼개서 꽉 채워도 (가장 좋은 경우) MP 를 못 넘으면, 0/1 로는 더더욱 못 넘음']], ['9%', '33%', '58%'])}'''),
  unit('동작', f'''<figure>{FIG_KSST}<figcaption>✕ = 거른 branch (아래 줄 = 거른 이유), branch 1 = 포함 · 0 = 제외</figcaption></figure>
  {table(['^step', 'node', 'upper bound (지금 profit + 남은 size 를 fractional 로)', '판단'], ks_rows, ['8%', '13%', '47%', '32%'])}
  <ul class="dot"><li>[1,0] 의 s(v) 가 3 인 이유: fractional 은 upper bound 를 본 것이지 실제로 포함한 것이 아님</li>
