@@ -440,7 +440,7 @@ dp_rows = [[f'{i} ({DP_A[i]})'] + ['T' if DP[i][s] else '' for s in range(16)] f
 CH.append(('4', 'example 3 : Subset Sum', '11주차 1차시 ~ 12주차 1차시', [
  unit('', f'''<dl class="def"><dt>problem</dt><dd>set {v('A')} 의 subset 중 {hl('element 의 합이 S 가 되는 subset')} 이 존재하는지 (혹은 그 subset 이 무엇인지)</dd>
  <dt>input</dt><dd>set {v('A')} (단, 양의 정수)<br>목표 합 {v('S')}</dd>
- <dt>output</dt><dd>subsetsum1, subsetsum2: 존재하면 True, 없으면 False<br>subsetsum_sol: solution subset 하나 (없으면 None)<br>subsetsum_sol2: solution 을 모두 출력</dd>
+ <dt>output</dt><dd style="padding-top:0;padding-bottom:0"><table class="t" style="margin:0"><colgroup><col style="width:38%"><col style="width:62%"></colgroup><tbody><tr><td>subsetsum1, subsetsum2</td><td>존재하면 True, 없으면 False</td></tr><tr><td>subsetsum_sol</td><td>solution subset 하나 (없으면 None)</td></tr><tr><td style=\"border-bottom:0\">subsetsum_sol2</td><td style=\"border-bottom:0\">solution 을 모두 출력 (없으면 아무것도 출력 안 함)</td></tr></tbody></table></dd>
  <dt>example</dt><dd>input: <span style="display:inline-block;vertical-align:top">{v('A')} = {{8, 6, 7, 5, 3, 10, 9}}<br>{v('S')} = 15</span><br>output: subset 4개 — {{8, 7}}, {{7, 5, 3}}, {{5, 10}}, {{6, 9}}{fn('판서 정정', '필기의 A 는 {8, 6, 7, 5, 4, 10, 9} 였으나, 답 {7, 5, 3} 이 나오려면 4 가 아니라 3 이다 (12주차 1차시 판서로 확인).')}</dd></dl>
  <ul class="dot"><li>예전에 한 부분합 maximum (연속된 구간) 과 다름 — 순서 상관없고 연속되지 않아도 됨 → backtracking 으로 풀 수 있음</li>
  <li>element 마다 넣는다 / 안 넣는다 2가지 → subset 의 개수 {hl('2<sup>|A|</sup>')} 개를 하나씩 체크{fn('참고', 'element 하나마다 넣는다 / 안 넣는다 2가지를 고르고, 각 선택은 서로 영향을 주지 않는다 → 2 × 2 × … × 2 (|A| 번) = 2^|A|. ex) A 가 7개면 2^7 = 128 개 (공집합 포함).')}</li></ul>'''),
