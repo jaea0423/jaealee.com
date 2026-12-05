@@ -368,9 +368,9 @@ CH.append(('2', 'example 1 : 미로 탈출', '11주차 1차시', [
    ['9', '남쪽 → (3, 3)'],
    ['10', '남쪽 → (4, 3) 벽 → <mark>backtrack</mark>, 동쪽 → (3, 4)'],
    ['11', '남쪽 → (4, 4) <mark>goal</mark>']], ['12%', '88%'])}'''),
- unit('SST — 4 × 4 미로', f'''<figure>{FIG_SST4}</figure>
- <p>발견 path: {' → '.join(f'({x}, {y})' for x, y in P4)}{fn('참고', 'SST (상태 공간 트리, State-Space Tree) 는 5장. node = 지금 위치, ✕ = 벽 · 미로 밖 (실패 → backtrack), 노랑 = 정답, 끝에 상자가 없는 branch = 정답을 찾아서 탐색하지 않은 branch.')}</p>'''),
- unit('SST — 5 × 5 미로', f'''<figure>{FIG_SST5}</figure>
+ unit('상태 공간 트리 (State-Space Tree) — 4 × 4 미로', f'''<figure>{FIG_SST4}</figure>
+ <p>발견 path: {' → '.join(f'({x}, {y})' for x, y in P4)}{fn('참고', '상태 공간 트리 (State-Space Tree, SST) 는 5장. node = 지금 위치, ✕ = 벽 · 미로 밖 (실패 → backtrack), 노랑 = 정답, 끝에 상자가 없는 branch = 정답을 찾아서 탐색하지 않은 branch.')}</p>'''),
+ unit('상태 공간 트리 (State-Space Tree) — 5 × 5 미로', f'''<figure>{FIG_SST5}</figure>
  <p>발견 path: {' → '.join(f'({x}, {y})' for x, y in P5)}</p>'''),
  unit('find_way(x, y) — path 가 있으면 true', f'''<p>한 칸은 {v('M')}[{v('x')}][{v('y')}]{fn('참고', '미로판을 M, row 를 x, column 을 y 라 함 (5 × 5 미로면 x, y = 0 ~ 4).')}<br>갈 수 있는 칸은 {hl('safe')}.{fn('참고', '막힌 칸을 unsafe 라 할 수도 있지만 코드에서 필요 없어서 따로 정의하지 않는다.')}<br>첫 call: <code>find_way(0, 0)</code></p>{code('pseudocode', 'find_way(x, y)', """
 def find_way(x, y):
@@ -422,7 +422,7 @@ def is_safe(k, c):
  <li>abs(x) = x 의 절댓값 |x| 을 return 하는 python 함수{fn('보충', 'ex) abs(−3) = 3, abs(3) = 3. abs(X[i] − c) = |X[i] − c|.')}</li>
  <li>row 마다 queen 은 하나씩 놓으므로 row 충돌은 확인할 필요 없다</li>
  <li>for 가 끝나면 이 row 에는 더 놓을 곳이 없음 → 위 row 로 돌아감 = backtrack{fn('판서 정정', '필기의 N-queens(k) / Nqueens(k+1) / pueudocode 등 이름 · 오타는 nqueens 로 통일. for 줄의 "$ c" 는 콜론.')}</li></ul>'''),
- unit('SST — 4-Queens', f'''<figure>{FIG_QA}<figcaption>X[0] = 0 쪽 — 전부 실패. [1] 은 아래 그림에서 이어짐</figcaption></figure>
+ unit('상태 공간 트리 (State-Space Tree) — 4-Queens', f'''<figure>{FIG_QA}<figcaption>X[0] = 0 쪽 — 전부 실패. [1] 은 아래 그림에서 이어짐</figcaption></figure>
  <figure>{FIG_QB}<figcaption>X[0] = 1 쪽</figcaption></figure>
  <p>가장 먼저 발견한 정답 배치 {X} = [1, 3, 0, 2]<br>✕ = is_safe 가 False (같은 column · diagonal), 끝에 상자가 없는 branch = 정답을 찾아서 탐색하지 않은 branch</p>'''),
 ]))
@@ -448,7 +448,7 @@ def subsetsum1(A, S):
     without_z = subsetsum1(B, S)      # 제외: S 는 그대로
     return with_z or without_z        # 하나만 True 여도 True""")}
  <p>필기의 with, without 은 python 예약어 (with) 와 겹쳐 이름을 바꿨다.{fn('보충', 'with 는 python keyword 라 실제 코드에서는 변수 이름으로 쓸 수 없다. pseudocode 로는 의미가 같다.')}</p>'''),
- unit('SST — A = [8, 6, 7], S = 15', f'''<figure>{FIG_SS}<figcaption>node = 남은 목표 S, branch 8 ○ = 8 을 넣음, 8 ✕ = 안 넣음, 끝에 상자가 없는 branch = 보류 (탐색 안 함)</figcaption></figure>
+ unit('상태 공간 트리 (State-Space Tree) — A = [8, 6, 7], S = 15', f'''<figure>{FIG_SS}<figcaption>node = 남은 목표 S, branch 8 ○ = 8 을 넣음, 8 ✕ = 안 넣음, 끝에 상자가 없는 branch = 보류 (탐색 안 함)</figcaption></figure>
  <ul class="dot"><li>8 ○ → S = 7 → 6 ○ → S = 1 → 7 ○ 이면 S = −6 (가망 없음) → backtrack<br>→ 7 ✕ 이면 S = 1 인데 element 가 없음 → backtrack</li>
  <li>S = 7 로 돌아가 6 ✕ → S = 7 → 7 ○ → {hl('S = 0 → True')}, 더 backtracking 할 필요 없음{fn('보충', '교수님 설명대로 첫 True 에서 멈췄다. 위 코드는 with 와 without 을 둘 다 계산한 뒤 or 하므로 실제로는 나머지도 돈다. return subsetsum1(B, S − z) or subsetsum1(B, S) 로 쓰면 첫 True 에서 멈춘다.')}</li>
  <li>root 의 8 ✕ 쪽 (S = 15) 은 선택한 쪽을 타고 가다 backtracking 할 것이므로 보류</li></ul>'''),
@@ -525,7 +525,7 @@ def Backtrack(k):
  {table(['problem', 'B 가 검사하는 것'], [['미로', '벽 · 미로 밖인지'], ['N-Queens', '같은 column · diagonal 에 있는지 (is_safe)'], ['Subset Sum', '지금까지 합 + A[k] ≤ S 인지'], ['0/1 Knapsack', 'size ≤ K 인지, 상한 &gt; MP 인지 (7장)']], ['30%', '70%'])}
  <p>backtracking 은 모든 가지 수를 고려해서 비효율적이지만, {hl('B 를 잘 설계해 쓸데없는 것을 제외')}하면 시간을 크게 줄여 쓸 만한 algorithm 이 된다.{fn('확인 필요', 'N-Queens 의 B 를 판서에서 정확히 어떻게 적으셨는지 필기에 없다 ("못 들음").')}</p>'''),
  unit('상태 공간 트리 (State-Space Tree, SST)', f'''<p>recursive call tree 의 각 node (ex) S = 15) 를 {hl('상태 (state)')} 라 하고, 이 tree 를 {hl('SST')} 라 부른다.{fn('주의', '용어를 외우라는 것이 아니라 지식으로 알려 주신 것 (교수님).')}</p>
- <p>4 × 4 미로 (0 = 빈칸, 1 = 벽): 0111 / 0010 / 1011 / 0000<br>왼쪽 branch ↓, 오른쪽 branch →. (2, 0) 처럼 갈 수 없는 branch 를 판단하는 것이 한계함수.<br>→ 이 미로의 SST 는 2장 「SST — 4 × 4 미로」 그림 (판서와 같은 미로)</p>'''),
+ <p>4 × 4 미로 (0 = 빈칸, 1 = 벽): 0111 / 0010 / 1011 / 0000<br>왼쪽 branch ↓, 오른쪽 branch →. (2, 0) 처럼 갈 수 없는 branch 를 판단하는 것이 한계함수.<br>→ 이 미로의 SST 는 2장 「상태 공간 트리 (State-Space Tree) — 4 × 4 미로」 그림 (판서와 같은 미로)</p>'''),
 ]))
 
 # 6 ──────────────────────────────
