@@ -669,13 +669,13 @@ CH.append(('6', 'example 4 : Knapsack', '12주차 2차시', [
 ]))
 
 # 7 ──────────────────────────────
-ks_rows = [
-   ['1', '[1]', '15 + item 1 (4, 16) 을 남은 2 만큼 → 8 = 23', '23 &gt; MP 0 → 진행'],
-   ('bad', ['2', '[1,1]', 'size 3 + 4 = 7 &gt; K 5', '(1) 넘침 → ✕']),
-   ['3', '[1,0]', '15 + item 2 (2, 6) 를 남은 2 만큼 → 6 = 21', '21 &gt; MP 0 → 진행'],
-   ('sel', ['4', '[1,0,1]', '15 + 6 = 21 (leaf, size 5)', 'solution → MP = 21']),
-   ('bad', ['5', '[1,0,0]', '15 + 남은 item 없음 0 = 15', '15 ≤ 21 → (2) ✕']),
-   ('bad', ['6', '[0]', '0 + item 1 (4, 16) 전부 + item 2 반 (1, 3) = 19', '19 ≤ 21 → (3) ✕'])]
+ks_rows = [   # MP 열 = 그 step 이 끝난 뒤 MP
+   ['1', '[1]', '15 + 8 (item 1 을 남은 2 만큼) = 23', '23 &gt; MP → 진행', '0'],
+   ('bad', ['2', '[1,1]', 'size 3 + 4 = 7 &gt; K', '(1) 넘침 → ✕', '0']),
+   ['3', '[1,0]', '15 + 6 (item 2 를 남은 2 만큼) = 21', '21 &gt; MP → 진행', '0'],
+   ('sel', ['4', '[1,0,1]', '15 + 6 = 21 (leaf)', 'solution → MP 갱신', hl('21')]),
+   ('bad', ['5', '[1,0,0]', '15 + 0 (남은 item 없음) = 15', '15 ≤ MP → (2) ✕', '21']),
+   ('bad', ['6', '[0]', '0 + 19 (item 1 전부 16 + item 2 반 3) = 19', '19 ≤ MP → (3) ✕', '21'])]
 CH.append(('7', 'example 4 : 0/1 Knapsack backtracking', '12주차 2차시 ~ 13주차 1차시', [
  unit('', f'''<dl class="def"><dt>example</dt><dd>input: <span style="display:inline-block;vertical-align:top">{v('P')} = [15, 16, 6]<br>{v('S')} = [3, 4, 2]<br>{v('K')} = 5</span><br>가성비 5, 4, 3{fn('참고', '가성비 내림차순 (큰 것부터) 으로 sort 되어 있어야 한다. sort 되어 있지 않으면 먼저 sort. upper bound (fractional) 을 가성비 큰 것부터 채워서 구하기 때문.')}</dd>
  <dt>solution 형태</dt><dd>{X} = [_, _, _] → 2<sup>3</sup> = 8가지</dd></dl>'''),
@@ -694,8 +694,8 @@ CH.append(('7', 'example 4 : 0/1 Knapsack backtracking', '12주차 2차시 ~ 13�
    ['(1)', '이미 넘쳐서 들어갈 수 없는 branch', 'size 합 &gt; K → solution 이 될 수 없음'],
    ['(2)', '포함해도 되는데 굳이 제외하는 branch (upper bound ≤ MP)', '남은 item 이 없어 더 얻을 profit 이 없음 → 지금 profit 으로는 MP 를 못 넘음' + fn('보충', '(2) 와 (3) 은 같은 식 (오른쪽 upper bound ≤ MP). (2) 는 남은 item 이 없어 fractional 부분이 0 인 경우.')],
    ['(3)', hl('fractional upper bound ≤ MP'), '남은 부분을 쪼개서 꽉 채워도 (가장 좋은 경우) MP 를 못 넘으면, 0/1 로는 더더욱 못 넘음']], ['9%', '33%', '58%'])}'''),
- unit('동작', f'''<figure>{FIG_KSST}<figcaption>✕ = 거른 branch (아래 줄 = 거른 이유), branch 1 = 포함 · 0 = 제외</figcaption></figure>
- {table(['^step', 'node', 'upper bound (지금 profit + 남은 size 를 fractional 로)', '판단'], ks_rows, ['8%', '13%', '47%', '32%'])}
+ unit('동작', f'''<p>input: {v('P')} = [15, 16, 6], {v('S')} = [3, 4, 2], {v('K')} = 5 (item 0, 1, 2)</p><figure>{FIG_KSST}<figcaption>✕ = 거른 branch (아래 줄 = 거른 이유), branch 1 = 포함 · 0 = 제외</figcaption></figure>
+ {table(['^step', 'node', 'upper bound (지금 profit + 남은 size 를 fractional 로)', '판단', '^MP'], ks_rows, ['8%', '12%', '46%', '24%', '10%'])}
  <ul class="dot"><li>[1,0] 의 s(v) 가 3 인 이유: fractional 은 upper bound 를 본 것이지 실제로 포함한 것이 아님</li>
  <li>19 는 찾은 solution 이 아니라 upper bound — 쪼갠 값이라 0/1 로는 만들 수 없음</li>
  <li>결과 {hl('MP = 21, X = [1, 0, 1]')}{fn('확인 필요', '판서는 [1] 에서 MP 를 15 (지금 profit) 로 갱신했고, 아래 update_best 코드는 leaf · 꽉 찼을 때만 갱신한다 (그 경우 [1] 에서 MP = 0). 이 example 에서는 판단과 결과가 같다.')}</li></ul>'''),
