@@ -68,18 +68,23 @@ assert frac(0, 16, P4k, S4) == 115 and frac(1, 2) == 8 and frac(2, 2) == 6 and f
 # ═════════ 그림 ═════════
 def fig_maze(G, path, dead=(), W=330, title='', mark_x=(), small=False):
     n = len(G); C = (W - 40) / n
-    st = ' style="max-width:52mm;display:block;margin:0 auto"' if small else ''   # 미로 그림 작게
-    o = [f'<svg viewBox="0 0 {W} {W - 10}" role="img"{st}><title>{title}</title>']
+    L, T = 34, 30                     # 왼쪽 · 위 여백 (row · column 번호 자리)
+    st = ' style="max-width:54mm;display:block;margin:0 auto"' if small else ''   # 미로 그림 작게
+    o = [f'<svg viewBox="0 0 {W + 14} {W + 10}" role="img"{st}><title>{title}</title>']
+    for k in range(n):                # row 번호 (왼쪽) · column 번호 (위)
+        o.append(f'<text x="{L - 9}" y="{T + k * C + C / 2 + 5}" font-size="14" fill="#6B7280" text-anchor="end">{k}</text>')
+        o.append(f'<text x="{L + k * C + C / 2}" y="{T - 9}" font-size="14" fill="#6B7280" text-anchor="middle">{k}</text>')
     for x in range(n):
         for y in range(n):
-            X0, Y0 = 20 + y * C, 10 + x * C
+            X0, Y0 = L + y * C, T + x * C
             fill = '#000' if G[x][y] == '1' else (YEL if (x, y) in path else ('#F7D9D1' if (x, y) in dead else '#fff'))
             o.append(f'<rect x="{X0}" y="{Y0}" width="{C}" height="{C}" fill="{fill}" stroke="#000" stroke-width="1.4"/>')
             if (x, y) in dead: o.append(f'<text x="{X0 + C / 2}" y="{Y0 + C / 2 + 6}" font-size="18" font-weight="800" text-anchor="middle" fill="{RED}">✕</text>')
-    pts = ' '.join(f'{20 + y * C + C / 2},{10 + x * C + C / 2}' for x, y in path)
+    pts = ' '.join(f'{L + y * C + C / 2},{T + x * C + C / 2}' for x, y in path)
     if path: o.append(f'<polyline points="{pts}" fill="none" stroke="#000" stroke-width="2.4"/>')
-    o.append(f'<text x="{20 + C / 2}" y="{10 + C / 2 - C * .22}" font-size="{19 if small else 12.5}" font-weight="800" text-anchor="middle">start</text>')
-    o.append(f'<text x="{20 + (n - .5) * C}" y="{10 + (n - .5) * C - C * .22}" font-size="{19 if small else 12.5}" font-weight="800" text-anchor="middle">goal</text>')
+    fs = 19 if small else 12.5
+    o.append(f'<text x="{L + C / 2}" y="{T + C / 2 - C * .22}" font-size="{fs}" font-weight="800" text-anchor="middle">start</text>')
+    o.append(f'<text x="{L + (n - .5) * C}" y="{T + (n - .5) * C - C * .22}" font-size="{fs}" font-weight="800" text-anchor="middle">goal</text>')
     o.append('</svg>'); return ''.join(o)
 
 def fig_board(X, W=300, title=''):
@@ -252,32 +257,32 @@ CH.append(('2', 'example 1 : 미로 탈출', '11주차 1차시', [
  <dt>example</dt><dd>input: 4 × 4 미로, 5 × 5 미로</dd>
  <dt>rule</dt><dd>가능한 방향은 남쪽 (↓), 동쪽 (→) — {hl('이 순서대로')} 탐방, 막히면 backtrack</dd></dl>'''),
  unit('동작 — 4 × 4 미로', f'''<div class="figrow"><figure>{fig_maze(G4, [], title='4×4 input', small=True)}<figcaption>input 미로</figcaption></figure><figure>{fig_maze(G4, P4, title='4×4 path', small=True)}<figcaption>찾은 path</figcaption></figure></div>
- {table(['^step', '동작'], [['1', '남쪽 → (1, 0)'], ['2', '남쪽 → (2, 0) 벽 → backtrack, 동쪽 → (1, 1)'], ['3', '남쪽 → (2, 1), 남쪽 → (3, 1)'], ['4', '남쪽 → 막힘 (미로 밖) → backtrack, 동쪽 → (3, 2)'], ['5', '남쪽 → 막힘 → backtrack, 동쪽 → (3, 3) goal']], ['12%', '88%'])}'''),
+ {table(['^step', '동작'], [['1', '남쪽 → (1, 0)'], ['2', '남쪽 → (2, 0) 벽 → <mark>backtrack</mark>, 동쪽 → (1, 1)'], ['3', '남쪽 → (2, 1), 남쪽 → (3, 1)'], ['4', '남쪽 → 막힘 (미로 밖) → <mark>backtrack</mark>, 동쪽 → (3, 2)'], ['5', '남쪽 → 막힘 → <mark>backtrack</mark>, 동쪽 → (3, 3) <mark>goal</mark>']], ['12%', '88%'])}'''),
  unit('동작 — 5 × 5 미로', f'''<div class="figrow"><figure>{fig_maze(G5, [], title='5×5 input', small=True)}<figcaption>input 미로</figcaption></figure><figure>{fig_maze(G5, P5, dead=DEAD5, title='5×5 path', small=True)}<figcaption>찾은 path</figcaption></figure></div>
  {table(['^step', '동작'], [
    ['1', '남쪽 → (1, 0), (2, 0), (3, 0), (4, 0)'],
-   ['2', '남쪽 → 막힘 (미로 밖) → backtrack, 동쪽 → (4, 1)'],
-   ['3', '남쪽 → 막힘 → backtrack, 동쪽 → (4, 2) 벽 → backtrack'],
-   ['4', '(3, 0), (2, 0) 은 이미 남쪽을 해 봤고 동쪽이 벽 → 계속 backtrack'],
+   ['2', '남쪽 → 막힘 (미로 밖) → <mark>backtrack</mark>, 동쪽 → (4, 1)'],
+   ['3', '남쪽 → 막힘 → <mark>backtrack</mark>, 동쪽 → (4, 2) 벽 → <mark>backtrack</mark>'],
+   ['4', '(3, 0), (2, 0) 은 이미 남쪽을 해 봤고 동쪽이 벽 → 계속 <mark>backtrack</mark>'],
    ['5', '(1, 0) 에서 동쪽 → (1, 1)'],
-   ['6', '남쪽 → (2, 1) 벽 → backtrack, 동쪽 → (1, 2)'],
+   ['6', '남쪽 → (2, 1) 벽 → <mark>backtrack</mark>, 동쪽 → (1, 2)'],
    ['7', '남쪽 → (2, 2)'],
-   ['8', '남쪽 → (3, 2) 벽 → backtrack, 동쪽 → (2, 3)'],
+   ['8', '남쪽 → (3, 2) 벽 → <mark>backtrack</mark>, 동쪽 → (2, 3)'],
    ['9', '남쪽 → (3, 3)'],
-   ['10', '남쪽 → (4, 3) 벽 → backtrack, 동쪽 → (3, 4)'],
-   ['11', '남쪽 → (4, 4) goal']], ['12%', '88%'])}'''),
- unit('find_way(x, y) — path 가 있으면 true', f'''<p>한 칸은 {v('M')}[{v('x')}][{v('y')}]{fn('참고', '미로판을 M, row 를 x, column 을 y 라 함 (5 × 5 미로면 x, y = 0 ~ 4).')}<br>갈 수 있는 칸은 {hl('safe')}.{fn('참고', '막힌 칸을 unsafe 라 할 수도 있지만 코드에서 필요 없어서 따로 정의하지 않는다.')}</p>{code('pseudocode', 'find_way(x, y)', """
-def find_way(x, y):                   # 첫 call: find_way(0, 0)
-    if x == n - 1 and y == n - 1:     # goal 에 도착
-        return true                   # path 찾음
-    if M[x][y] == safe:               # 갈 수 있는 칸이면
+   ['10', '남쪽 → (4, 3) 벽 → <mark>backtrack</mark>, 동쪽 → (3, 4)'],
+   ['11', '남쪽 → (4, 4) <mark>goal</mark>']], ['12%', '88%'])}'''),
+ unit('find_way(x, y) — path 가 있으면 true', f'''<p>한 칸은 {v('M')}[{v('x')}][{v('y')}]{fn('참고', '미로판을 M, row 를 x, column 을 y 라 함 (5 × 5 미로면 x, y = 0 ~ 4).')}<br>갈 수 있는 칸은 {hl('safe')}.{fn('참고', '막힌 칸을 unsafe 라 할 수도 있지만 코드에서 필요 없어서 따로 정의하지 않는다.')}<br>첫 call: <code>find_way(0, 0)</code></p>{code('pseudocode', 'find_way(x, y)', """
+def find_way(x, y):
+    if x == n - 1 and y == n - 1:     # goal 에 도착한다면
+        return true
+    if M[x][y] == safe:               # 갈 수 있는 칸이면 (바로 backtrack 할 필요 없으면)
         try_down = find_way(x + 1, y) # 1순위: 남쪽으로 recursive call
-        if try_down == true:          # 남쪽으로 goal 까지 갔으면
-            return true               # 동쪽은 볼 필요 없음
-        try_east = find_way(x, y + 1) # 남쪽이 막혔으면 돌아와서 동쪽
-        return try_east               # 동쪽 결과가 이 칸의 결과
+        if try_down == true:          # 1순위로 goal 에 도착한다면
+            return true
+        try_east = find_way(x, y + 1) # 2순위 (1순위 실패 시): 동쪽으로 recursive call
+        return try_east
     else:                             # 벽이면
-        return false                  # 이 칸으로는 못 감 → 돌아감 (backtrack)""")}
+        return false                  # backtrack""")}
  <ul class="dot"><li>남쪽이 실패하면 돌아와서 동쪽으로 시도 = backtrack{fn('판서 정정', '처음 판서는 두 번째 if 와 else 가 첫 if 안쪽에 들여써져 있었다 → 그러면 goal 이 아닐 때 아무것도 안 함. 12주차 1차시에 교수님이 if · if · else 를 같은 높이로 고치셨다.')}{fn('판서 정정', 'fine_way → find_way (오타).')}{fn('보충', '미로 밖 (x ≥ n 또는 y ≥ n) 검사가 없어서 실제로 돌리면 범위 밖 index 가 된다. 함수 맨 앞에 if x >= n or y >= n: return false 를 두면 된다.')}</li></ul>'''),
 ]))
 
@@ -291,8 +296,8 @@ CH.append(('3', 'example 2 : N-Queens', '11주차 1차시', [
  <p>{X}[0] 부터 채운다: {X}[0] = 0 (0 row 0 column) 가능 → {X}[1] 은 0 안 됨, 1 안 됨, 2 가능 → … 이런 식으로 채워 나가고 막히면 backtrack.</p>'''),
  unit('diagonal 판정', f'''<figure>{fig_diag()}</figure>
  <p>위쪽 row {v('i')} 의 queen (column {X}[{v('i')}]) 과 새로 놓을 row {v('k')}, column {v('c')} 를 이어 만든 직각삼각형의<br>{hl('밑변 |c − X[i]| 과 높이 |k − i| 가 같으면 같은 diagonal')}.<br>왼쪽 위에 있으면 부호가 반대라서 절댓값으로 비교.</p>'''),
- unit('nqueens(k) · is_safe(k, c) — X[k] 를 정함', f'''{code('pseudocode', 'nqueens(k) · is_safe(k, c)', """
-def nqueens(k):                 # 첫 call: nqueens(0)
+ unit('nqueens(k) · is_safe(k, c) — X[k] 를 정함', f'''<p>첫 call: <code>nqueens(0)</code></p>{code('pseudocode', 'nqueens(k) · is_safe(k, c)', """
+def nqueens(k):
     if k == N:                  # 0 ~ N-1 row 를 모두 채움
         print(X)
         return
@@ -337,8 +342,8 @@ def subsetsum1(A, S):
  <ul class="dot"><li>8 ○ → S = 7 → 6 ○ → S = 1 → 7 ○ 이면 S = −6 (가망 없음) → backtrack<br>→ 7 ✕ 이면 S = 1 인데 element 가 없음 → backtrack</li>
  <li>S = 7 로 돌아가 6 ✕ → S = 7 → 7 ○ → {hl('S = 0 → True')}, 더 backtracking 할 필요 없음{fn('보충', '교수님 설명대로 첫 True 에서 멈췄다. 위 코드는 with 와 without 을 둘 다 계산한 뒤 or 하므로 실제로는 나머지도 돈다. return subsetsum1(B, S − z) or subsetsum1(B, S) 로 쓰면 첫 True 에서 멈춘다.')}</li>
  <li>root 의 8 ✕ 쪽 (S = 15) 은 선택한 쪽을 타고 가다 backtracking 할 것이므로 보류</li></ul>'''),
- unit('subsetsum2(A, i, S) — 남은 element 를 index i 로', f'''{code('pseudocode', 'subsetsum2(A, i, S)', """
-def subsetsum2(A, i, S):              # 첫 call: subsetsum2(A, len(A) - 1, S)
+ unit('subsetsum2(A, i, S) — 남은 element 를 index i 로', f'''<p>첫 call: <code>subsetsum2(A, len(A) - 1, S)</code></p>{code('pseudocode', 'subsetsum2(A, i, S)', """
+def subsetsum2(A, i, S):
     if S == 0:
         return True
     elif S < 0 or i == -1:
@@ -369,9 +374,9 @@ def subsetsum_sol(A, S):
         return [z] + result              # 성공 → z 를 앞에 붙임
     return subsetsum_sol(B, S)           # 실패 → z 를 빼고 시도""")}
  <p>z = 이번에 넣을지 정할 element, B = 나머지 element (recursive call 에 넘기려고 나눈 것).{fn('판서 정정', '필기의 result [Z] + result 는 return [z] + result (return 과 + 빠짐). 대문자 Z 는 element 하나라 소문자 z 로.')}</p>'''),
- unit('subsetsum_sol2(k) — solution 을 모두 출력', f'''<p>{X} = element 마다 넣으면 1, 안 넣으면 0.<br>ex) [1, 0, 1, 0, 0, 0, 0] = {{8, 7}}, [0, 0, 0, 1, 0, 1, 0] = {{5, 10}}</p>
+ unit('subsetsum_sol2(k) — solution 을 모두 출력', f'''<p>{X} = element 마다 넣으면 1, 안 넣으면 0. 첫 call: <code>subsetsum_sol2(0)</code><br><br>ex) [1, 0, 1, 0, 0, 0, 0] = {{8, 7}}, [0, 0, 0, 1, 0, 1, 0] = {{5, 10}}</p>
  {code('pseudocode', 'subsetsum_sol2(k)', """
-def subsetsum_sol2(k):               # 첫 call: subsetsum_sol2(0)
+def subsetsum_sol2(k):
     if k == n:                       # X 를 다 정함
         current_sum = 0
         for i in range(n):
@@ -395,9 +400,9 @@ def subsetsum_sol2(k):               # 첫 call: subsetsum_sol2(0)
 
 # 5 ──────────────────────────────
 CH.append(('5', 'Backtracking 일반형 · 한계함수 · 상태 공간 트리', '12주차 1차시', [
- unit('Backtrack(k) — 일반형', f'''<p>solution {x_(0)}, {x_(1)}, …, {x_(v('n') + ' − 1')} 를 차례로 다 해 보는 것.</p>
+ unit('Backtrack(k) — 일반형', f'''<p>solution {x_(0)}, {x_(1)}, …, {x_(v('n') + ' − 1')} 를 차례로 다 해 보는 것. 첫 call: <code>Backtrack(0)</code></p>
  {code('pseudocode', 'Backtrack(k)', """
-def Backtrack(k):                    # 첫 call: Backtrack(0)
+def Backtrack(k):
     if k >= n:
         output solution              # solution 인지 확인하고 맞으면 출력
         return
