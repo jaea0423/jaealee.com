@@ -721,19 +721,21 @@ def frac_knapsack(i, size):
  <li>첫 call: <code>knapsack(0, K, 0)</code> → 끝나면 MP, best_X 가 답</li></ul>{code('python', 'knapsack(i, size, profit) · update_best(profit)', """
 # 일반형 Backtrack(k) 에 upper bound 가지치기를 더한 것
 def knapsack(i, size, profit):
-    if i >= n or size == 0:           # 모든 item 을 거쳤거나 꽉 찼다면
+    if i >= n or size == 0:           # 모든 item 을 거쳤거나 남은 size 가 없다면
         update_best(profit)           # MP 갱신 시도
         return
-    if S[i] <= size:                  # 포함 case: item i 가 들어갈 때만
-        B = frac_knapsack(i + 1, size - S[i])
-        if profit + P[i] + B > MP:    # upper bound > MP 일 때만 내려감
-            X[i] = 1
-            knapsack(i + 1, size - S[i], profit + P[i])
-            X[i] = 0
-    B = frac_knapsack(i + 1, size)    # 제외 case: if 밖 → 항상 검사
-    if profit + B > MP:               # upper bound > MP 일 때만 내려감
-        X[i] = 0
-        knapsack(i + 1, size, profit)
+    # 포함 case 먼저
+    if S[i] <= size:                  # item i 가 들어간다면
+        B = frac_knapsack(i + 1, size - S[i])     # 포함 후 남은 부분의 upper bound
+        if profit + P[i] + B > MP:    # upper bound > MP 라면
+            X[i] = 1                  # 포함하고
+            knapsack(i + 1, size - S[i], profit + P[i])   # 다음 item 으로
+            X[i] = 0                  # 돌아오면 되돌림 (backtrack)
+    # 그다음 제외 case (if 밖 → 항상 검사)
+    B = frac_knapsack(i + 1, size)    # 제외 후 남은 부분의 upper bound
+    if profit + B > MP:               # upper bound > MP 라면
+        X[i] = 0                      # 제외하고
+        knapsack(i + 1, size, profit) # 다음 item 으로
 
 def update_best(profit):
     if profit > MP:                   # 지금까지보다 좋으면
