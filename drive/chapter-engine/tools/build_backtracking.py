@@ -438,6 +438,25 @@ def is_safe(k, c):
 # 4 ──────────────────────────────
 dp_rows = [[str(i), str(DP_A[i])] + [hl('T') if DP[i][s] else 'F' for s in range(16)] for i in range(3)]   # T 만 형광펜
 assert DP[1][14] and DP[0][8] and DP[2][15] and DP[1][8] and not DP[1][9]
+def dp_table():
+    """i · A[i] 오른쪽 구분선, 위에 s 묶음 머리줄, 마지막 cell 동그라미 = 원하는 값"""
+    sep = 'border-right:1.2pt solid var(--line)'
+    cols = '<col style="width:5.5%"><col style="width:6.5%">' + '<col style="width:5.5%">' * 16
+    h1 = (f'<tr><th class="c" rowspan="2" style="vertical-align:bottom">i</th><th class="c" rowspan="2" style="vertical-align:bottom;{sep}">A[i]</th>'
+          f'<th class="c" colspan="16" style="border-bottom:.5pt solid var(--hair)">s (만들려는 합)</th></tr>')
+    h2 = '<tr>' + ''.join(f'<th class="c">{c}</th>' for c in range(16)) + '</tr>'
+    body = ''
+    for i in range(3):
+        cells = ''
+        for c in range(16):
+            t = 'T' if DP[i][c] else 'F'
+            if i == 2 and c == 15: t = '<span style="display:inline-block;border:1.4pt solid #000;border-radius:50%;padding:0 .9mm">' + hl('T') + '</span>'
+            elif t == 'T': t = hl('T')
+            cells += f'<td class="c">{t}</td>'
+        body += f'<tr><td class="c">{i}</td><td class="c" style="{sep}">{DP_A[i]}</td>{cells}</tr>'
+    note = '<div style="text-align:right;font-size:8pt;margin-top:-1mm">↑ 원하는 값 DP[2][15]</div>'
+    return f'<table class="t"><colgroup>{cols}</colgroup><thead>{h1}{h2}</thead><tbody>{body}</tbody></table>{note}'
+DP_TABLE = dp_table()
 CH.append(('4', 'example 3 : Subset Sum', '11주차 1차시 ~ 12주차 1차시', [
  unit('', f'''<dl class="def"><dt>problem</dt><dd>set {v('A')} 의 subset 중 {hl('element 의 합이 S 가 되는 subset')} 이 존재하는지 (혹은 그 subset 이 무엇인지)</dd>
  <dt>input</dt><dd>set {v('A')} (단, 양의 정수)<br>목표 합 {v('S')}</dd>
@@ -470,17 +489,11 @@ def subsetsum2(A, i, S):
         without = subsetsum2(A, i - 1, S)         # 제외 case: S 는 그대로
         return with or without        # 두 case 중 하나만 True 여도 True return""")}
  <p>subsetsum1 과 하는 일은 같고, list 를 잘라 넘기는 대신 {hl('index i 하나만 줄여')} 넘긴다<br>→ 인자가 (i, S) 두 숫자라서 점화식 · DP table 로 옮길 수 있다.{fn('보충', '필기의 질문 "저번 코드랑 뭐가 다른지" 에 대한 답.')}</p>'''),
- unit('점화식 → DP table', f'''<div class="eq">DP[{v('i')}][{v('s')}] = DP[{v('i')} − 1][{v('s')} − A[{v('i')}]] or DP[{v('i')} − 1][{v('s')}]</div>
- <ul class="dot"><li>DP[{v('i')}][{v('s')}] = A[0] ~ A[{v('i')}] 로 {hl('합 s 를 만들 수 있으면 T')}, 없으면 F</li>
- <li>column 0 ~ 15 = 만들려는 합 {v('s')} (0 ~ 목표 S). 원하는 값은 마지막 칸 DP[2][15]</li>
- <li>합 {v('s')} 를 만드는 방법은 두 가지 (subsetsum2 의 with · without 과 같음)<br>
- → A[{v('i')}] 를 넣음: A[0] ~ A[{v('i')} − 1] 로 {v('s')} − A[{v('i')}] 를 만들면 됨 → DP[{v('i')} − 1][{v('s')} − A[{v('i')}]]<br>
- → A[{v('i')}] 를 안 넣음: A[0] ~ A[{v('i')} − 1] 로 {v('s')} 를 그대로 만들어야 함 → DP[{v('i')} − 1][{v('s')}]<br>
- → 둘 중 하나라도 T 면 T (or)</li>
- <li>ex) DP[2][15]: A[2] = 7 을 넣으면 DP[1][8] = T → {hl('T')}<br>ex) DP[1][9]: A[1] = 6 을 넣으면 DP[0][3] = F, 안 넣으면 DP[0][9] = F → F</li></ul>
- {table(['^i', '^A[i]'] + [f'^{s}' for s in range(16)], dp_rows, ['5.5%', '6.5%'] + ['5.5%'] * 16)}
- <ul class="dot"><li>A = [8, 6, 7], S = 15{fn('보충', 's − A[i] 가 음수면 넣는 경우는 없음 (F). column 0 은 아무것도 안 넣으면 되므로 항상 T.')}</li>
- <li>table 의 크기 = row {n_} × column ({v('S')} + 1), 칸마다 or 한 번 (기본 연산)</li>
+ unit('점화식 → DP table', f'''<div class="eq">DP[{v('i')}][{v('s')}] = <span style="display:inline-block;text-align:center;vertical-align:top">DP[{v('i')} − 1][{v('s')} − A[{v('i')}]]<br><span style="font-size:.72em;color:var(--ink-2)">A[{v('i')}] 포함 case</span></span> or <span style="display:inline-block;text-align:center;vertical-align:top">DP[{v('i')} − 1][{v('s')}]<br><span style="font-size:.72em;color:var(--ink-2)">A[{v('i')}] 제외 case</span></span></div>
+ <ul class="dot"><li>DP[{v('i')}][{v('s')}] = A[0] ~ A[{v('i')}] 로 {hl('합 s 를 만들 수 있으면 T')}, 없으면 F</li></ul>
+ {DP_TABLE}
+ <ul class="dot"><li>A = [8, 6, 7], S = 15{fn('보충', 's − A[i] 가 음수면 포함 case 는 없음 (F). s = 0 은 아무것도 안 넣으면 되므로 항상 T.')}</li>
+ <li>table size = row {n_} × column ({v('S')} + 1), cell 하나 = or 한 번 → O(1)</li>
  <li>∴ {hl(f'{v("T")}({n_}) = O({n_}{v("S")})')}</li></ul>'''),
  unit('O(nS) 의 문제점', f'''<p>ex) {v('A')} = [1억, 5억, 1.5억, …, 7억] (10개), {v('S')} = 20억 → O({n_}{v('S')}) = O(10 × 20억)</p>
  <p>수행시간에 input 의 {hl('크기가 아니라 값')} ({v('S')}) 이 들어가면 비정상적으로 크게 유추될 수 있다 → 바람직하지 않음.{fn('보충', '이런 수행시간을 의사 다항 시간 (pseudo-polynomial time) 이라고 한다. S 를 나타내는 bit 수 log S 로 보면 S 는 그 지수이다.')}</p>'''),
