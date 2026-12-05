@@ -284,6 +284,21 @@ def sol2_tree():
         return [lab, str(X[-1]) if X else '', 'ok', [go(X + [1]), go(X + [0])]]
     return go([])
 FIG_SOL2 = fig_sst(sol2_tree(), DY=78, levels=['8', '6', '7'], title='subsetsum_sol2 SST')
+def prune_tree():
+    """가지치기 버전 — sort 한 A = [6, 7, 8], S = 15. 포함해서 S 를 넘으면 그 branch 는 호출 안 함"""
+    A3 = [6, 7, 8]; pruned = []
+    def go(X, t):
+        lab = '[' + ','.join(map(str, X)) + ']' if X else '[ ]'
+        e = str(X[-1]) if X else ''
+        if len(X) == 3: return [lab, e, 'ans' if t == 15 else 'x', [], f'합 {t}']
+        k = len(X); ch = []
+        if t + A3[k] <= 15: ch.append(go(X + [1], t + A3[k]))
+        else: ch.append([lab[:-1] + (',' if X else '') + '1]', '1', 'x', [], f'{t + A3[k]} > 15']); pruned.append(X + [1])
+        ch.append(go(X + [0], t))
+        return [lab, e, 'ok', ch, f'합 {t}']
+    t = go([], 0); return t, pruned
+PRUNE_TREE, PRUNED = prune_tree(); assert PRUNED == [[1, 1, 1]]
+FIG_PRUNE = fig_sst(PRUNE_TREE, DY=78, levels=['6', '7', '8'], title='가지치기 SST')
 def code_diff(lang, title, rows):
     """rows = [(줄, 'dim' | 'new')] — 그대로인 줄은 흐리게, 바뀐 줄은 형광 배경"""
     out = []
@@ -584,27 +599,32 @@ def subsetsum_sol2(k):
  <p style="margin-top:3mm"><b>상태 공간 트리 (State-Space Tree) — A = [8, 6, 7], S = 15</b></p><figure>{FIG_SOL2}<figcaption>branch 1 = 포함, 0 = 제외. 합 = 포함한 element 의 합<br>합은 leaf node 에서만 보므로 2<sup>3</sup> = 8 개 모두 확인{fn('판서 정정', '필기의 if i in range(n) 은 for, print X 는 print(X), k == n 일 때 return 이 빠져 있었다 (없으면 X[n] 을 건드림).')}</figcaption></figure>'''),
  unit('더 효율적으로 — sort + 가지치기', f'''<p>{v('A')} 를 {hl('ascending order 로 sort')}: [3, 5, 6, 7, 8, 9, 10]<br>3 ○, 5 ✕, 6 ○ 에서 7 을 포함하면 15 를 넘음 → ascending order 이므로 그 뒤도 볼 필요 없음.</p>
  {PRUNE_CODE}
+ <p style="margin-top:3mm"><b>상태 공간 트리 (State-Space Tree) — sort 한 A = [6, 7, 8], S = 15</b></p><figure>{FIG_PRUNE}<figcaption>branch 1 = 포함, 0 = 제외. 합 = 지금까지 포함한 element 의 합<br>[1,1,1] 은 6 + 7 + 8 = 21 &gt; 15 라 호출하지 않음 (가지치기) → 가지치기 없는 위 그림보다 leaf 가 1개 적다</figcaption></figure>
  <ul class="dot"><li>recursive call 수 {hl('255 → 93')}{fn('보충', '판서에 없던 수치 — 코드로 세어 확인. 교체한 줄의 current_sum 은 원래 코드에서 k == n 일 때만 계산된다. 실제로는 지금까지의 합을 인자로 넘겨야 한다: def subsetsum_sol2(k, current_sum) … subsetsum_sol2(k + 1, current_sum + A[k]).')}</li></ul>'''),
 ]))
 
 # 5 ──────────────────────────────
 CH.append(('5', 'Backtracking 일반형 · 한계함수 · 상태 공간 트리', '12주차 1차시', [
- unit('Backtrack(k) — 일반형', f'''<p>solution {x_(0)}, {x_(1)}, …, {x_(v('n') + ' − 1')} 를 차례로 다 해 보는 것. 첫 call: <code>Backtrack(0)</code></p>
+ unit('Backtrack(k) — 일반형', f'''<p>앞의 예제 코드 (미로 · N-Queens · Subset Sum) 는 모두 이 틀을 따른다.<br>solution {x_(0)}, {x_(1)}, …, {x_(v('n') + ' − 1')} 를 앞에서부터 하나씩 정하고, 막히면 돌아간다.<br>첫 call: <code>Backtrack(0)</code></p>
  {code('pseudocode', 'Backtrack(k)', """
+# X[k] (k 번째 선택) 를 정하는 함수
 def Backtrack(k):
-    if k >= n:
-        output solution              # solution 인지 확인하고 맞으면 출력
+    if k >= n:                                   # X 를 다 정했다면
+        output solution                          # solution 이면 출력
         return
-    for each possible candidate c for X[k]:     # candidate 를 하나씩
-        if B(X[0], X[1], ..., X[k-1], c) == True:
-            X[k] = c
-            Backtrack(k + 1)""")}
- <p>candidate c 는 problem 마다 다르다.<br>ex) subset sum 이면 0 / 1, N-Queens 면 0 ~ N − 1{fn('판서 정정', 'condidate → candidate.')}</p>'''),
- unit('한계함수 B (bounding function)', f'''<dl class="def"><dt>B</dt><dd>지금까지 정한 {x_(0)} ~ {x_(v('k') + ' − 1')} 에 candidate c 를 더했을 때 {hl('조건과 충돌하는지')} 체크하는 함수 — problem 마다 다름</dd></dl>
- {table(['problem', 'B 가 검사하는 것'], [['미로', '벽 · 미로 밖인지'], ['N-Queens', '같은 column · diagonal 에 있는지 (is_safe)'], ['Subset Sum', '지금까지 합 + A[k] ≤ S 인지'], ['0/1 Knapsack', 'size ≤ K 인지, 상한 &gt; MP 인지 (7장)']], ['30%', '70%'])}
- <p>backtracking 은 모든 가지 수를 고려해서 비효율적이지만, {hl('B 를 잘 설계해 쓸데없는 것을 제외')}하면 시간을 크게 줄여 쓸 만한 algorithm 이 된다.{fn('확인 필요', 'N-Queens 의 B 를 판서에서 정확히 어떻게 적으셨는지 필기에 없다 ("못 들음").')}</p>'''),
- unit('상태 공간 트리 (State-Space Tree, SST)', f'''<p>recursive call tree 의 각 node (ex) S = 15) 를 {hl('상태 (state)')} 라 하고, 이 tree 를 {hl('SST')} 라 부른다.{fn('주의', '용어를 외우라는 것이 아니라 지식으로 알려 주신 것 (교수님).')}</p>
- <p>4 × 4 미로 (0 = 빈칸, 1 = 벽): 0111 / 0010 / 1011 / 0000<br>왼쪽 branch ↓, 오른쪽 branch →. (2, 0) 처럼 갈 수 없는 branch 를 판단하는 것이 한계함수.<br>→ 이 미로의 SST 는 2장 「상태 공간 트리 (State-Space Tree) — 4 × 4 미로」 그림 (판서와 같은 미로)</p>'''),
+    for each possible candidate c for X[k]:     # X[k] 에 올 수 있는 값 c 를 하나씩
+        if B(X[0], X[1], ..., X[k-1], c) == True:   # 한계함수 B 통과 (충돌 없음)
+            X[k] = c                             # X[k] 로 정하고
+            Backtrack(k + 1)                     # 다음 선택으로 recursive call""")}
+ <dl class="def"><dt>한계함수 B</dt><dd>(bounding function) candidate c 를 골라도 {hl('조건과 충돌하지 않는지')} 확인하는 함수<br>True → 진행, False → 그 branch 는 보지 않음 (가지치기){fn('판서 정정', 'condidate → candidate.')}</dd></dl>'''),
+ unit('예제별로 채우면', f'''{table(['problem', 'X[k] 의 뜻', 'candidate c', '한계함수 B'], [
+   ['N-Queens', 'row k 의 queen column', '0 ~ N − 1', '같은 column · diagonal 아님 (is_safe)'],
+   ['Subset Sum', 'A[k] 포함 여부', '1 (포함) / 0 (제외)', '지금까지 합 + A[k] ≤ S (가지치기)'],
+   ['미로', 'k 번째 이동 방향', '↓ / →', '벽 · 미로 밖 아님'],
+   ['0/1 Knapsack', 'item k 포함 여부', '1 (포함) / 0 (제외)', 'size ≤ K, 상한 &gt; MP (7장)']], ['20%', '24%', '22%', '34%'])}
+ <p>backtracking 은 모든 경우를 고려해서 비효율적이지만, {hl('B 를 잘 설계해 쓸데없는 branch 를 제외')}하면 시간을 크게 줄여 쓸 만한 algorithm 이 된다.{fn('확인 필요', 'N-Queens 의 B 를 판서에서 정확히 어떻게 적으셨는지 필기에 없다 ("못 들음").')}</p>'''),
+ unit('상태 공간 트리 (State-Space Tree, SST)', f'''<p>recursive call tree 에서 node 하나 = 지금까지 정한 상태 = {hl('상태 (state)')}<br>이 tree 를 {hl('SST')} 라 부른다.{fn('주의', '용어를 외우라는 것이 아니라 지식으로 알려 주신 것 (교수님).')}</p>
+ <p>판서는 4 × 4 미로로 설명 — 2장 「상태 공간 트리 (State-Space Tree) — 4 × 4 미로」 그림과 같은 미로<br>(2, 0) 처럼 갈 수 없는 branch 를 판단하는 것이 한계함수.</p>'''),
 ]))
 
 # 6 ──────────────────────────────
