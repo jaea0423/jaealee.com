@@ -256,6 +256,34 @@ def ss_tree():
                                 nd('S = 7', '✕', 'ok', [nd('S = 0', '○', 'ans')])]),
         nd('', '✕', 'todo')])
 FIG_SS = fig_sst(ss_tree(), DY=74, levels=['8', '6', '7'], title='Subset Sum SST')
+def ss2_tree():
+    """subsetsum2 — 뒤에서부터 A[2] = 7, A[1] = 6, A[0] = 8 (첫 True 에서 멈춤, subsetsum1 그림과 같은 기준)"""
+    def nd(lab, e, st='ok', ch=()): return [lab, e, st, list(ch)]
+    return nd('S = 15', '', 'ok', [
+        nd('S = 8', '○', 'ok', [nd('S = 2', '○', 'ok', [nd('S = −6', '○', 'x'), nd('S = 2', '✕', 'x')]),
+                                nd('S = 8', '✕', 'ok', [nd('S = 0', '○', 'ans')])]),
+        nd('', '✕', 'todo')])
+assert 15 - 7 - 6 - 8 == -6 and 15 - 7 - 8 == 0
+FIG_SS2 = fig_sst(ss2_tree(), DY=74, levels=['7', '6', '8'], title='subsetsum2 SST')
+def sol_tree():
+    """subsetsum_sol — subsetsum1 과 같은 순서, 아래 줄 = return 값. 포함 case 가 성공하면 제외 case 는 안 봄"""
+    def nd(lab, e, st, ret, ch=()): return [lab, e, st, list(ch), ret]
+    return nd('S = 15', '', 'ok', 'return [8, 7]', [
+        nd('S = 7', '○', 'ok', 'return [7]', [nd('S = 1', '○', 'ok', 'return None', [nd('S = −6', '○', 'x', 'None'), nd('S = 1', '✕', 'x', 'None')]),
+                                             nd('S = 7', '✕', 'ok', 'return [7]', [nd('S = 0', '○', 'ans', 'return [ ]')])]),
+        ['', '✕', 'todo', []]])
+FIG_SOL = fig_sst(sol_tree(), DY=84, levels=['8', '6', '7'], title='subsetsum_sol SST')
+def sol2_tree():
+    """subsetsum_sol2 — X[k] = 1 먼저, 0 나중. 끝 (k == n) 까지 가서 합 확인, 멈추지 않음"""
+    A3 = [8, 6, 7]
+    def go(X):
+        lab = '[' + ','.join(map(str, X)) + ']' if X else '[ ]'
+        if len(X) == 3:
+            t = sum(a for a, x in zip(A3, X) if x)
+            return [lab, str(X[-1]), 'ans' if t == 15 else 'x', [], f'합 {t}']
+        return [lab, str(X[-1]) if X else '', 'ok', [go(X + [1]), go(X + [0])]]
+    return go([])
+FIG_SOL2 = fig_sst(sol2_tree(), DY=78, levels=['8', '6', '7'], title='subsetsum_sol2 SST')
 def ks_tree():
     """0/1 knapsack 판서 example — 왼쪽 = 넣음 (1), 오른쪽 = 안 넣음 (0)"""
     return ['[ ]', '', 'ok', [
@@ -475,8 +503,8 @@ def subsetsum1(A, S):
     with = subsetsum1(B, S - z)       # 포함 case: S 가 z 만큼 줄어듦
     without = subsetsum1(B, S)        # 제외 case: S 는 그대로
     return with or without            # 두 case 중 하나만 True 여도 True return""")}
- <p>with, without = z 를 포함한 / 제외한 case 의 결과.{fn('보충', 'with 는 python keyword 라 실제 python 코드에서는 변수 이름으로 쓸 수 없다 (ex) with_z). pseudocode 로는 상관없다.')}</p>'''),
- unit('상태 공간 트리 (State-Space Tree) — A = [8, 6, 7], S = 15', f'''<figure>{FIG_SS}<figcaption>node = 남은 목표 S, branch = 오른쪽에 적힌 element 를 포함 (○) 할지 제외 (✕) 할지{fn('보충', '교수님 설명대로 첫 True 에서 멈췄다. 위 코드는 with 와 without 을 둘 다 계산한 뒤 or 하므로 실제로는 나머지도 돈다. return subsetsum1(B, S − z) or subsetsum1(B, S) 로 쓰면 첫 True 에서 멈춘다.')}</figcaption></figure>'''),
+ <p>with, without = z 를 포함한 / 제외한 case 의 결과.{fn('보충', 'with 는 python keyword 라 실제 python 코드에서는 변수 이름으로 쓸 수 없다 (ex) with_z). pseudocode 로는 상관없다.')}</p>
+ <p style="margin-top:3mm"><b>상태 공간 트리 (State-Space Tree) — A = [8, 6, 7], S = 15</b></p><figure>{FIG_SS}<figcaption>node = 남은 목표 S, branch = 오른쪽에 적힌 element 를 포함 (○) 할지 제외 (✕) 할지{fn('보충', '교수님 설명대로 첫 True 에서 멈췄다. 위 코드는 with 와 without 을 둘 다 계산한 뒤 or 하므로 실제로는 나머지도 돈다. return subsetsum1(B, S − z) or subsetsum1(B, S) 로 쓰면 첫 True 에서 멈춘다.')}</figcaption></figure>'''),
  unit('subsetsum2(A, i, S) — 남은 element 를 index i 로', f'''<p>첫 call: <code>subsetsum2(A, len(A) - 1, S)</code></p>{code('pseudocode', 'subsetsum2(A, i, S)', """
 # subsetsum1 과 같은 일 — list 를 자르지 않고 index i 만 줄임 (A[0] ~ A[i] 가 남은 element)
 def subsetsum2(A, i, S):
@@ -488,7 +516,8 @@ def subsetsum2(A, i, S):
         with = subsetsum2(A, i - 1, S - A[i])     # 포함 case: S 가 A[i] 만큼 줄어듦
         without = subsetsum2(A, i - 1, S)         # 제외 case: S 는 그대로
         return with or without        # 두 case 중 하나만 True 여도 True return""")}
- <p>subsetsum1 과 하는 일은 같고, list 를 잘라 넘기는 대신 {hl('index i 하나만 줄여')} 넘긴다<br>→ 인자가 (i, S) 두 숫자라서 점화식 · DP table 로 옮길 수 있다.{fn('보충', '필기의 질문 "저번 코드랑 뭐가 다른지" 에 대한 답.')}</p>'''),
+ <p>subsetsum1 과 하는 일은 같고, list 를 잘라 넘기는 대신 {hl('index i 하나만 줄여')} 넘긴다<br>→ 인자가 (i, S) 두 숫자라서 점화식 · DP table 로 옮길 수 있다.{fn('보충', '필기의 질문 "저번 코드랑 뭐가 다른지" 에 대한 답.')}</p>
+ <p style="margin-top:3mm"><b>상태 공간 트리 (State-Space Tree)</b></p><figure>{FIG_SS2}<figcaption>subsetsum1 과 같은 방식이지만 뒤에서부터 (7 → 6 → 8) 보므로 tree 모양이 달라진다</figcaption></figure>'''),
  unit('점화식 → DP table', f'''<div class="eq">DP[{v('i')}][{v('s')}] = <span style="display:inline-block;text-align:center;vertical-align:top">DP[{v('i')} − 1][{v('s')} − A[{v('i')}]]<br><span style="font-size:.72em;color:var(--ink-2)">A[{v('i')}] 포함 case</span></span> or <span style="display:inline-block;text-align:center;vertical-align:top">DP[{v('i')} − 1][{v('s')}]<br><span style="font-size:.72em;color:var(--ink-2)">A[{v('i')}] 제외 case</span></span></div>
  <ul class="dot"><li>DP[{v('i')}][{v('s')}] = A[0] ~ A[{v('i')}] 로 {hl('합 s 를 만들 수 있으면 T')}, 없으면 F</li></ul>
  {DP_TABLE}
@@ -501,32 +530,35 @@ def subsetsum2(A, i, S):
 # subsetsum1 과 같은 방식 — True / False 대신 solution subset 하나를 return (없으면 None)
 def subsetsum_sol(A, S):
     if S == 0:                   # 목표 합이 됐다면
-        return []                # 빈 list 를 return → 위에서 element 를 앞에 붙여 감
+        return []                # 빈 list 를 return → 아래 return [z] + result 에서 [z] 와 합쳐짐
     if S < 0 or len(A) == 0:     # 목표 합보다 넘쳤거나 남은 element 가 없음
-        return None              # 이 쪽으로는 solution 없음
+        return None
     z = A[0]                     # 0번째와 나머지로 element 를 분할
     B = A[1:]
-    result = subsetsum_sol(B, S - z)     # 포함 case: z 를 넣고 나머지로 S − z 를 만들어 봄
+    result = subsetsum_sol(B, S - z)     # 포함 case 시도: z 를 넣고 나머지로 S − z 를 만들어 봄
     if result is not None:               # 포함 case 성공이면
         return [z] + result              # z 를 앞에 붙여 return
-    return subsetsum_sol(B, S)           # 실패면 제외 case: z 를 빼고 S 를 그대로""")}
- <p>z = 이번에 넣을지 정할 element, B = 나머지 element (recursive call 에 넘기려고 나눈 것).{fn('판서 정정', '필기의 result [Z] + result 는 return [z] + result (return 과 + 빠짐). 대문자 Z 는 element 하나라 소문자 z 로.')}</p>'''),
+    return subsetsum_sol(B, S)           # 실패면 제외 case: S 를 그대로""")}
+
+ <p style="margin-top:3mm"><b>상태 공간 트리 (State-Space Tree)</b></p><figure>{FIG_SOL}<figcaption>아래 줄 = return 값. 포함 case 가 성공하면 제외 case 는 보지 않는다 (코드도 실제로 멈춤){fn('판서 정정', '필기의 result [Z] + result 는 return [z] + result (return 과 + 빠짐). 대문자 Z 는 element 하나라 소문자 z 로.')}</figcaption></figure>'''),
  unit('subsetsum_sol2(k) — solution 을 모두 출력', f'''<p>{X} = element 마다 넣으면 1, 안 넣으면 0. 첫 call: <code>subsetsum_sol2(0)</code><br><br>ex) [1, 0, 1, 0, 0, 0, 0] = {{8, 7}}, [0, 0, 0, 1, 0, 1, 0] = {{5, 10}}</p>
  {code('pseudocode', 'subsetsum_sol2(k)', """
+# 하나 찾고 멈추지 않고 모두 출력 — X 를 끝까지 (1 / 0) 다 정한 뒤 합을 확인
 def subsetsum_sol2(k):
-    if k == n:                       # X 를 다 정함
+    if k == n:                       # 모든 element 를 거쳤다면
         current_sum = 0
-        for i in range(n):
+        for i in range(n):           # 넣기로 한 (X[i] == 1) element 의 합
             if X[i] == 1:
                 current_sum += A[i]
-        if current_sum == S:
-            print(X)
-        return
-    X[k] = 1                         # A[k] 넣고
-    subsetsum_sol2(k + 1)
-    X[k] = 0                         # A[k] 빼고
-    subsetsum_sol2(k + 1)""")}
- <p>{v('k')} == {n_} 이면 넣기로 한 element 의 합을 구해 S 와 같을 때 출력하고 돌아간다.{fn('판서 정정', '필기의 if i in range(n) 은 for, print X 는 print(X), k == n 일 때 return 이 빠져 있었다 (없으면 X[n] 을 건드림).')}</p>'''),
+        if current_sum == S:         # 목표 합이 됐다면
+            print(X)                 # 이 X 를 출력
+        return                       # 돌아가서 다른 X 도 계속 찾음
+    X[k] = 1                         # 포함 case: A[k] 를 넣고
+    subsetsum_sol2(k + 1)            # 다음 element 로 recursive call
+    X[k] = 0                         # 제외 case: A[k] 를 빼고
+    subsetsum_sol2(k + 1)            # 다음 element 로 recursive call""")}
+ <p>{v('k')} == {n_} 이면 넣기로 한 element 의 합을 구해 S 와 같을 때 출력하고 돌아간다.{fn('판서 정정', '필기의 if i in range(n) 은 for, print X 는 print(X), k == n 일 때 return 이 빠져 있었다 (없으면 X[n] 을 건드림).')}</p>
+ <p style="margin-top:3mm"><b>상태 공간 트리 (State-Space Tree) — A = [8, 6, 7], S = 15</b></p><figure>{FIG_SOL2}<figcaption>branch 1 = 넣음, 0 = 안 넣음. 아래 줄 = 넣은 element 의 합. 합을 끝에서만 보므로 2<sup>3</sup> = 8 개를 모두 확인</figcaption></figure>'''),
  unit('더 효율적으로 — sort + 가지치기', f'''<p>{v('A')} 를 {hl('ascending order 로 sort')}: [3, 5, 6, 7, 8, 9, 10]<br>3 ○ 5 ✕ 6 ○ 에서 7 을 넣으면 15 를 넘음 → ascending order 이므로 그 뒤도 볼 필요 없음.</p>
  {code('pseudocode', 'subsetsum_sol2(k) 의 넣는 부분 교체', """
     if current_sum + A[k] <= S:      # 넣어도 S 를 넘지 않을 때만
