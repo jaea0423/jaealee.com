@@ -284,6 +284,30 @@ def sol2_tree():
         return [lab, str(X[-1]) if X else '', 'ok', [go(X + [1]), go(X + [0])]]
     return go([])
 FIG_SOL2 = fig_sst(sol2_tree(), DY=78, levels=['8', '6', '7'], title='subsetsum_sol2 SST')
+def code_diff(lang, title, rows):
+    """rows = [(줄, 'dim' | 'new')] — 그대로인 줄은 흐리게, 바뀐 줄은 형광 배경"""
+    out = []
+    for line, kind in rows:
+        if '#' in line: c, cm = line.split('#', 1); t = H.escape(c) + '<span class="cm">#' + H.escape(cm) + '</span>'
+        else: t = H.escape(line)
+        st = 'opacity:.38' if kind == 'dim' else 'background:var(--hl);display:inline-block;width:100%'
+        out.append(f'<span style="{st}">{t}</span>')
+    return f'<div class="code"><div class="ch"><span class="lang">{lang}</span><span>{title}</span></div><pre>{chr(10).join(out)}</pre></div>'
+PRUNE_CODE = code_diff('pseudocode', 'subsetsum_sol2(k) — 가지치기', [
+    ('def subsetsum_sol2(k):', 'dim'),
+    ('    if k == n:', 'dim'),
+    ('        current_sum = 0', 'dim'),
+    ('        for i in range(n):', 'dim'),
+    ('            if X[i] == 1:', 'dim'),
+    ('                current_sum += A[i]', 'dim'),
+    ('        if current_sum == S:', 'dim'),
+    ('            print(X)', 'dim'),
+    ('        return', 'dim'),
+    ('    if current_sum + A[k] <= S:      # 바뀐 부분: 포함해도 S 를 넘지 않을 때만', 'new'),
+    ('        X[k] = 1                     # 포함 case', 'new'),
+    ('        subsetsum_sol2(k + 1)', 'new'),
+    ('    X[k] = 0', 'dim'),
+    ('    subsetsum_sol2(k + 1)', 'dim')])
 def ks_tree():
     """0/1 knapsack 판서 example — 왼쪽 = 넣음 (1), 오른쪽 = 안 넣음 (0)"""
     return ['[ ]', '', 'ok', [
@@ -491,7 +515,7 @@ CH.append(('4', 'example 3 : Subset Sum', '11주차 1차시 ~ 12주차 1차시',
  <dt>output</dt><dd style="padding-top:0;padding-bottom:0"><table class="t" style="margin:0"><colgroup><col style="width:38%"><col style="width:62%"></colgroup><tbody><tr><td>subsetsum1, subsetsum2</td><td>존재하면 True, 없으면 False</td></tr><tr><td>subsetsum_sol</td><td>solution subset 하나 (없으면 None)</td></tr><tr><td style=\"border-bottom:0\">subsetsum_sol2</td><td style=\"border-bottom:0\">solution 을 모두 출력 (없으면 아무것도 출력 안 함)</td></tr></tbody></table></dd>
  <dt>example</dt><dd>input: <span style="display:inline-block;vertical-align:top">{v('A')} = {{8, 6, 7, 5, 3, 10, 9}}<br>{v('S')} = 15</span><br>output: subset 4개 — {{8, 7}}, {{7, 5, 3}}, {{5, 10}}, {{6, 9}}{fn('판서 정정', '필기의 A 는 {8, 6, 7, 5, 4, 10, 9} 였으나, 답 {7, 5, 3} 이 나오려면 4 가 아니라 3 이다 (12주차 1차시 판서로 확인).')}</dd></dl>
  <ul class="dot"><li>예전에 한 부분합 maximum (연속된 구간) 과 다름 — 순서 상관없고 연속되지 않아도 됨 → backtracking 으로 풀 수 있음</li>
- <li>element 마다 넣는다 / 안 넣는다 2가지 → subset 의 개수 {hl('2<sup>|A|</sup>')} 개를 하나씩 체크{fn('참고', 'element 하나마다 넣는다 / 안 넣는다 2가지를 고르고, 각 선택은 서로 영향을 주지 않는다 → 2 × 2 × … × 2 (|A| 번) = 2^|A|. ex) A 가 7개면 2^7 = 128 개 (공집합 포함).')}</li></ul>'''),
+ <li>element 마다 포함 / 제외 2가지 → subset 의 개수 {hl('2<sup>|A|</sup>')} 개를 하나씩 체크{fn('참고', 'element 하나마다 포함 / 제외 2가지를 고르고, 각 선택은 서로 영향을 주지 않는다 → 2 × 2 × … × 2 (|A| 번) = 2^|A|. ex) A 가 7개면 2^7 = 128 개 (공집합 포함).')}</li></ul>'''),
  unit('subsetsum1(A, S) — 있으면 True', f'''{code('pseudocode', 'subsetsum1(A, S)', """
 def subsetsum1(A, S):
     if S == 0:                    # 목표 합이 됐다면
@@ -512,7 +536,7 @@ def subsetsum2(A, i, S):
         return True
     elif S < 0 or i == -1:            # 목표 합보다 넘쳤거나 남은 element 가 없음
         return False
-    else:                             # 맨 뒤 A[i] 를 넣을지 말지
+    else:                             # 맨 뒤 A[i] 를 포함할지 제외할지
         with = subsetsum2(A, i - 1, S - A[i])     # 포함 case: S 가 A[i] 만큼 줄어듦
         without = subsetsum2(A, i - 1, S)         # 제외 case: S 는 그대로
         return with or without        # 두 case 중 하나만 True 여도 True return""")}
@@ -521,7 +545,7 @@ def subsetsum2(A, i, S):
  unit('점화식 → DP table', f'''<div class="eq">DP[{v('i')}][{v('s')}] = <span style="display:inline-block;text-align:center;vertical-align:top">DP[{v('i')} − 1][{v('s')} − A[{v('i')}]]<br><span style="font-size:.72em;color:var(--ink-2)">A[{v('i')}] 포함 case</span></span> or <span style="display:inline-block;text-align:center;vertical-align:top">DP[{v('i')} − 1][{v('s')}]<br><span style="font-size:.72em;color:var(--ink-2)">A[{v('i')}] 제외 case</span></span></div>
  <ul class="dot"><li>DP[{v('i')}][{v('s')}] = A[0] ~ A[{v('i')}] 로 {hl('합 s 를 만들 수 있으면 T')}, 없으면 F</li></ul>
  {DP_TABLE}
- <ul class="dot"><li>A = [8, 6, 7], S = 15{fn('보충', 's − A[i] 가 음수면 포함 case 는 없음 (F). s = 0 은 아무것도 안 넣으면 되므로 항상 T.')}</li>
+ <ul class="dot"><li>A = [8, 6, 7], S = 15{fn('보충', 's − A[i] 가 음수면 포함 case 는 없음 (F). s = 0 은 아무것도 포함하지 않으면 되므로 항상 T.')}</li>
  <li>table size = row {n_} × column ({v('S')} + 1)<br>cell 하나 = O(1){fn('보충', 'cell 하나를 채울 때 or 연산 한 번 (기본 연산).')}</li>
  <li>∴ {hl(f'{v("T")}({n_}) = O({n_}{v("S")})')}</li></ul>'''),
  unit('O(nS) 의 문제점', f'''<p>수행시간에 input 의 {hl('크기가 아니라 값')} ({v('S')}) 이 들어가면 비정상적으로 크게 유추될 수 있다 → 바람직하지 않음.{fn('보충', '이런 수행시간을 의사 다항 시간 (pseudo-polynomial time) 이라고 한다. S 를 나타내는 bit 수 log S 로 보면 S 는 그 지수이다.')}</p>
@@ -535,7 +559,7 @@ def subsetsum_sol(A, S):
         return None
     z = A[0]                     # 0번째와 나머지로 element 를 분할
     B = A[1:]
-    result = subsetsum_sol(B, S - z)     # 포함 case 시도: z 를 넣고 나머지로 S − z 를 만들어 봄
+    result = subsetsum_sol(B, S - z)     # 포함 case 시도: z 를 포함하고 나머지로 S − z 를 만들어 봄
     if result is not None:               # 포함 case 성공이면
         return [z] + result              # z 를 앞에 붙여 return
     return subsetsum_sol(B, S)           # 실패면 제외 case: S 를 그대로""")}
@@ -547,23 +571,19 @@ def subsetsum_sol(A, S):
 def subsetsum_sol2(k):
     if k == n:                       # 모든 element 를 거쳤다면
         current_sum = 0
-        for i in range(n):           # 넣기로 한 (X[i] == 1) element 의 합
-            if X[i] == 1:
+        for i in range(n):           # 포함한 element 의 합
+            if X[i] == 1:            # 포함이라면
                 current_sum += A[i]
         if current_sum == S:         # 목표 합이 됐다면
             print(X)                 # 이 X 를 출력
         return                       # 돌아가서 다른 X 도 계속 찾음
-    X[k] = 1                         # 포함 case: A[k] 를 넣고
+    X[k] = 1                         # 포함 case: A[k] 를 포함
     subsetsum_sol2(k + 1)            # 다음 element 로 recursive call
-    X[k] = 0                         # 제외 case: A[k] 를 빼고
+    X[k] = 0                         # 제외 case: A[k] 를 제외
     subsetsum_sol2(k + 1)            # 다음 element 로 recursive call""")}
- <p>{v('k')} == {n_} 이면 넣기로 한 element 의 합을 구해 S 와 같을 때 출력하고 돌아간다.{fn('판서 정정', '필기의 if i in range(n) 은 for, print X 는 print(X), k == n 일 때 return 이 빠져 있었다 (없으면 X[n] 을 건드림).')}</p>
- <p style="margin-top:3mm"><b>상태 공간 트리 (State-Space Tree) — A = [8, 6, 7], S = 15</b></p><figure>{FIG_SOL2}<figcaption>branch 1 = 넣음, 0 = 안 넣음. 아래 줄 = 넣은 element 의 합. 합을 끝에서만 보므로 2<sup>3</sup> = 8 개를 모두 확인</figcaption></figure>'''),
- unit('더 효율적으로 — sort + 가지치기', f'''<p>{v('A')} 를 {hl('ascending order 로 sort')}: [3, 5, 6, 7, 8, 9, 10]<br>3 ○ 5 ✕ 6 ○ 에서 7 을 넣으면 15 를 넘음 → ascending order 이므로 그 뒤도 볼 필요 없음.</p>
- {code('pseudocode', 'subsetsum_sol2(k) 의 넣는 부분 교체', """
-    if current_sum + A[k] <= S:      # 넣어도 S 를 넘지 않을 때만
-        X[k] = 1
-        subsetsum_sol2(k + 1)""")}
+ <p style="margin-top:3mm"><b>상태 공간 트리 (State-Space Tree) — A = [8, 6, 7], S = 15</b></p><figure>{FIG_SOL2}<figcaption>branch 1 = 포함, 0 = 제외. 합 = 포함한 element 의 합<br>합은 leaf node 에서만 보므로 2<sup>3</sup> = 8 개 모두 확인{fn('판서 정정', '필기의 if i in range(n) 은 for, print X 는 print(X), k == n 일 때 return 이 빠져 있었다 (없으면 X[n] 을 건드림).')}</figcaption></figure>'''),
+ unit('더 효율적으로 — sort + 가지치기', f'''<p>{v('A')} 를 {hl('ascending order 로 sort')}: [3, 5, 6, 7, 8, 9, 10]<br>3 ○, 5 ✕, 6 ○ 에서 7 을 포함하면 15 를 넘음 → ascending order 이므로 그 뒤도 볼 필요 없음.</p>
+ {PRUNE_CODE}
  <ul class="dot"><li>recursive call 수 {hl('255 → 93')}{fn('보충', '판서에 없던 수치 — 코드로 세어 확인. 교체한 줄의 current_sum 은 원래 코드에서 k == n 일 때만 계산된다. 실제로는 지금까지의 합을 인자로 넘겨야 한다: def subsetsum_sol2(k, current_sum) … subsetsum_sol2(k + 1, current_sum + A[k]).')}</li></ul>'''),
 ]))
 
@@ -594,7 +614,7 @@ CH.append(('6', 'example 4 : Knapsack', '12주차 2차시', [
  <dt>output</dt><dd>담을 수 있는 profit 합의 maximum</dd>
  <dt>example</dt><dd>input: <span style="display:inline-block;vertical-align:top">{v('K')} = 16<br>{v('S')} = [2, 5, 10, 5]<br>{v('P')} = [40, 30, 50, 10]</span>{fn('판서 정정', '필기의 K-=16 → K = 16.')}</dd></dl>
  {table(['condition', '내용'], [['1 (제약)', '선택한 item 의 size 합 ≤ K'], ['2 (목표)', '선택한 item 의 profit 합 maximum']], ['25%', '75%'])}'''),
- unit('두 종류', f'''{table(['', 'fractional knapsack', '0/1 knapsack'], [['뜻', 'item 을 쪼개 담을 수 있음 (일부만 넣어도 됨)', '넣거나 (1) 안 넣거나 (0), 쪼갤 수 없음'], ['ex)', 'size 2 · profit 40 → size 1 · profit 20 두 조각', '통째로만'], ['method', '가성비 greedy', 'backtracking']], ['16%', '42%', '42%'])}
+ unit('두 종류', f'''{table(['', 'fractional knapsack', '0/1 knapsack'], [['뜻', 'item 을 쪼개 담을 수 있음 (일부만 넣어도 됨)', '포함 (1) 하거나 제외 (0), 쪼갤 수 없음'], ['ex)', 'size 2 · profit 40 → size 1 · profit 20 두 조각', '통째로만'], ['method', '가성비 greedy', 'backtracking']], ['16%', '42%', '42%'])}
  <div class="eq">fractional optimal solution 의 profit ≥ 0/1 optimal solution 의 profit (항상)</div>
  <p>쪼개서 빈칸 없이 꽉꽉 채울 수 있기 때문.<br>→ {hl('이 사실이 0/1 을 푸는 algorithm 에서 상한으로 쓰인다')} (7장).</p>'''),
  unit('fractional — 가성비 greedy', f'''<div class="figrow"><figure>{FIG_FR}</figure><div>
@@ -617,17 +637,17 @@ ks_rows = [
 CH.append(('7', 'example 4 : 0/1 Knapsack backtracking', '12주차 2차시 ~ 13주차 1차시', [
  unit('', f'''<dl class="def"><dt>example</dt><dd>input: <span style="display:inline-block;vertical-align:top">{v('P')} = [15, 16, 6]<br>{v('S')} = [3, 4, 2]<br>{v('K')} = 5</span><br>가성비 5, 4, 3 (sort 되어 있지 않으면 먼저 sort)</dd>
  <dt>solution 형태</dt><dd>{X} = [_, _, _] → 2<sup>3</sup> = 8가지<br>item 4개면 2<sup>4</sup> = 16가지를 봐야 하는 것이 backtracking 의 단점</dd></dl>'''),
- unit('상태 공간 트리와 node v · p(v) · s(v)', f'''<p>{X} = [ ] 에서 시작, 왼쪽 branch {x_(0)} = 1 (넣음), 오른쪽 branch {x_(0)} = 0 (안 넣음). [1] 의 child 는 [1, 1], [1, 0] …</p><figure>{FIG_V}</figure>
+ unit('상태 공간 트리와 node v · p(v) · s(v)', f'''<p>{X} = [ ] 에서 시작, 왼쪽 branch {x_(0)} = 1 (포함), 오른쪽 branch {x_(0)} = 0 (제외). [1] 의 child 는 [1, 1], [1, 0] …</p><figure>{FIG_V}</figure>
  <p>v 에서 {x_(v('i'))} 를 정하고, v 의 두 child 아래에서 {x_(v('i') + ' + 1')} ~ {x_(v('n') + ' − 1')} 를 정한다.{fn('보충', 'v 를 root 로 하는 subtree 전체로 보면 X[i] 도 정하므로 i ~ n − 1.')}</p>'''),
  unit('한계함수 — MP 와 두 branch 의 상한', f'''<dl class="def"><dt>MP</dt><dd>maximum current profit — {hl('지금까지 찾은 solution 중 가장 큰 profit')}</dd>
  <dt>상한</dt><dd>그 branch 에서 얻을 수 있는 profit 의 maximum<br>= 남은 크기를 {hl('fractional 로 채운 값')} (0/1 ≤ fractional 이므로)</dd></dl>
  {table(['', '왼쪽 branch X[i] = 1', '오른쪽 branch X[i] = 0'], [['남은 크기', 'K − s(v) − S[i]', 'K − s(v)'], ['상한', 'p(v) + P[i] + fractional(i + 1, K − s(v) − S[i])', 'p(v) + fractional(i + 1, K − s(v))'], ['방문 안 함', '상한 ≤ MP', '상한 ≤ MP']], ['18%', '41%', '41%'])}
  <p>거르는 3가지</p>
- <ul class="dot"><li>(1) 이미 넘쳐서 들어갈 수 없는 branch</li><li>(2) 넣어도 되는데 굳이 안 넣는 branch (상한 ≤ MP)</li><li>(3) {hl('fractional 상한 ≤ MP')} — (3) 이 가장 중요{fn('보충', '(2) 와 (3) 은 같은 식 (오른쪽 상한 ≤ MP). (2) 는 남은 item 이 없어 fractional 부분이 0 인 경우.')}</li></ul>'''),
- unit('동작 (판서 example)', f'''<figure>{FIG_KSST}<figcaption>✕ = 거른 branch (아래 줄 = 거른 이유), branch 1 = 넣음 · 0 = 안 넣음</figcaption></figure>
+ <ul class="dot"><li>(1) 이미 넘쳐서 들어갈 수 없는 branch</li><li>(2) 포함해도 되는데 굳이 제외하는 branch (상한 ≤ MP)</li><li>(3) {hl('fractional 상한 ≤ MP')} — (3) 이 가장 중요{fn('보충', '(2) 와 (3) 은 같은 식 (오른쪽 상한 ≤ MP). (2) 는 남은 item 이 없어 fractional 부분이 0 인 경우.')}</li></ul>'''),
+ unit('동작 (판서 example)', f'''<figure>{FIG_KSST}<figcaption>✕ = 거른 branch (아래 줄 = 거른 이유), branch 1 = 포함 · 0 = 제외</figcaption></figure>
  {table(['^step', 'branch', '계산', 'judgment'], ks_rows, ['9%', '22%', '37%', '32%'])}
  <ul class="dot"><li>frac(a, b): a = 다음에 볼 item (i + 1), b = 남은 크기<br>ex) frac(1, 2) 는 item 1 (4, 16) 을 2 만큼 → 16 × {frac(2, 4)} = 8<br>frac(1, 5) 는 16 + item 2 반 (6 × {frac(1, 2)} = 3) = 19</li>
- <li>[1, 0] 의 s(v) 가 3 인 이유: fractional 은 상한을 본 것이지 실제로 넣은 것이 아님</li>
+ <li>[1, 0] 의 s(v) 가 3 인 이유: fractional 은 상한을 본 것이지 실제로 포함한 것이 아님</li>
  <li>19 는 찾은 solution 이 아니라 상한 — 쪼갠 값이라 0/1 로는 만들 수 없음</li>
  <li>결과 {hl('MP = 21, X = [1, 0, 1]')}{fn('확인 필요', '판서는 [1] 에서 MP 를 15 (지금 profit) 로 갱신했고, 아래 update_best 코드는 leaf · 꽉 찼을 때만 갱신한다 (그 경우 [1] 에서 MP = 0). 이 example 에서는 judgment 와 결과가 같다.')}</li></ul>'''),
  unit('frac_knapsack(i, size) — fractional 상한 B', f'''<p>B = item i ~ n − 1 을 남은 크기 size 에 fractional 로 채운 값 = 남은 item 으로 더 얻을 수 있는 profit 의 상한 (fractional).<br>변수: S[i] size, P[i] profit, K knapsack 크기, n item 수, size 남은 크기</p>{code('python', 'frac_knapsack(i, size)', """
@@ -666,7 +686,7 @@ def update_best(profit):              # MP 갱신
         best_X = X                    # 실제로는 X.copy()
 
 knapsack(0, K, 0)                     # 실행 → print(MP), print(best_X)""")}
- <ul class="dot"><li>{hl('X[i] = 0 부분은 if 밖')} — 넘쳐서 못 넣어도 안 넣는 branch 는 항상 검사한다{fn('판서 정정', '필기에서 X[i] = 0 부분이 if S[i] <= size 안쪽에 들여써져 있었다 → 그러면 넘칠 때 안 넣는 branch 까지 사라져 이 example 답이 21 이 아니라 6 이 된다 (코드로 확인). if 밖이어야 한다. 그 밖에 Trure → True, uupdate_best · proffit → update_best · profit.')}{fn('보충', 'best_X = X 는 같은 list 를 가리켜 나중에 바뀐다 → X.copy() (교수님: pseudocode 라 신경 쓰지 않아도 됨). 실제 python 에서는 global MP, best_X 와 시작 전 X = [0] * n, MP = 0 이 필요.')}</li></ul>'''),
+ <ul class="dot"><li>{hl('X[i] = 0 부분은 if 밖')} — 넘쳐서 포함할 수 없어도 제외 branch 는 항상 검사한다{fn('판서 정정', '필기에서 X[i] = 0 부분이 if S[i] <= size 안쪽에 들여써져 있었다 → 그러면 넘칠 때 안 넣는 branch 까지 사라져 이 example 답이 21 이 아니라 6 이 된다 (코드로 확인). if 밖이어야 한다. 그 밖에 Trure → True, uupdate_best · proffit → update_best · profit.')}{fn('보충', 'best_X = X 는 같은 list 를 가리켜 나중에 바뀐다 → X.copy() (교수님: pseudocode 라 신경 쓰지 않아도 됨). 실제 python 에서는 global MP, best_X 와 시작 전 X = [0] * n, MP = 0 이 필요.')}</li></ul>'''),
 ]))
 
 build(OUT, title='Backtracking 개념노트', run='알고리즘 - 개념노트 - Backtracking',
