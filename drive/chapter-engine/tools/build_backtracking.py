@@ -252,10 +252,10 @@ def ss_tree():
     """subsetsum1 (A = [8, 6, 7], S = 15) — 교수님 설명 순서, 첫 True 에서 멈춤"""
     def nd(lab, e, st='ok', ch=()): return [lab, e, st, list(ch)]
     return nd('S = 15', '', 'ok', [
-        nd('S = 7', '8 ○', 'ok', [nd('S = 1', '6 ○', 'ok', [nd('S = −6', '7 ○', 'x'), nd('S = 1', '7 ✕', 'x')]),
-                                  nd('S = 7', '6 ✕', 'ok', [nd('S = 0', '7 ○', 'ans')])]),
-        nd('', '8 ✕ (보류)', 'todo')])
-FIG_SS = fig_sst(ss_tree(), DY=74, title='Subset Sum SST')
+        nd('S = 7', '○', 'ok', [nd('S = 1', '○', 'ok', [nd('S = −6', '○', 'x'), nd('S = 1', '✕', 'x')]),
+                                nd('S = 7', '✕', 'ok', [nd('S = 0', '○', 'ans')])]),
+        nd('', '✕', 'todo')])
+FIG_SS = fig_sst(ss_tree(), DY=74, levels=['8', '6', '7'], title='Subset Sum SST')
 def ks_tree():
     """0/1 knapsack 판서 example — 왼쪽 = 넣음 (1), 오른쪽 = 안 넣음 (0)"""
     return ['[ ]', '', 'ok', [
@@ -439,27 +439,24 @@ def is_safe(k, c):
 dp_rows = [[f'{i} ({DP_A[i]})'] + ['T' if DP[i][s] else '' for s in range(16)] for i in range(3)]
 CH.append(('4', 'example 3 : Subset Sum', '11주차 1차시 ~ 12주차 1차시', [
  unit('', f'''<dl class="def"><dt>problem</dt><dd>set {v('A')} 의 subset 중 {hl('element 의 합이 S 가 되는 subset')} 이 존재하는지 (혹은 그 subset 이 무엇인지)</dd>
- <dt>input</dt><dd>양의 정수 set {v('A')}<br>목표 합 {v('S')}</dd>
- <dt>output</dt><dd>존재하면 True, 없으면 False (subsetsum_sol 은 그 subset)</dd>
+ <dt>input</dt><dd>set {v('A')} (단, 양의 정수)<br>목표 합 {v('S')}</dd>
+ <dt>output</dt><dd>subsetsum1, subsetsum2: 존재하면 True, 없으면 False<br>subsetsum_sol: solution subset 하나 (없으면 None)<br>subsetsum_sol2: solution 을 모두 출력</dd>
  <dt>example</dt><dd>input: <span style="display:inline-block;vertical-align:top">{v('A')} = {{8, 6, 7, 5, 3, 10, 9}}<br>{v('S')} = 15</span><br>output: subset 4개 — {{8, 7}}, {{7, 5, 3}}, {{5, 10}}, {{6, 9}}{fn('판서 정정', '필기의 A 는 {8, 6, 7, 5, 4, 10, 9} 였으나, 답 {7, 5, 3} 이 나오려면 4 가 아니라 3 이다 (12주차 1차시 판서로 확인).')}</dd></dl>
  <ul class="dot"><li>예전에 한 부분합 maximum (연속된 구간) 과 다름 — 순서 상관없고 연속되지 않아도 됨 → backtracking 으로 풀 수 있음</li>
- <li>element 마다 넣는다 / 안 넣는다 2가지 → subset 의 개수 {hl('2<sup>|A|</sup>')} 개를 하나씩 체크</li></ul>'''),
+ <li>element 마다 넣는다 / 안 넣는다 2가지 → subset 의 개수 {hl('2<sup>|A|</sup>')} 개를 하나씩 체크{fn('참고', 'element 하나마다 넣는다 / 안 넣는다 2가지를 고르고, 각 선택은 서로 영향을 주지 않는다 → 2 × 2 × … × 2 (|A| 번) = 2^|A|. ex) A 가 7개면 2^7 = 128 개 (공집합 포함).')}</li></ul>'''),
  unit('subsetsum1(A, S) — 있으면 True', f'''{code('pseudocode', 'subsetsum1(A, S)', """
 def subsetsum1(A, S):
-    if S == 0:                    # 딱 맞게 떨어짐
+    if S == 0:                    # 목표 합이 됐다면
         return True
-    if S < 0 or len(A) == 0:      # 넘쳤거나 더 가져올 element 가 없음
+    if S < 0 or len(A) == 0:      # 목표 합보다 넘쳤거나 더 가져올 element 가 없음
         return False
-    z = A[0]                      # 0번째 element 를 넣을지 말지
+    z = A[0]                      # 0번째와 나머지로 element 를 분할
     B = A[1:]
-    with_z = subsetsum1(B, S - z)     # 포함: S 가 z 만큼 줄어듦
-    without_z = subsetsum1(B, S)      # 제외: S 는 그대로
-    return with_z or without_z        # 하나만 True 여도 True""")}
- <p>필기의 with, without 은 python 예약어 (with) 와 겹쳐 이름을 바꿨다.{fn('보충', 'with 는 python keyword 라 실제 코드에서는 변수 이름으로 쓸 수 없다. pseudocode 로는 의미가 같다.')}</p>'''),
- unit('상태 공간 트리 (State-Space Tree) — A = [8, 6, 7], S = 15', f'''<figure>{FIG_SS}<figcaption>node = 남은 목표 S, branch 8 ○ = 8 을 넣음, 8 ✕ = 안 넣음, 끝에 상자가 없는 branch = 보류 (탐색 안 함)</figcaption></figure>
- <ul class="dot"><li>8 ○ → S = 7 → 6 ○ → S = 1 → 7 ○ 이면 S = −6 (가망 없음) → backtrack<br>→ 7 ✕ 이면 S = 1 인데 element 가 없음 → backtrack</li>
- <li>S = 7 로 돌아가 6 ✕ → S = 7 → 7 ○ → {hl('S = 0 → True')}, 더 backtracking 할 필요 없음{fn('보충', '교수님 설명대로 첫 True 에서 멈췄다. 위 코드는 with 와 without 을 둘 다 계산한 뒤 or 하므로 실제로는 나머지도 돈다. return subsetsum1(B, S − z) or subsetsum1(B, S) 로 쓰면 첫 True 에서 멈춘다.')}</li>
- <li>root 의 8 ✕ 쪽 (S = 15) 은 선택한 쪽을 타고 가다 backtracking 할 것이므로 보류</li></ul>'''),
+    with = subsetsum1(B, S - z)       # 포함 case: S 가 z 만큼 줄어듦
+    without = subsetsum1(B, S)        # 제외 case: S 는 그대로
+    return with or without            # 두 case 중 하나만 True 여도 True return""")}
+ <p>with, without = z 를 포함한 / 제외한 case 의 결과.{fn('보충', 'with 는 python keyword 라 실제 python 코드에서는 변수 이름으로 쓸 수 없다 (ex) with_z). pseudocode 로는 상관없다.')}</p>'''),
+ unit('상태 공간 트리 (State-Space Tree) — A = [8, 6, 7], S = 15', f'''<figure>{FIG_SS}<figcaption>node = 남은 목표 S, branch = 오른쪽에 적힌 element 를 포함 (○) 할지 제외 (✕) 할지{fn('보충', '교수님 설명대로 첫 True 에서 멈췄다. 위 코드는 with 와 without 을 둘 다 계산한 뒤 or 하므로 실제로는 나머지도 돈다. return subsetsum1(B, S − z) or subsetsum1(B, S) 로 쓰면 첫 True 에서 멈춘다.')}</figcaption></figure>'''),
  unit('subsetsum2(A, i, S) — 남은 element 를 index i 로', f'''<p>첫 call: <code>subsetsum2(A, len(A) - 1, S)</code></p>{code('pseudocode', 'subsetsum2(A, i, S)', """
 def subsetsum2(A, i, S):
     if S == 0:
@@ -467,9 +464,9 @@ def subsetsum2(A, i, S):
     elif S < 0 or i == -1:
         return False
     else:                             # A[i] 를 넣을지 말지
-        with_i = subsetsum2(A, i - 1, S - A[i])
-        without_i = subsetsum2(A, i - 1, S)
-        return with_i or without_i""")}
+        with = subsetsum2(A, i - 1, S - A[i])
+        without = subsetsum2(A, i - 1, S)
+        return with or without""")}
  <p>{{A[0], …, A[i]}} 중 합이 S 인 subset 이 있는가 — subsetsum1 과 하는 일은 같고, list 를 잘라 넘기는 대신 {hl('index i 하나만 줄여')} 넘긴다<br>→ 인자가 (i, S) 두 숫자라서 점화식 · DP table 로 옮길 수 있다.{fn('보충', '필기의 질문 "저번 코드랑 뭐가 다른지" 에 대한 답.')}</p>'''),
  unit('점화식 → DP table', f'''<div class="eq">DP[{v('i')}][{v('S')}] = DP[{v('i')} − 1][{v('S')} − A[{v('i')}]] or DP[{v('i')} − 1][{v('S')}]</div>
  <p>DP[{v('i')}][{v('S')}] = A[0] ~ A[{v('i')}] 로 합 {v('S')} 를 만들 수 있으면 True. 원하는 값은 마지막 칸 DP[{n_} − 1][{v('S')}].</p>
