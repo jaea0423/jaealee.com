@@ -214,7 +214,7 @@ def maze_sst(G):
             nd[3].append(['', l, 'todo', []] if found[0] else go(x + dx, y + dy, l))
         return nd
     return go(0, 0, '')
-def queens_sst(n, prefix=(), only=None):
+def queens_sst(n, prefix=(), only=None, first_only=False):
     """nqueens 순서 그대로: column 0 ~ n−1, is_safe 실패는 ✕, 첫 정답 이후는 상자 없이.
     only = {깊이 1 의 column: 'full' | 'more'} 로 그림을 나눠 그림"""
     found = [False]
@@ -222,12 +222,14 @@ def queens_sst(n, prefix=(), only=None):
     safe = lambda X, c: all(X[i] != c and abs(X[i] - c) != abs(i - len(X)) for i in range(len(X)))
     def go(X, e):
         nd = [lab(X), e, 'ok', []]
-        if len(X) == n: nd[2] = 'ans'; found[0] = True; return nd
+        if len(X) == n: nd[2] = 'ans'; found[0] = first_only; return nd
         for c in range(n):
             Y = list(X) + [c]
             if found[0]: nd[3].append(['', str(c), 'todo', []])
             elif not safe(X, c): nd[3].append([lab(Y), str(c), 'x', []])
-            elif only is not None and len(X) == len(prefix) and only.get(c) == 'more': nd[3].append([lab(Y), str(c), 'more', []]); simulate(Y)
+            elif only is not None and len(X) == len(prefix) and only.get(c) == 'more':
+                nd[3].append([lab(Y), str(c), 'more', []])
+                if first_only: simulate(Y)
             elif only is not None and len(X) == len(prefix) and c not in only: nd[3].append(['', str(c), 'todo', []])
             else: nd[3].append(go(Y, str(c)))
         return nd
@@ -240,9 +242,12 @@ def queens_sst(n, prefix=(), only=None):
 SST4 = maze_sst(G4); SST5 = maze_sst(G5)
 FIG_SST4 = fig_sst(SST4, DY=66, title='4 × 4 미로 SST')
 FIG_SST5 = fig_sst(SST5, DY=56, title='5 × 5 미로 SST')
-QA = queens_sst(4, (), {0: 'full', 1: 'more'}); QB = queens_sst(4, (1,), None)
+# nqueens 는 print 후에도 계속 돌므로 끝까지 (정답 2개)
+QA = queens_sst(4, (), {0: 'full', 1: 'more', 2: 'more', 3: 'more'}); QB = queens_sst(4, (1,)); QC = queens_sst(4, (2,)); QD = queens_sst(4, (3,))
 FIG_QA = fig_sst(QA, DY=82, fs=12, levels=['X[0]', 'X[1]', 'X[2]', 'X[3]'], title='4-Queens SST — X[0] = 0')
 FIG_QB = fig_sst(QB, DY=82, fs=12, levels=['X[1]', 'X[2]', 'X[3]'], title='4-Queens SST — X[0] = 1')
+FIG_QC = fig_sst(QC, DY=82, fs=12, levels=['X[1]', 'X[2]', 'X[3]'], title='4-Queens SST — X[0] = 2')
+FIG_QD = fig_sst(QD, DY=82, fs=12, levels=['X[1]', 'X[2]', 'X[3]'], title='4-Queens SST — X[0] = 3')
 def ss_tree():
     """subsetsum1 (A = [8, 6, 7], S = 15) — 교수님 설명 순서, 첫 True 에서 멈춤"""
     def nd(lab, e, st='ok', ch=()): return [lab, e, st, list(ch)]
@@ -422,9 +427,12 @@ def is_safe(k, c):
  <li>abs(x) = x 의 절댓값 |x| 을 return 하는 python 함수{fn('보충', 'ex) abs(−3) = 3, abs(3) = 3. abs(X[i] − c) = |X[i] − c|.')}</li>
  <li>row 마다 queen 은 하나씩 놓으므로 row 충돌은 확인할 필요 없다</li>
  <li>for 가 끝나면 이 row 에는 더 놓을 곳이 없음 → 위 row 로 돌아감 = backtrack{fn('판서 정정', '필기의 N-queens(k) / Nqueens(k+1) / pueudocode 등 이름 · 오타는 nqueens 로 통일. for 줄의 "$ c" 는 콜론.')}</li></ul>'''),
- unit('상태 공간 트리 (State-Space Tree) — 4-Queens', f'''<figure>{FIG_QA}<figcaption>X[0] = 0 쪽 — 전부 실패. [1] 은 아래 그림에서 이어짐</figcaption></figure>
- <figure>{FIG_QB}<figcaption>X[0] = 1 쪽</figcaption></figure>
- <p>가장 먼저 발견한 정답 배치 {X} = [1, 3, 0, 2]<br>nqueens 는 print(X) 후에도 계속 돌아 [2, 0, 3, 1] 까지 출력하지만, 그림은 과제처럼 첫 정답까지만 그렸다.</p>'''),
+ unit('상태 공간 트리 (State-Space Tree) — 4-Queens', f'''<p>nqueens 는 print(X) 후에도 계속 돌기 때문에 SST 도 끝까지 그린다.</p>
+ <figure>{FIG_QA}<figcaption>X[0] = 0 쪽 — 전부 실패. [1], [2], [3] 은 아래 그림에서 이어짐</figcaption></figure>
+ <figure>{FIG_QB}<figcaption>X[0] = 1 쪽</figcaption></figure>'''),
+ unit('', f'''<figure>{FIG_QC}<figcaption>X[0] = 2 쪽</figcaption></figure>
+ <figure>{FIG_QD}<figcaption>X[0] = 3 쪽 — 전부 실패</figcaption></figure>
+ <p>출력되는 배치 (찾은 순서): {X} = {hl('[1, 3, 0, 2]')}, {hl('[2, 0, 3, 1]')}<br>X[0] = 2, 3 쪽은 X[0] = 1, 0 쪽과 좌우 대칭.</p>'''),
 ]))
 
 # 4 ──────────────────────────────
