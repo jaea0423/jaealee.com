@@ -97,7 +97,7 @@ def fig_board(X, W=300, title=''):
     o.append('</svg>'); return ''.join(o)
 
 def fig_diag():
-    W, C = 680, 46; o = [f'<svg viewBox="0 0 {W} 296" role="img"><title>대각선 판정</title>']
+    W, C = 680, 46; o = [f'<svg viewBox="0 0 {W} 296" role="img" style="max-width:128mm;display:block;margin:0 auto"><title>대각선 판정</title>']
     x0, y0 = 40, 30
     for r in range(5):
         for c in range(5):
@@ -307,22 +307,24 @@ CH.append(('3', 'example 2 : N-Queens', '11주차 1차시', [
  <li><b>is_safe(k, c)</b>: row k, column c 에 놓아도 위쪽 queen 들과 충돌 (같은 column · diagonal) 이 없는지 확인</li>
  <li>첫 call: <code>nqueens(0)</code></li></ul>{code('pseudocode', 'nqueens(k) · is_safe(k, c)', """
 def nqueens(k):
-    if k == N:                  # row 0 ~ N-1 에 모두 놓았다면
-        print(X)                # 배치 하나 완성 → 출력
+    if k == N:                  # 모든 row 를 거쳤다면
+        print(X)                # 완성된 배치 하나 출력
         return
-    for c in range(N):          # row k 의 column 0 ~ N-1 을 차례로 시도
+    for c in range(N):          # row k 에서 모든 column (c) 을 반복
         if is_safe(k, c):       # 놓아도 충돌이 없으면
             X[k] = c
-            nqueens(k + 1)      # 다음 row 로
+            nqueens(k + 1)      # 다음 row 로 recursive call
 
 def is_safe(k, c):
-    for i in range(k):          # 이미 놓은 row 0 ~ k-1 의 queen 과 비교
+    for i in range(k):          # queen 이 놓여 있는 모든 row (0 ~ k-1) 에서 반복
         if X[i] == c:           # 같은 column
             return False
         if abs(X[i] - c) == abs(i - k):   # 같은 diagonal (밑변 = 높이)
             return False
     return True                 # 충돌 없음""")}
- <ul class="dot"><li>row 마다 queen 을 하나씩 놓으므로 같은 row 는 처음부터 생기지 않는다</li>
+ <ul class="dot"><li>print(X) 는 한 번에 배치 하나를 출력하지만, return 후 앞 row 의 for 가 다른 column 을 계속 시도하므로 {hl('모든 배치가 차례로 출력')}된다</li>
+ <li>abs(x) = x 의 절댓값 |x| 을 return 하는 python 함수{fn('보충', 'ex) abs(−3) = 3, abs(3) = 3. abs(X[i] − c) = |X[i] − c|.')}</li>
+ <li>row 마다 queen 을 하나씩 놓으므로 같은 row 는 처음부터 생기지 않는다</li>
  <li>for 가 끝나면 이 row 에는 더 놓을 곳이 없음 → 위 row 로 돌아감 = backtrack{fn('판서 정정', '필기의 N-queens(k) / Nqueens(k+1) / pueudocode 등 이름 · 오타는 nqueens 로 통일. for 줄의 "$ c" 는 콜론.')}</li></ul>'''),
 ]))
 
