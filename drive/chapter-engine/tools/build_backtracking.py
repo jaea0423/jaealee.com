@@ -298,6 +298,8 @@ def prune_tree():
         return [lab, e, 'ok', ch, f'합 {t}']
     t = go([], 0); return t, pruned
 PRUNE_TREE, PRUNED = prune_tree(); assert PRUNED == [[1, 1, 1]]
+def _calls(nd): return (0 if nd[2] == 'x' and nd[4].endswith('> 15') else 1) + sum(_calls(c) for c in nd[3])
+assert _calls(PRUNE_TREE) == 14   # 가지치기 없으면 1 + 2 + 4 + 8 = 15
 FIG_PRUNE = fig_sst(PRUNE_TREE, DY=78, levels=['6', '7', '8'], title='가지치기 SST')
 def code_diff(lang, title, rows):
     """rows = [(줄, 'dim' | 'new')] — 그대로인 줄은 흐리게, 바뀐 줄은 형광 배경"""
@@ -599,7 +601,7 @@ def subsetsum_sol2(k):
  <p style="margin-top:3mm"><b>상태 공간 트리 (State-Space Tree) — A = [8, 6, 7], S = 15</b></p><figure>{FIG_SOL2}<figcaption>branch 1 = 포함, 0 = 제외. 합 = 포함한 element 의 합<br>합은 leaf node 에서만 보므로 2<sup>3</sup> = 8 개 모두 확인{fn('판서 정정', '필기의 if i in range(n) 은 for, print X 는 print(X), k == n 일 때 return 이 빠져 있었다 (없으면 X[n] 을 건드림).')}</figcaption></figure>'''),
  unit('더 효율적으로 — sort + 가지치기', f'''<p>{v('A')} 를 {hl('ascending order 로 sort')}: [3, 5, 6, 7, 8, 9, 10]<br>3 ○, 5 ✕, 6 ○ 에서 7 을 포함하면 15 를 넘음 → ascending order 이므로 그 뒤도 볼 필요 없음.</p>
  {PRUNE_CODE}
- <p style="margin-top:3mm"><b>상태 공간 트리 (State-Space Tree) — sort 한 A = [6, 7, 8], S = 15</b></p><figure>{FIG_PRUNE}<figcaption>branch 1 = 포함, 0 = 제외. 합 = 지금까지 포함한 element 의 합<br>[1,1,1] 은 6 + 7 + 8 = 21 &gt; 15 라 호출하지 않음 (가지치기) → 가지치기 없는 위 그림보다 leaf 가 1개 적다</figcaption></figure>
+ <p style="margin-top:3mm"><b>상태 공간 트리 (State-Space Tree) — sort 한 A = [6, 7, 8], S = 15</b></p><figure>{FIG_PRUNE}<figcaption>branch 1 = 포함, 0 = 제외. 합 = 지금까지 포함한 element 의 합<br>[1,1,1] 은 6 + 7 + 8 = 21 &gt; 15 라 호출하지 않고 바로 ✕ (가지치기) — 위 그림은 끝까지 호출한 뒤 합 21 을 보고 버림<br>그림의 상자 수는 같지만 recursive call 은 15 → 14 번</figcaption></figure>
  <ul class="dot"><li>recursive call 수 {hl('255 → 93')}{fn('보충', '판서에 없던 수치 — 코드로 세어 확인. 교체한 줄의 current_sum 은 원래 코드에서 k == n 일 때만 계산된다. 실제로는 지금까지의 합을 인자로 넘겨야 한다: def subsetsum_sol2(k, current_sum) … subsetsum_sol2(k + 1, current_sum + A[k]).')}</li></ul>'''),
 ]))
 
