@@ -697,43 +697,48 @@ CH.append(('7', 'example 4 : 0/1 Knapsack backtracking', '12주차 2차시 ~ 13�
  unit('동작', f'''<p>input: {v('P')} = [15, 16, 6], {v('S')} = [3, 4, 2], {v('K')} = 5 (item 0, 1, 2)</p><figure>{FIG_KSST}<figcaption>✕ = 가지치기한 branch (아래 줄 = 이유)<br>branch 1 = 포함 · 0 = 제외</figcaption></figure>
  {table(['^step', 'node', 'upper bound (지금 profit + 남은 size 를 fractional 로)', '판단', '^MP'], ks_rows, ['8%', '12%', '46%', '24%', '10%'])}
  <ul class="dot"><li>결과 {hl('MP = 21, X = [1, 0, 1]')}{fn('확인 필요', '판서는 [1] 에서 MP 를 15 (지금 profit) 로 갱신했고, 아래 update_best 코드는 leaf · 꽉 찼을 때만 갱신한다 (그 경우 [1] 에서 MP = 0). 이 example 에서는 판단과 결과가 같다.')}</li></ul>'''),
- unit('frac_knapsack(i, size) — fractional upper bound B', f'''<p>B = item i ~ n − 1 을 남은 size 에 fractional 로 채운 값 = 남은 item 으로 더 얻을 수 있는 profit 의 upper bound (fractional).<br>변수: S[i] size, P[i] profit, K knapsack 크기, n item 수, size = 남은 size</p>{code('python', 'frac_knapsack(i, size)', """
+ unit('frac_knapsack(i, size) — fractional upper bound B', f'''<p>B = item i ~ n − 1 을 남은 size 에 fractional 로 (쪼개서) 꽉 채웠을 때의 profit<br>= 앞으로 더 얻을 수 있는 profit 의 {hl('upper bound')}</p>
+ <p>변수: S[j] = size, P[j] = profit, n = item 수, size = 남은 size</p>{code('python', 'frac_knapsack(i, size)', """
+# item i ~ n-1 을 남은 size 에 쪼개서 꽉 채울 때의 profit (upper bound 계산용)
 def frac_knapsack(i, size):
-    B = 0
-    items = sorted(range(i, n), key=lambda j: P[j] / S[j], reverse=True)   # 가성비 내림차순
+    B = 0                             # 더 얻을 수 있는 profit
+    # 남은 item 을 가성비 큰 순서로
+    items = sorted(range(i, n), key=lambda j: P[j] / S[j], reverse=True)
     for j in items:
-        if size == 0:
+        if size == 0:                 # 꽉 찼다면
             break
-        if S[j] <= size:              # 통째로
-            B += P[j]
+        if S[j] <= size:              # item j 가 통째로 들어가면
+            B += P[j]                 # 전부 포함
             size -= S[j]
-        else:                         # 넘침 → 남은 만큼 잘라서
+        else:                         # 넘치면 남은 size 만큼만 잘라서 포함
             B += P[j] * (size / S[j])
             size = 0
     return B""")}'''),
- unit('knapsack(i, size, profit) · update_best(profit)', f'''<p>X[i] 를 결정 (size = K − s(v), profit = p(v)).</p>{code('python', 'knapsack(i, size, profit) · update_best(profit)', """
+ unit('knapsack(i, size, profit) · update_best(profit)', f'''<ul class="dot"><li><b>knapsack(i, size, profit)</b>: X[i] 를 정함. size = 남은 size (K − s(v)), profit = 지금 profit p(v)</li>
+ <li><b>update_best(profit)</b>: 더 좋은 solution 이면 MP 갱신</li>
+ <li>첫 call: <code>knapsack(0, K, 0)</code> → 끝나면 MP, best_X 가 답</li></ul>{code('python', 'knapsack(i, size, profit) · update_best(profit)', """
+# 일반형 Backtrack(k) 에 upper bound 가지치기를 더한 것
 def knapsack(i, size, profit):
-    if i >= n or size == 0:           # 다 정했거나 꽉 참
-        update_best(profit)
+    if i >= n or size == 0:           # 모든 item 을 거쳤거나 꽉 찼다면
+        update_best(profit)           # MP 갱신 시도
         return
-    if S[i] <= size:                  # X[i] = 1 (들어갈 때만)
+    if S[i] <= size:                  # 포함 case: item i 가 들어갈 때만
         B = frac_knapsack(i + 1, size - S[i])
-        if profit + P[i] + B > MP:
+        if profit + P[i] + B > MP:    # upper bound > MP 일 때만 내려감
             X[i] = 1
             knapsack(i + 1, size - S[i], profit + P[i])
             X[i] = 0
-    B = frac_knapsack(i + 1, size)    # X[i] = 0 (if 밖)
-    if profit + B > MP:
+    B = frac_knapsack(i + 1, size)    # 제외 case: if 밖 → 항상 검사
+    if profit + B > MP:               # upper bound > MP 일 때만 내려감
         X[i] = 0
         knapsack(i + 1, size, profit)
 
-def update_best(profit):              # MP 갱신
-    if profit > MP:
-        MP = profit
-        best_X = X                    # 실제로는 X.copy()
-
-knapsack(0, K, 0)                     # 실행 → print(MP), print(best_X)""")}
- <ul class="dot"><li>{hl('X[i] = 0 부분은 if 밖')} — 넘쳐서 포함할 수 없어도 제외 branch 는 항상 검사한다{fn('판서 정정', '필기에서 X[i] = 0 부분이 if S[i] <= size 안쪽에 들여써져 있었다 → 그러면 넘칠 때 안 넣는 branch 까지 사라져 이 example 답이 21 이 아니라 6 이 된다 (코드로 확인). if 밖이어야 한다. 그 밖에 Trure → True, uupdate_best · proffit → update_best · profit.')}{fn('보충', 'best_X = X 는 같은 list 를 가리켜 나중에 바뀐다 → X.copy() (교수님: pseudocode 라 신경 쓰지 않아도 됨). 실제 python 에서는 global MP, best_X 와 시작 전 X = [0] * n, MP = 0 이 필요.')}</li></ul>'''),
+def update_best(profit):
+    if profit > MP:                   # 지금까지보다 좋으면
+        MP = profit                   # MP 갱신
+        best_X = X                    # 그때의 X 저장 (실제로는 X.copy())""")}
+ {table(['가지치기 3가지', '코드에서'], [['(1) 넘침', '<code>if S[i] &lt;= size:</code> 가 False → 포함 case 안 봄'], ['(2) · (3) upper bound ≤ MP', '<code>if profit + (P[i] +) B &gt; MP:</code> 가 False → 그 branch 안 봄']], ['32%', '68%'])}
+ <ul class="dot"><li>{hl('제외 case (X[i] = 0) 는 if 밖')} — 넘쳐서 포함할 수 없어도 제외 branch 는 항상 검사한다{fn('판서 정정', '필기에서 X[i] = 0 부분이 if S[i] <= size 안쪽에 들여써져 있었다 → 그러면 넘칠 때 제외 branch 까지 사라져 이 example 답이 21 이 아니라 6 이 된다 (코드로 확인). if 밖이어야 한다. 그 밖에 Trure → True, uupdate_best · proffit → update_best · profit.')}{fn('보충', 'best_X = X 는 같은 list 를 가리켜 나중에 바뀐다 → X.copy() (교수님: pseudocode 라 신경 쓰지 않아도 됨). 실제 python 에서는 global MP, best_X 와 시작 전 X = [0] * n, MP = 0 이 필요.')}</li></ul>'''),
 ]))
 
 build(OUT, title='Backtracking 개념노트', run='알고리즘 - 개념노트 - Backtracking',
