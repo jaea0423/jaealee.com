@@ -31,6 +31,7 @@ if (pre) { const s = sheet(pre.dataset.title); s.querySelector('.body').innerHTM
   s.querySelector('.body').appendChild(ch.querySelector('h2'));
   [...ch.querySelectorAll(':scope > .unit')].forEach(u => {
     const h = u.querySelector('h3');
+    if (u.classList.contains('newpage') && !empty(s)) s = sheet(ch.dataset.title);   // unit(..., cls='newpage') = 새 쪽에서 시작
     let body = s.querySelector('.body'); body.appendChild(u);
     if (over(s) && !empty(s)) { u.remove(); s = sheet(ch.dataset.title); body = s.querySelector('.body'); body.appendChild(u); }
     if (over(s)) {

@@ -335,23 +335,29 @@ def ks_tree():
                 ['[1,0,0]', '0', 'x', [], '상한 15 ≤ 21']], 'p 15 · s 3']], 'p 15 · s 3'],
         ['[0]', '0', 'x', [], '상한 19 ≤ 21']], 'p 0 · s 0']
 
-def fig_bag(fills, note, W=330, U=11.5, K=16, S=S4, P=P4k):
-    BW = 120; x0 = 50; y0 = 14; H0 = K * U
-    o = [f'<svg viewBox="0 0 {W} {H0 + 50}" role="img"><title>{note}</title>']
-    for t in range(0, K + 1, 4 if K > 8 else 1):
-        y = y0 + H0 - t * U
-        o.append(f'<line x1="{x0 - 5}" y1="{y}" x2="{x0}" y2="{y}" stroke="#000"/><text x="{x0 - 9}" y="{y + 4}" font-size="12" font-weight="600" text-anchor="end">{t}</text>')
+def fig_bag(fills, note, U=14, K=16, S=S4, P=P4k, items=True):
+    """배낭 그림: 왼쪽 눈금 (맨 위 = K), 가운데 배낭, 오른쪽 item 목록. 아래 글은 배낭 아래 가운데"""
+    BW = 120; x0 = 58; y0 = 14; H0 = K * U; LX = x0 + BW + 26
+    W = LX + (120 if items else 0)
+    o = [f'<svg viewBox="0 0 {W} {H0 + 52}" role="img" style="max-width:{W * .26:.0f}mm;display:block;margin:0 auto"><title>{note}</title>']
+    for t in range(0, K + 1, 4):
+        y = y0 + H0 - t * U; lab = f'K = {K}' if t == K else str(t)
+        o.append(f'<line x1="{x0 - 5}" y1="{y}" x2="{x0}" y2="{y}" stroke="#000"/><text x="{x0 - 9}" y="{y + 4}" font-size="12" font-weight="{800 if t == K else 600}" text-anchor="end">{lab}</text>')
     y = y0 + H0
     for i, w, kind in fills:
         y -= w * U; val = Fr(P[i]) * w / S[i]
-        fill = YEL if kind == 'r' else '#fff'; dash = ' stroke-dasharray="5 3"' if kind == 'g' else ''
-        o.append(f'<rect x="{x0 + 4}" y="{y}" width="{BW - 8}" height="{w * U}" fill="{fill}" stroke="#000" stroke-width="1.4"{dash}/>')
-        lab = f'{i + 1}번 {w}{"" if w == S[i] else "/" + str(S[i])} · {val}' if K > 8 else f'{i}번 {w}{"" if w == S[i] else "/" + str(S[i])} · {val}'
-        o.append(f'<text x="{x0 + BW / 2}" y="{y + w * U / 2 + 5}" font-size="12.5" font-weight="800" text-anchor="middle">{lab}</text>')
+        o.append(f'<rect x="{x0 + 4}" y="{y}" width="{BW - 8}" height="{w * U}" fill="{YEL}" stroke="#000" stroke-width="1.4"/>')
+        amt = str(w) if w == S[i] else f'{w}/{S[i]}'
+        cy = y + w * U / 2
+        o.append(f'<text x="{x0 + BW / 2}" y="{cy - 1}" font-size="12" font-weight="800" text-anchor="middle">{i + 1}번 {amt}</text>')
+        o.append(f'<text x="{x0 + BW / 2}" y="{cy + 12}" font-size="11" font-weight="600" text-anchor="middle">({val})</text>')
     if y > y0 + 1: o.append(f'<text x="{x0 + BW / 2}" y="{(y0 + y) / 2 + 5}" font-size="13" font-weight="800" text-anchor="middle" fill="{RED}">빈 {round((y - y0) / U)}</text>')
     o.append(f'<path d="M{x0} {y0 - 6} V{y0 + H0 + 3} H{x0 + BW} V{y0 - 6}" fill="none" stroke="#000" stroke-width="2.4"/>')
-    o.append(f'<text x="{x0 + BW + 14}" y="{y0 + 24}" font-size="13" font-weight="800">K = {K}</text>')
-    o.append(f'<text x="{W / 2}" y="{H0 + 44}" font-size="13" font-weight="700" text-anchor="middle">{note}</text>')
+    if items:   # 넣을 수 있는 item 목록 (input 과 같음)
+        o.append(f'<text x="{LX}" y="{y0 + 10}" font-size="12" font-weight="800">item: size (profit)</text>')
+        for k in range(len(S)):
+            o.append(f'<text x="{LX}" y="{y0 + 32 + k * 20}" font-size="12" font-weight="600">{k + 1}번: {S[k]} ({P[k]})</text>')
+    o.append(f'<text x="{x0 + BW / 2}" y="{H0 + 46}" font-size="13" font-weight="700" text-anchor="middle">{note}</text>')
     o.append('</svg>'); return ''.join(o)
 FIG_FR = fig_bag([(0, 2, 'r'), (1, 5, 'r'), (2, 9, 'r')], 'fractional: 40 + 30 + 45 = 115')
 FIG_80 = fig_bag([(0, 2, 'r'), (1, 5, 'r'), (3, 5, 'r')], '0/1 가성비 순 (greedy): 80')
@@ -641,12 +647,12 @@ CH.append(('6', 'example 4 : Knapsack', '12주차 2차시', [
  unit('두 종류', f'''{table(['', 'fractional knapsack', '0/1 knapsack'], [['뜻', 'item 을 쪼개 담을 수 있음 (일부만 넣어도 됨)', '포함 (1) 하거나 제외 (0), 쪼갤 수 없음'], ['method', 'greedy', 'backtracking']], ['16%', '42%', '42%'])}
  <p>{hl('fractional optimal solution 의 profit ≥ 0/1 optimal solution 의 profit')} (항상)<br>쪼개서 빈칸 없이 꽉꽉 채울 수 있기 때문.</p>'''),
  unit('fractional — 가성비 greedy', f'''<div class="figrow"><figure>{FIG_FR}</figure><div>
- <p>가성비 {v('P')} / {v('S')} = 20, 6, 5, 2 (이미 가성비 순으로 나열).<br>{hl('가성비 좋은 것부터 최대로 넣음')} = greedy.</p>
+ <p>가성비 {v('P')} / {v('S')} = 20, 6, 5, 2{fn('참고', 'item 이 이미 가성비 순으로 나열되어 있다.')}<br>{hl('가성비 좋은 것부터 최대로 넣음')} = greedy strategy<br>fractional knapsack 에서는 이 strategy 가 optimal</p>
  {table(['item', '^size', '^profit', '^가성비', '^넣은 양', '^얻은 profit'], FR_ROWS + [('tot', ['total', '', '', '', '16', hl('115')])], ['16%', '13%', '15%', '16%', '20%', '20%'])}
- <p>greedy 단원이 아니라서 optimality 증명은 생략 (greedy 증명은 귀류법).</p></div></div>'''),
+ <p>greedy 단원이 아니라서 optimality 증명은 생략.</p></div></div>''', 'newpage'),
  unit('0/1 — 가성비 순서로는 optimal 이 아님', f'''<div class="figrow"><figure>{FIG_80}</figure><figure>{FIG_90}</figure></div>
  {table(['method', 'item', '^profit'], [('bad', ['가성비 순 (greedy)', '2 (40), 5 (30), 10 은 넘침, 5 (10) → 빈칸 4', '80']), ['optimal', '2 (40), 10 (50)', hl('90')]], ['30%', '52%', '18%'])}
- <p>가성비 순서로 넣는 strategy 가 틀린다 → 0/1 은 {hl('backtracking')} 으로 모든 가짓수를 보며 푼다.</p>'''),
+ <p>가성비 순서로 넣는 strategy 가 틀린다 → 0/1 은 {hl('backtracking')}</p>'''),
 ]))
 
 # 7 ──────────────────────────────
