@@ -697,15 +697,15 @@ CH.append(('7', 'example 4 : 0/1 Knapsack backtracking', '12주차 2차시 ~ 13�
  unit('동작', f'''<p>input: {v('P')} = [15, 16, 6], {v('S')} = [3, 4, 2], {v('K')} = 5 (item 0, 1, 2)</p><figure>{FIG_KSST}<figcaption>✕ = 가지치기한 branch (아래 줄 = 이유)<br>branch 1 = 포함 · 0 = 제외</figcaption></figure>
  {table(['^step', 'node', 'upper bound (지금 profit + 남은 size 를 fractional 로)', '판단', '^MP'], ks_rows, ['8%', '12%', '46%', '24%', '10%'])}
  <ul class="dot"><li>결과 {hl('MP = 21, X = [1, 0, 1]')}{fn('확인 필요', '판서는 [1] 에서 MP 를 15 (지금 profit) 로 갱신했고, 아래 update_best 코드는 leaf · 꽉 찼을 때만 갱신한다 (그 경우 [1] 에서 MP = 0). 이 example 에서는 판단과 결과가 같다.')}</li></ul>'''),
- unit('frac_knapsack(i, size) — fractional upper bound B', f'''<p>B = item i ~ n − 1 을 남은 size 에 fractional 로 (쪼개서) 꽉 채웠을 때의 profit<br>= 앞으로 더 얻을 수 있는 profit 의 {hl('upper bound')}</p>
- <p>변수: S[j] = size, P[j] = profit, n = item 수, size = 남은 size</p>{code('python', 'frac_knapsack(i, size)', """
+ unit('frac_knapsack(i, size) — fractional upper bound B', f'''<p>B = item i ~ n − 1 을 남은 size 에 fractional 로 꽉 채웠을 때의 profit<br>= 앞으로 더 얻을 수 있는 profit 의 {hl('upper bound')}</p>
+ <p>S[j] = size<br>P[j] = profit<br>n = item 수<br>size = 남은 size</p>{code('python', 'frac_knapsack(i, size)', """
 # item i ~ n-1 을 남은 size 에 쪼개서 꽉 채울 때의 profit (upper bound 계산용)
 def frac_knapsack(i, size):
-    B = 0                             # 더 얻을 수 있는 profit
-    # 남은 item 을 가성비 큰 순서로
+    B = 0
     items = sorted(range(i, n), key=lambda j: P[j] / S[j], reverse=True)
-    for j in items:
-        if size == 0:                 # 꽉 찼다면
+    # item i ~ n-1 을 가성비 (P[j] / S[j]) 큰 순서로 정렬 = descending order
+    for j in items:                   # 가성비 큰 item 부터 하나씩
+        if size == 0:                 # 남은 size 가 없다면
             break
         if S[j] <= size:              # item j 가 통째로 들어가면
             B += P[j]                 # 전부 포함
@@ -713,7 +713,11 @@ def frac_knapsack(i, size):
         else:                         # 넘치면 남은 size 만큼만 잘라서 포함
             B += P[j] * (size / S[j])
             size = 0
-    return B""")}'''),
+    return B""")}
+ <ul class="dot"><li><code>sorted(range(i, n), …)</code>: item 번호 i ~ n − 1 을 정렬한 list</li>
+ <li><code>key=lambda j: P[j] / S[j]</code>: 정렬할 때 비교할 값 = item j 의 가성비<br>(lambda = 이름 없는 짧은 함수. j 를 받아 P[j] / S[j] 를 return)</li>
+ <li><code>reverse=True</code>: 큰 것부터 (descending order). 없으면 작은 것부터 (ascending order)</li>
+ <li>ex) i = 1 이면 item 1, 2 의 가성비 4, 3 → items = [1, 2]</li></ul>'''),
  unit('knapsack(i, size, profit) · update_best(profit)', f'''<ul class="dot"><li><b>knapsack(i, size, profit)</b>: X[i] 를 정함. size = 남은 size (K − s(v)), profit = 지금 profit p(v)</li>
  <li><b>update_best(profit)</b>: 더 좋은 solution 이면 MP 갱신</li>
  <li>첫 call: <code>knapsack(0, K, 0)</code> → 끝나면 MP, best_X 가 답</li></ul>{code('python', 'knapsack(i, size, profit) · update_best(profit)', """
