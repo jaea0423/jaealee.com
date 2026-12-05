@@ -314,6 +314,7 @@ def nqueens(k):
         if is_safe(k, c):       # 놓아도 충돌이 없으면
             X[k] = c
             nqueens(k + 1)      # 다음 row 로 recursive call
+    # for 가 끝남 = row k 에 놓을 곳 없음 → 앞 row 로 돌아감 (backtrack)
 
 def is_safe(k, c):
     for i in range(k):          # queen 이 놓여 있는 모든 row (0 ~ k-1) 에서 반복
@@ -324,7 +325,7 @@ def is_safe(k, c):
     return True                 # 충돌 없음""")}
  <ul class="dot"><li>print(X) 는 한 번에 배치 하나를 출력하지만, return 후 앞 row 의 for 가 다른 column 을 계속 시도하므로 {hl('모든 배치가 차례로 출력')}된다</li>
  <li>abs(x) = x 의 절댓값 |x| 을 return 하는 python 함수{fn('보충', 'ex) abs(−3) = 3, abs(3) = 3. abs(X[i] − c) = |X[i] − c|.')}</li>
- <li>row 마다 queen 을 하나씩 놓으므로 같은 row 는 처음부터 생기지 않는다</li>
+ <li>row 마다 queen 은 하나씩 놓으므로 row 충돌은 확인할 필요 없다</li>
  <li>for 가 끝나면 이 row 에는 더 놓을 곳이 없음 → 위 row 로 돌아감 = backtrack{fn('판서 정정', '필기의 N-queens(k) / Nqueens(k+1) / pueudocode 등 이름 · 오타는 nqueens 로 통일. for 줄의 "$ c" 는 콜론.')}</li></ul>'''),
 ]))
 
