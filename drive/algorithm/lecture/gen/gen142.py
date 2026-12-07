@@ -229,26 +229,108 @@ S5 = f'''
     {call("warn", "필기 확인 — 질문하신 것", "<b>'전에 더 줄일 수 있다고 하지 않았나?'</b> — 정렬 자체는 비교 정렬로 O(m log m) 보다 줄일 수 없습니다. 기억하시는 것은 (추측) 14-1 의 <b>heap 을 한 번에 만드는 make heap 이 O(n)</b> 이라는 내용일 가능성이 큽니다. heap 을 만드는 것만 O(n) 이고, 거기서 최솟값을 차례로 다 꺼내 정렬하면 다시 O(n log n) 입니다.")}
     {call("extra", "보충 — O(m log m) = O(m log n)", "단순 그래프에서 m ≤ n(n − 1) / 2 &lt; n<sup>2</sup> 이므로 log m &lt; 2 log n. 상수 2 는 O 에서 무시 → O(m log m) 과 O(m log n) 은 같은 뜻입니다. Prim 의 O((m + n) log n) 과 비교할 때 씁니다.")}'''
 
+RAW6 = """수도코드 적어보면
+MST 합집합 {e} has no cycle은
+우리 자료구조에서 union-find를 사용할건데
+
+union find가 뭐냐면 어떤 요소가 집합 안에 포함되는지안되는지 쉽게 알려주는(또는 어떤 두 집합을 하나로 합칠 때 유용하게 사용할 수 있는 알고리즘) 알고리즘이었음
+아무튼 자세히 몰라도 되지만 이 union find를 사용하면 최적화해서 cycle인지 아닌지 파악할 수 있음
+union find를 이용은 하지만 자세히 다루진 않음 이미 배운거라. 알 필요도 없고
+
+다시 그래프 예제 가져와서
+코드 적어보면
+def Kruskal(V, E):      #V랑 E는 주어짐
+    T = [ ]    #MST의 엣지 집합을 하나씩 찾아서 트리에다가(T에다가) 넣을 거임
+    for each v 집합기호 V:
+        make-set(v)      # v라는 노드로 집합을 하나 만듦(Union find자료구조를 이용했을 때 나오는 함수임)
+### 그러면 초기 상태 : {a} {b} {c} {d} {e} {f} {g} {h} {i} 로 됨
+    sort E in non-decreasing order of weights      #엣지를 weight로 오름차순 정렬
+    for each e = (u, v) in E:       #여기서 E는 이미 정렬된 작은 순서로 돌리는거임
+        if find(u) != find(v):     #여기서 find(x)는 x 노드가 속한 집합(트리)를 반환해주는 함수임
+        #즉 u가 속한 집합과 v가 속한 집합이 같은지를 보는거임. 같은 집합이면 추가했을 때 사이클이 생기고 같은 집합이 아니면 추가해도 사이클이 생기지 않음
+            T.append(e)
+             union(find(u), find(v))        # 두 집합(트리)를 union(합집합) 한다. (find가 노드가 포함된 집합을 찾아 반환하고 그 집합 두개를 union하면 합쳐짐)
+        if {T} == n-1:
+            break                         ## 이거 넣어주면 더 빨리 돌릴 수 있음(모든 for문을 다 돌지 않아도 되기 때문에 있어도 되고 없어도 되지만 더 효율적인 코드가 될 수 있음)
+    return T"""
+CODE6 = codebox('Kruskal 수도코드 (union-find 사용)', r"""
+# V (노드), E (엣지) 는 주어짐
+def Kruskal(V, E):
+    # MST 의 엣지를 하나씩 찾아 넣을 리스트
+    T = [ ]
+    # 노드 v 하나로 된 집합을 만듦 (union-find 의 함수)
+    for each v ∈ V:
+        make-set(v)
+    # 엣지를 weight 의 오름차순으로 정렬
+    sort E in non-decreasing order of weights
+    # 정렬된 순서 (작은 것부터) 로 엣지를 봄
+    for each e = (u, v) in E:
+        # u 가 속한 집합과 v 가 속한 집합이 다르면 (사이클 안 생김)
+        if find(u) != find(v):
+            T.append(e)
+            # 두 집합 (트리) 을 하나로 합침
+            union(find(u), find(v))
+        # 엣지 n − 1 개면 끝 (없어도 되지만 더 빨리 끝남)
+        if |T| == n - 1:
+            break
+    return T
+""")
+def setof(s_prev, x):
+    comp = s_prev['comp'] if s_prev else {v: v for v in GP}
+    return '{' + ', '.join(y for y in sorted(GP) if comp[y] == comp[x]) + '}'
+ROWS6 = []
+for i, st in enumerate(ST):
+    u, v = SAY[st['e']].split(' − '); prev = ST[i - 1] if i else None
+    ROWS6.append([str(i + 1), f'({u}, {v})', setof(prev, u), setof(prev, v), '다름' if st['add'] else '<b style="color:#DC2626">같음</b>',
+                  f'T.append, union → {setof(st, u)}' if st['add'] else 'skip (사이클)'])
+WARN6 = ("<ul>"
+ "<li><b>if {T} == n-1</b> → <b>|T| == n − 1</b> (T 의 원소 개수) 입니다. 파이썬으로는 len(T) == n - 1.</li>"
+ "<li><b>union-find 를 '알고리즘'</b> 이라고 적으셨는데, 정확히는 서로 겹치지 않는 집합들을 관리하는 <b>자료구조</b> (disjoint set) 입니다. make-set · find · union 이 그 자료구조의 연산입니다.</li>"
+ "<li><b>find(x) 는 '집합을 반환'</b> — 수업 설명대로 이해하면 충분합니다. 실제 구현에서는 집합 전체가 아니라 그 집합의 <b>대표 원소 (루트)</b> 하나를 반환하고, 대표가 같으면 같은 집합입니다.</li>"
+ "<li><b>non-decreasing</b> = 감소하지 않는 순서 = 같은 값을 허용하는 오름차순. 이 예제처럼 비용이 같은 엣지가 있어서 이렇게 씁니다.</li>"
+ "</ul>")
+S6 = f"""
+    <p>의사코드의 <b>MST ∪ {{e}} has no cycle</b> 을 실제로 확인하는 방법 — 자료구조에서 배운 <b>union-find</b> 를 사용.</p>
+    <dl class="def"><dt>union-find</dt><dd>어떤 원소가 어느 집합에 속하는지 알려 주고, 두 집합을 하나로 합치는 데 쓰는 자료구조. 수업에서는 <b>이용만 하고 자세히 다루지 않음</b> (이미 배운 내용)</dd></dl>
+    {table(['함수', '하는 일', '예제에서'], [
+        ['make-set(v)', '노드 v 하나로 된 집합을 만듦', '{a} {b} {c} {d} {e} {f} {g} {h} {i} (집합 9개 = 트리 9개)'],
+        ['find(x)', 'x 가 속한 집합 (트리) 을 반환', '처음: find(g) = {g}'],
+        ['union(A, B)', '두 집합 (트리) 을 하나로 합침', 'union({g}, {h}) → {g, h}'],
+    ])}
+    {CODE6}
+    <p><b>find(u) != find(v)</b> 의 뜻: u 와 v 가 <b>다른 트리</b>에 있음 → e 를 추가해도 사이클이 생기지 않음. 같은 집합이면 이미 u 와 v 사이에 경로가 있으므로 e 를 추가하면 사이클.</p>
+    {table(['순서', 'e = (u, v)', 'find(u)', 'find(v)', '비교', '실행'], ROWS6)}
+    {table(['03 의사코드', '이 코드'], [['MST = { }', 'T = [ ]'], ['(처음에 노드마다 트리 1개)', 'for each v ∈ V: make-set(v)'], ['E 를 비용 오름차순 정렬', 'sort E in non-decreasing order of weights'],
+        ['if MST ∪ {e} has no cycle', 'if find(u) != find(v)'], ['MST = MST ∪ {e}', 'T.append(e) + union(find(u), find(v))'], ['if |MST| == n − 1: break', 'if |T| == n − 1: break']])}
+    {call("warn", "필기 확인", WARN6)}
+    {call("extra", "보충 — 그러면 c 는 얼마인가 (수업에서 아직 안 나옴)", "사이클 검사 = find 두 번 (+ union 한 번). 자료구조의 union-find 는 트리 높이를 낮게 유지하는 방식 기준으로 find · union 한 번이 <b>O(log n)</b> 이하입니다. 그러면 3 단계는 O(m log n) 이고, 정렬 O(m log m) = O(m log n) 과 합쳐 전체 <b>O(m log n)</b> 이 됩니다. 교수님이 c 를 직접 말씀하시면 그 값으로 바꿉니다.")}"""
+
 M = dict(week=14, ses=2, date='2026.12.07', dow='월', h1='Kruskal 알고리즘',
          sub='MST 의 마지막 알고리즘 — 사이클 성질, 엣지를 싼 것부터 보며 사이클이면 skip · 기말 범위 끝',
          KEYS=['<b>기말 범위는 오늘 Kruskal 까지</b>. 12/17 기말, 12/10 · 14 · 21 은 영상 3개로 출석 대체.',
                '<b>사이클 성질</b>: 임의의 사이클에서 최대 비용 엣지는 MST 에 포함되지 않음.',
                '<b>Kruskal</b>: 엣지를 비용 오름차순으로 정렬 → 사이클이 안 생기면 추가, 생기면 skip → |MST| = n − 1 이면 끝.',
                '처음에는 노드마다 트리 1개 (forest, 9개) → 엣지 하나 추가할 때마다 트리 1개 감소 → 1개가 되면 끝.',
-               '수행시간 <b>O(m log m + m · c)</b> — 정렬 + (엣지 m 개 × 사이클 검사 c).'],
-         CHECKS=['시험 일정 · 범위', '사이클 성질', 'Kruskal 의사코드 1 ~ 4', 'forest · 트리 개수 변화', '예제 추적 (추가 8개, skip 3개, 비용 37)', '수행시간 O(m log m + m · c)'],
+               '수행시간 <b>O(m log m + m · c)</b> — 정렬 + (엣지 m 개 × 사이클 검사 c).',
+               '사이클 검사는 <b>union-find</b>: find(u) != find(v) 이면 다른 트리 → T.append(e), union(find(u), find(v)).'],
+         CHECKS=['시험 일정 · 범위', '사이클 성질', 'Kruskal 의사코드 1 ~ 4', 'forest · 트리 개수 변화', '예제 추적 (추가 8개, skip 3개, 비용 37)', '수행시간 O(m log m + m · c)', 'Kruskal 코드 (make-set · find · union)'],
          TERMS=[('사이클 성질', 'cycle property', '임의의 사이클에서 최대 비용 엣지는 MST 에 포함되지 않음.'),
                 ('Kruskal 알고리즘', 'Kruskal algorithm', '엣지를 비용 오름차순으로 보며 사이클을 만들지 않는 엣지만 추가하는 MST 알고리즘.'),
                 ('forest', 'forest', '트리들의 집합. Kruskal 은 노드 1개짜리 트리 n 개에서 시작.'),
                 ('오름차순', 'ascending order', '작은 값부터 큰 값 순서.'),
+                ('union-find', 'union-find (disjoint set)', '원소가 속한 집합을 찾고 (find) 두 집합을 합치는 (union) 자료구조. Kruskal 의 사이클 검사에 사용.'),
+                ('make-set · find · union', '—', 'make-set(v): v 하나짜리 집합 생성 / find(x): x 가 속한 집합 반환 / union(A, B): 두 집합을 합침.'),
+                ('non-decreasing', 'non-decreasing order', '감소하지 않는 순서 (같은 값 허용 오름차순).'),
                 ('c', '—', '엣지 하나에 대해 사이클 여부를 확인하는 시간 (값은 뒤에서 확인 예정).')],
          VOCAB=[('cycle', '/ˈsaɪkl/', 'n.', '사이클 (출발한 노드로 되돌아오는 경로)', 'Adding this edge creates a <b>cycle</b>.', '이 엣지를 추가하면 사이클이 생긴다.'),
                 ('forest', '/ˈfɔːrɪst/', 'n.', '포레스트 (트리들의 집합)', 'Initially the <b>forest</b> has n trees.', '처음에 포레스트에는 트리가 n 개 있다.'),
                 ('ascending', '/əˈsendɪŋ/', 'adj.', '오름차순의', 'Sort the edges in <b>ascending</b> order of cost.', '엣지를 비용의 오름차순으로 정렬한다.'),
                 ('union', '/ˈjuːniən/', 'n.', '합집합', 'MST <b>union</b> {e} has no cycle.', 'MST 와 {e} 의 합집합에 사이클이 없다.'),
+                ('non-decreasing', '/ˌnɒn dɪˈkriːsɪŋ/', 'adj.', '감소하지 않는 (같은 값 허용 오름차순)', 'Sort E in <b>non-decreasing</b> order of weights.', 'E 를 weight 의 감소하지 않는 순서로 정렬한다.'),
+                ('weight', '/weɪt/', 'n.', '가중치 (엣지의 비용)', 'The <b>weight</b> of edge (g, h) is 1.', '엣지 (g, h) 의 가중치는 1 이다.'),
                 ('skip', '/skɪp/', 'v.', '건너뛰다', '<b>Skip</b> the edge if it creates a cycle.', '사이클을 만들면 그 엣지를 건너뛴다.')],
          SQ='''<ul>
-<li>사이클 검사 시간 <b>c</b> 의 값 — "뒤에서 확인할 예정" 이라고 하셨으므로 이어지는 필기에서 채움.</li>
+<li>사이클 검사 시간 <b>c</b> 의 값 — union-find 를 쓴다는 것까지 나옴. 교수님이 c 를 직접 말씀하셨는지 (07 의 보충은 자료구조 내용으로 채운 것).</li>
 <li>사이클 성질에서 <b>엣지 비용이 모두 다르다</b>는 조건을 말씀하셨는지 (필기에 없음).</li>
 <li>영상 3개 중 어느 것이 범위 안 (복습 · 심화) 이고 어느 것이 범위 밖인지 — 영상이 올라오면 확인.</li>
 </ul>''',
@@ -257,7 +339,8 @@ M = dict(week=14, ses=2, date='2026.12.07', dow='월', h1='Kruskal 알고리즘'
                    ('s2', 'Kruskal 의사코드', '★★★', S2, RAW2),
                    ('s3', 'forest — 트리 9개에서 1개로', '★★', S3, RAW3),
                    ('s4', '예제 추적 (a ~ i)', '★★★', S4, RAW4),
-                   ('s5', '수행시간', '★★★', S5, RAW5)])
+                   ('s5', '수행시간', '★★★', S5, RAW5),
+                   ('s6', 'Kruskal 코드 — union-find', '★★★', S6, RAW6)])
 M['Q'] = [
     ('개념', 'b', '사이클 성질 (cycle property) 을 쓰시오.', '답', '임의의 사이클에서 최대 비용 엣지는 MST 에 포함되지 않는다.'),
     ('코드', 'b', 'Kruskal 의사코드의 1 ~ 4 단계를 쓰시오.', '답', '1. MST = { } &nbsp; 2. E 의 엣지를 비용 오름차순 정렬 &nbsp; 3. 그 순서대로 각 엣지 e 에 대해 MST ∪ {e} 에 사이클이 없으면 MST = MST ∪ {e}, |MST| == n − 1 이면 break &nbsp; 4. return MST.'),
@@ -268,6 +351,10 @@ M['Q'] = [
     ('추적', 'm', '예제에서 보지 않고 끝나는 엣지와 그 이유는?', '답', 'e − f (10), b − h (11), d − f (14). d − e 를 추가한 순간 |MST| = 8 = n − 1 이라 break.'),
     ('시간', 'b', 'Kruskal 의 수행시간을 단계별로 쓰시오 (사이클 검사 한 번 = c).', '답', '1: O(1), 2: O(m log m), 3: O(m · c) → 전체 O(m log m + m · c).'),
     ('시간', 'm', '2 단계가 O(n log n) 이 아니라 O(m log m) 인 이유는?', '답', '정렬하는 대상이 노드 n 개가 아니라 엣지 m 개이기 때문.'),
+    ('코드', 'b', 'Kruskal 코드의 빈칸: if (가) != (나): T.append(e); (다)', '답', '(가) find(u), (나) find(v), (다) union(find(u), find(v)).'),
+    ('코드', 'm', 'find(u) == find(v) 이면 e 를 넣지 않는 이유는?', '답', 'u 와 v 가 이미 같은 트리 (집합) 에 있음 → 둘 사이에 경로가 있으므로 e 를 추가하면 사이클이 생김.'),
+    ('추적', 'm', '예제에서 (g, i) 를 볼 때 find(g), find(i) 는? 그 결과는?', '답', f'둘 다 {setof(ST[4], "g")} → 같음 → skip.'),
+    ('코드', 'm', 'if |T| == n − 1: break 를 빼면 결과와 수행시간은?', '답', '결과 T 는 같음 (남은 엣지는 모두 find 가 같아 skip). 다만 남은 엣지까지 for 문을 끝까지 돌게 됨 → 있으면 더 효율적.'),
     ('개념', 'h', 'Prim 과 Kruskal 의 차이를 근거가 되는 성질과 함께 쓰시오.', '답', 'Prim: 컷 성질 — F 와 V − F 를 잇는 최소 엣지를 추가하며 트리 하나를 키움. Kruskal: 사이클 성질 — 전체 엣지를 싼 것부터 보며 사이클을 만들면 버림, 여러 트리 (forest) 가 합쳐짐. 결과 비용은 같음 (예제 37).'),
 ]
 out = os.path.join(os.path.dirname(__file__), '..', 'week14', '14-2.html')
