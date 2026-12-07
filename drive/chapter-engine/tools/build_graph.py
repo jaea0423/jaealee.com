@@ -185,7 +185,7 @@ def gw_cap(**k): return gfig(PW, GW, WW, WH + 24, **k)
 # 13-1 graph (1 ~ 6)
 P1 = {1: (40, 34), 2: (150, 34), 3: (260, 34), 5: (150, 130), 4: (260, 130), 6: (370, 130)}
 E1 = {e: None for e in G1}
-def g1(**k): return gfig(P1, E1, 410, 164, fs=17, r=17, **k)
+def g1(**k): return gfig(P1, E1, 410, 164, fs=17, r=17, maxw=90, **k)
 # 작은 graph (A ~ F) — 1/3 폭이라 글자를 키움
 def gs(edges=None, **k):
     E = {e: GS[e] for e in GS} if edges is None else {e: GS[e] for e in edges}
@@ -314,33 +314,17 @@ CH.append(('1', 'Graph', '13주차 1차시', [
  unit('', f'''<dl class="def"><dt>graph</dt><dd>{G_} = ({V_}, {E_})</dd>
  <dt>{V_}</dt><dd>vertex (정점, node) 의 set</dd>
  <dt>{E_}</dt><dd>edge (link) 의 set</dd>
- <dt>example</dt><dd>{V_} = {S_('1', '2', '3', '4', '5', '6')}<br>{E_} = {S_('(1, 2)', '(1, 5)', '(2, 3)', '(2, 5)', '(3, 4)', '(4, 5)', '(4, 6)')} → link 7개</dd></dl>
- <div class="figrow"><figure>{FIG_G1}<figcaption>example graph</figcaption></figure><div><p>{hl(f'{V_} 와 {E_} 만 보면 graph 가 하나로 결정')}된다.<br>node 를 어디에 그리는지는 상관없음 — 어떤 node 가 어떤 node 와 이어지는지만 같으면 같은 graph.{fn('확인 필요', '필기에 판서 graph 그림이 없어서 E 의 생략 (…) 부분을 정해 그렸다 — node 4 의 degree 3, path 3 → 2 → 1 → 5, cycle 3 − 2 − 5 − 4 − 3 이 모두 되도록. 판서와 모양은 다를 수 있다.')}</p></div></div>'''),
- unit('degree', f'''<div class="figrow"><figure>{FIG_DEG}<figcaption>node 4 의 degree = 3</figcaption></figure><div>
- <dl class="def"><dt>node 의 degree</dt><dd>node 에 붙은 edge 의 수<br>= node 에서 바로 갈 수 있는 다른 node 의 수</dd>
- <dt>graph 의 degree</dt><dd>{hl('모든 node 의 degree 중 maximum')}</dd></dl></div></div>
- {table(['node'] + [f'^{k}' for k in range(1, 7)], [['adjacent node'] + [', '.join(map(str, ADJ1[k])) for k in range(1, 7)], ['degree'] + [str(DEG1[k]) for k in range(1, 7)]], ['22%'] + ['13%'] * 6)}
- <p>ex) node 4 의 degree = 3 (3곳으로 갈 수 있음)<br>graph 의 degree = 3 (node 2, 4, 5)</p>'''),
- unit('adjacent (인접)', f'''<p>edge (4, 5) 가 있으면 → {hl('node 4 와 5 는 adjacent')}<br>link 하나를 두고 node 두 개가 맞대고 있으면 adjacent 라고 말함.<br>edge (4, 5) 에 adjacent 한 node 는? → 4, 5 라고 말할 수도 있음{fn('보충', 'node ↔ node 관계는 adjacent (인접), edge ↔ node 관계는 보통 incident (부속 · 접속) 라고 따로 부른다. 교재에서는 "edge (4, 5) 는 node 4, 5 에 incident" 로 나올 수 있다. 14주차 1차시 Prim 코드의 "edge (v, w) incident to v" 가 이 뜻.')}</p>'''),
- unit('path (경로)', f'''<div class="figrow"><figure>{FIG_PATH}<figcaption>path 3 → 2 → 1 → 5</figcaption></figure><div>
- <p>edge 로 이어진 node 를 차례로 거쳐 가는 것<br>ex) 3 → 2 → 1, 3 → 2 → 1 → 5</p>
- <p>3 − 2 − 1 − 2 − 5 처럼 {hl('재방문하면 path 가 아님')}{fn('보충', '교재에 따라 재방문을 허용하는 것을 path 또는 walk (보행) 라 하고, 재방문 없는 것을 simple path (단순 경로) 라고 구분하기도 한다. 이 수업의 path = 재방문 없음.')}</p></div></div>'''),
- unit('cycle (사이클)', f'''<div class="figrow"><figure>{FIG_CYC}<figcaption>cycle 3 − 2 − 5 − 4 − 3</figcaption></figure><div>
- <p>{hl('닫힌 path')} = path 의 시작과 끝이 같은 path (A → … → A)<br>ex) 3 − 2 − 5 − 4 − 3{fn('보충', '이 graph 에는 1 − 2 − 5 − 1 도 cycle. 끝점 말고 중간에는 다시 지나는 node 가 없어야 한다.')}</p></div></div>'''),
- unit('cycle 이 없는 graph 와 tree', f'''<p>판서: cycle 이 존재하지 않는 graph ⇒ tree{fn('보충', '13주차 2차시 시작에 다시 짚으신 내용 — 임의의 graph 를 그리고 어디에 cycle 이 있는지 보여 주심.')}</p>
- <div class="figrow"><figure>{FIG_T}<figcaption>tree — 연결 + cycle 없음</figcaption></figure><figure>{FIG_F}<figcaption>forest — cycle 없지만 끊어짐 (tree 2개)</figcaption></figure></div>
- {table(['문장', '참 / 거짓'], [['tree 는 cycle 이 없는 graph 이다', '참'], ['cycle 이 없는 graph 는 tree 이다', '거짓 — 끊어져 있으면 tree 가 아님 (forest)']], ['55%', '45%'])}
- <p>정확히는 {hl('tree = 연결되어 있고 (connected) cycle 이 없는 graph')}.{fn('보충', '판서의 "cycle 이 없는 graph ⇒ tree" 는 연결된 graph 를 전제로 한 말로 보인다. O/X 로 나오면 연결 조건이 있는지 확인. node n 개인 tree 의 edge 는 항상 n − 1 개 (4장).')}</p>'''),
+ <dt>tree</dt><dd>{hl('연결되어 있고 (connected) cycle 이 없는 graph')}{fn('보충', '판서는 "cycle 이 존재하지 않는 graph ⇒ tree" — 연결된 graph 를 전제로 한 말로 보인다. cycle 이 없어도 끊어진 graph 는 tree 여러 개의 모임 (forest). O/X 로 나오면 연결 조건이 있는지 확인. node n 개인 tree 의 edge 는 항상 n − 1 개 (4장).')}</dd></dl>'''),
 ]))
 
 # 2 ──────────────────────────────
 mat = [[str(k)] + ['1' if (k, j) in G1 or (j, k) in G1 else '0' for j in range(1, 7)] for k in range(1, 7)]
 assert all(mat[i][j + 1] == mat[j][i + 1] for i in range(6) for j in range(6))
 CH.append(('2', 'Graph 표현', '13주차 1차시', [
- unit('adjacency matrix · adjacency list', f'''<p>graph 를 나타내는 법: {hl('행렬')}로 나타내거나 {hl('연결 리스트')}로 나타냄 (1장의 graph)</p>
- <div class="figrow"><div><p><b>adjacency matrix</b> — A[i][j] = 1 이면 i 와 j 사이 edge</p>{table(['^'] + [f'^{k}' for k in range(1, 7)], mat)}</div>
- <div><p><b>adjacency list</b> — node 마다 adjacent node 의 list{fn('보충', 'undirected graph 의 adjacency matrix 는 대칭 (A[i][j] = A[j][i]). 행렬은 공간 n<sup>2</sup> 이지만 "i 와 j 가 adjacent?" 를 O(1) 에 확인. list 는 공간 n + m (m = edge 수) 으로 edge 가 적을 때 유리하고, 한 node 의 이웃을 degree 만큼만 훑으면 된다 (1학기 자료구조).')}</p>{table(['^node', 'list'], [[str(k), ' → '.join(map(str, ADJ1[k]))] for k in range(1, 7)], ['30%', '70%'])}</div></div>'''),
- unit('directed graph · undirected graph', f'''{table(['', 'undirected graph (무방향)', 'directed graph (방향)'], [['edge', 'direction 없음 — (4, 5) = (5, 4)', 'direction 있음 — 1 → 2 와 2 → 1 은 다름'], ['그림', '선', '화살표']], ['16%', '42%', '42%'])}'''),
+ unit('adjacency matrix · adjacency list', f'''<figure>{FIG_G1}<figcaption>example graph — {V_} = {S_('1', '2', '3', '4', '5', '6')}, {E_} = {S_('(1, 2)', '(1, 5)', '(2, 3)', '(2, 5)', '(3, 4)', '(4, 5)', '(4, 6)')}{fn('확인 필요', '필기에 판서 graph 그림이 없어서 E 의 생략 (…) 부분을 정해 그렸다. 판서와 모양은 다를 수 있다.')}</figcaption></figure>
+ <div class="figrow"><div><p><b>adjacency matrix</b></p>{table(['^'] + [f'^{k}' for k in range(1, 7)], mat)}</div>
+ <div><p><b>adjacency list</b>{fn('보충', 'undirected graph 의 adjacency matrix 는 대칭 (A[i][j] = A[j][i]). 행렬은 공간 n<sup>2</sup> 이지만 "i 와 j 가 adjacent?" 를 O(1) 에 확인. list 는 공간 n + m (m = edge 수) 으로 edge 가 적을 때 유리하고, 한 node 의 이웃을 degree 만큼만 훑으면 된다 (1학기 자료구조).')}</p>{table(['^node', 'list'], [[str(k), ' → '.join(map(str, ADJ1[k]))] for k in range(1, 7)], ['30%', '70%'])}</div></div>'''),
+ unit('undirected graph · directed graph', f'''{table(['', 'undirected graph (무방향)', 'directed graph (방향)'], [['edge', 'direction 없음 — (4, 5) = (5, 4)', 'direction 있음 — 1 → 2 와 2 → 1 은 다름'], ['그림', '선', '화살표']], ['16%', '42%', '42%'])}'''),
  unit('weighted graph (가중치 graph)', f'''<p>edge 에 {hl('weight (가중치)')} 가 있는 graph<br>ex) node 1, 2, 3 / 1 → 2, 3 → 2, 3 → 1 이고 weight 가 각각 3, 2, 1{fn('판서 정정', '필기의 "2←3" 은 3 → 2 (3 에서 2 로). 행렬의 A[3][2] = 2 와 맞는다. 가중치 ㅣ그래프 → 가중치 그래프.')}</p>
  <div class="figrow"><figure>{FIG_DIR}<figcaption>directed weighted graph</figcaption></figure><div>{table(['^', '^1', '^2', '^3'], [['1', '1', '3', '0'], ['2', '0', '1', '0'], ['3', '1', '2', '1']])}
  <p>row = 출발, column = 도착<br>A[1][2] = 3, A[3][2] = 2, A[3][1] = 1, edge 가 없으면 0<br>{hl('대각선은 선택하기 나름')} (약속 — 1 이든 0 이든 정하면 됨){fn('보충', 'weight 행렬에서 "edge 없음" 을 0 으로 쓰면 weight 가 0 인 edge 와 구별이 안 되어, 최단 경로 문제에서는 보통 ∞ 로, 대각선은 0 (자기 자신까지 거리 0) 으로 둔다.')}</p></div></div>'''),
@@ -609,7 +593,7 @@ CH.append(('6', 'Kruskal algorithm', '13주차 2차시 · 14주차 2차시', [
 build(OUT, title='Graph · MST 개념노트', run='알고리즘 - 개념노트 - Graph · MST',
       kick='알고리즘 · 윤지현 교수님 · 13주차 1차시 ~ 14주차 2차시', h1='Graph · MST', h1_en='그래프 · 최소 신장 트리',
       chapters=CH, pdf='graph.pdf', pre_page=('용어 표기', glossary([
-        ('graph', [('graph', '그래프'), ('vertex · node', '정점 · 노드'), ('edge · link', '간선 · 링크'), ('degree', '차수'), ('adjacent', '인접'), ('incident', '부속 · 붙어 있는'), ('path', '경로'), ('cycle', '사이클'), ('connected', '연결된'), ('subgraph', '부그래프')]),
+        ('graph', [('graph', '그래프'), ('vertex · node', '정점 · 노드'), ('edge · link', '간선 · 링크'), ('adjacent', '인접'), ('incident', '부속 · 붙어 있는'), ('cycle', '사이클'), ('connected', '연결된'), ('subgraph', '부그래프')]),
         ('tree', [('tree', '트리'), ('subtree', '서브트리 · 부트리'), ('forest', '포레스트 (트리의 집합)'), ('leaf · root', '리프 · 루트'), ('spanning tree', '신장 트리'), ('MST (Minimum Spanning Tree)', '최소 신장 트리')]),
         ('표현', [('adjacency matrix', '인접 행렬'), ('adjacency list', '인접 리스트'), ('directed · undirected', '방향 · 무방향'), ('direction', '방향'), ('weighted graph', '가중치 그래프'), ('weight', '가중치'), ('cost', '비용')]),
         ('성질 · 증명', [('cut', '컷'), ('cut property', '컷 특성'), ('cycle property', '사이클 특성'), ('proof by contradiction', '귀류법'), ('induction', '귀납법')]),
