@@ -65,7 +65,9 @@ const tl = cover.querySelector('.toc');
 toc.forEach(e => { tl.insertAdjacentHTML('beforeend', '<div class="c"><span>' + e.t + '</span><span class="pg">' + e.p + ' page</span></div>');
   e.subs.forEach(x => tl.insertAdjacentHTML('beforeend', '<div class="s"><span>' + x.t + '</span><span class="pg">' + x.p + '</span></div>')); });
 // 목차가 표지 한 쪽을 넘으면 줄 간격만 좁힘 (글자 크기는 그대로)
-{ const cb = tl.closest('.body'); if (cb && cb.scrollHeight - cb.clientHeight > 1) tl.classList.add('dense'); }
+{ const cb = tl.closest('.body'); if (cb && cb.scrollHeight - cb.clientHeight > 1) tl.classList.add('dense');
+  // 그래도 넘치면 목차를 2단으로 (글자 크기는 그대로)
+  if (cb && cb.scrollHeight - cb.clientHeight > 1) tl.classList.add('cols'); }
 document.getElementById('total').textContent = page + '쪽';
 document.documentElement.dataset.ready = '1';
 });
