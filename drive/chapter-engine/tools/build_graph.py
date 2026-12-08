@@ -285,9 +285,9 @@ FIG_NOT1 = gfig(PS, {e: None for e in GS}, 360, 300, fs=21, r=19, bold=[('C', 'F
 FIG_NOT2 = gfig(PS, {e: None for e in GS}, 360, 300, fs=21, r=19, bold=NOT_D, title='D 빠짐')
 FIG_OR, FIG_BL, FIG_MS = gs_sel(ORANGE, title='판서 tree 1'), gs_sel(BLUE, title='판서 tree 2'), gs_sel(MSTS, yel=list('ABCDEF'), title='MST')
 FIG_GW = gfig(PW, GW, WW, WH, maxw=110, title='예제 graph (a ~ i)')
-FIG_M1, FIG_M2 = gw(bold=MST1, title='MST 1'), gw(bold=MST2, title='MST 2')
-FIG_DEL = gw(bold=[e for e in MST1 if e != ('c', 'd')], red=[('c', 'd')], yel=list('de'), title='edge 삭제')
-FIG_INS = gw(bold=MST1, pick=[('h', 'i')], title='edge 삽입')
+FIG_M1, FIG_M2 = gw(bold=MST1, pick=[('b', 'c')], title='MST 1'), gw(bold=MST2, pick=[('a', 'h')], title='MST 2')
+FIG_DEL = gfig(PW, {e: GW[e] for e in MST1}, WW, WH, bold=[e for e in MST1 if e != ('c', 'd')], red=[('c', 'd')], yel=list('de'), title='edge 삭제')
+FIG_INS = gfig(PW, {e: GW[e] for e in MST1 + [('h', 'i')]}, WW, WH, bold=MST1, pick=[('h', 'i')], title='새 edge insert')
 FIG_CUT = gw(yel=list(CUT_A), dash=CUT1, title='cut_1')
 FIG_PRIM = [gw(yel=S, bold=[st[2] for st in PR1[:k]], dash=[e for _, e in cut], pick=[e], title=f'Prim {k + 1}단계') for k, (S, cut, e) in enumerate(PR1)]
 FIG_K0 = gw(title='Kruskal 처음')
@@ -334,7 +334,7 @@ CH.append(('2', 'Graph 표현', '13주차 1차시', [
 CAP_BL = f'cost {sum(GS[e] for e in BLUE)} spanning tree' + fn('판서 정정', '"신장그래프를 나누고" → spanning tree. 판서의 D − F (11) 는 두 색이 겹쳐 칠해져 있어 두 tree 모두에 넣었다 (그래야 둘 다 모든 node 가 연결됨).')
 CAP_MS = 'MST (cost 12)' + fn('보충', '이 graph 의 spanning tree 121 개를 모두 계산하면 cost 12 ~ 34, cost 12 인 것은 하나뿐. 121 개를 다 비교하지 않고 이것을 찾는 방법이 MST algorithm.')
 CH.append(('3', 'Spanning tree · MST', '13주차 2차시', [
- unit('', f'''<dl class="def"><dt>spanning tree</dt><dd>graph 의 {hl('모든 node 를 방문할 수 있도록 edge 가 연결된 tree')} (원래 graph 의 edge 중 일부만 사용)</dd>
+ unit('', f'''<dl class="def"><dt>spanning tree</dt><dd>graph 의 {hl('모든 node 를 방문할 수 있도록 edge 가 연결된 tree')} (원래 graph 의 edge 중 일부만 사용)<br>* spanning tree : |E| = |V| − 1</dd>
  <dt>weight</dt><dd>edge 하나에 붙은 값 (가중치)</dd>
  <dt>cost</dt><dd>spanning tree 에 쓴 {hl('edge 들의 weight 합')}</dd>
  <dt>MST</dt><dd>Minimum Spanning Tree (최소 신장 트리)<br>= spanning tree 중 {hl('cost 가 minimum')} 인 것<br>= 최소의 cost 로 뻗어 나가는 tree</dd>
@@ -345,19 +345,17 @@ CH.append(('3', 'Spanning tree · MST', '13주차 2차시', [
  <dt>output</dt><dd>MST (1개만 return){fn('보충', 'graph 에는 cost 가 같은 MST 가 여러 개 존재할 수 있다 → algorithm 은 그중 하나만 output. weight 가 모두 다르면 MST 는 하나뿐.')}</dd>
  <dt>example</dt><dd>input: 아래 graph (a ~ i)<br>output: cost 37 인 MST</dd></dl>
  {table(['어디에 쓰나', 'node', 'edge weight', 'MST 의 뜻'], [['도로 공사', '도시', '도로 공사 cost', '모든 도시를 잇는 가장 싼 도로망'], ['network 망 공사', '건물 · 장비', '케이블 cost', '모든 곳을 잇는 가장 싼 망']], ['20%', '18%', '22%', '40%'])}'''),
- unit('example graph 의 MST', f'''{figs2([(FIG_M1, 'MST 1 : b − c (8) 사용'), (FIG_M2, 'MST 2 : a − h (8) 사용')])}
- <p>node 9개 → spanning tree 의 edge 는 항상 8개.<br>{hl('MST 의 cost = 4 + 8 + 2 + 4 + 2 + 1 + 7 + 9 = 37')}<br>cost 37 인 MST 가 2개 — b − c (8) 와 a − h (8) 중 어느 쪽을 쓰느냐만 다름 (cost 가 같은 MST 가 여러 개인 예){fn('보충', '이 graph 의 spanning tree 는 모두 662 개, cost 37 ~ 71 (코드로 셈).')}{fn('판서 정정', '필기의 "4+8+2+3+7+9+21" 은 틀린 식 — 7개 항이고 합이 54. MST 의 edge 8개 합은 4 + 8 + 2 + 4 + 2 + 1 + 7 + 9 = 37.')}</p>'''),
+ unit('example graph 의 MST', f'''{figs2([(FIG_M1, 'MST 1 (cost 37)'), (FIG_M2, 'MST 2 (cost 37)')])}'''),
 ]))
 
 # 4 ──────────────────────────────
 CH.append(('4', 'MST 의 성질', '13주차 2차시', [
- unit('', f'''<p>algorithm 을 보려면 MST 가 갖는 성질을 알아야 하고, {hl('그 성질을 이용해서 algorithm 을 설계')}할 수 있음 → MST 의 성질 3가지</p>
- {table(['^No.', '성질', '쓰는 algorithm'], [['1', 'tree 의 성질', '—'], ['2', 'cut property (컷 특성)', 'Prim (5장)'], ['3', 'cycle property (사이클 특성)', 'Kruskal (6장)']], ['10%', '55%', '35%'])}'''),
- unit('성질 1 — tree 의 성질', f'''<p>MST 는 tree 이기 때문에 {hl('tree 의 성질을 그대로 가져감')} (당연){fn('판서 정정', '"edge 가 더 있을 수 있지만 이것보다 더 많을 이유가 없음 (cost 가 늘어나고)" → tree 는 edge 가 정확히 n − 1 개. 하나라도 더 있으면 (삽입 성질대로) cycle 이 생겨 tree 가 아니다. 그 cycle 의 edge 하나를 빼도 모두 연결되어 있으므로 cost 가 양수라면 더 넣을 이유도 없다 (필기의 "cost 가 늘어나고" 가 이 뜻).')}</p>
- {table(['tree 의 성질', '내용'], [['edge 수', 'node n 개 → edge n − 1 개 (예제: 9 → 8)'], ['edge 삭제', '2개의 subtree (부트리) 로 분할'], ['새 edge 삽입', '그 edge 를 포함한 cycle 이 생성']], ['30%', '70%'])}
- {figs2([(FIG_DEL, 'c − d 삭제 → {d, e} 와 나머지로 분할'), (FIG_INS, 'h − i 삽입 → cycle h − i − c − f − g − h')])}
+ unit('', f'''{table(['^No.', '성질', 'where'], [['1', 'tree property', '—'], ['2', 'cut property', 'Prim (5장)'], ['3', 'cycle property', 'Kruskal (6장)']], ['10%', '55%', '35%'])}'''),
+ unit('성질 1 — tree property', f'''<p>MST 는 tree 이기 때문에 {hl('tree 의 성질을 그대로 가져감')}{fn('판서 정정', '"edge 가 더 있을 수 있지만 이것보다 더 많을 이유가 없음 (cost 가 늘어나고)" → tree 는 edge 가 정확히 n − 1 개. 하나라도 더 있으면 (삽입 성질대로) cycle 이 생겨 tree 가 아니다. 그 cycle 의 edge 하나를 빼도 모두 연결되어 있으므로 cost 가 양수라면 더 넣을 이유도 없다 (필기의 "cost 가 늘어나고" 가 이 뜻).')}</p>
+ {table(['tree property', '내용'], [['|E|', '|E| = |V| − 1'], ['edge 삭제', '2개의 subtree 로 split'], ['새 edge insert', '새 edge 를 포함한 cycle 이 생성']], ['30%', '70%'])}
+ {figs2([(FIG_DEL, 'edge 삭제'), (FIG_INS, '새 edge insert')])}
  '''),
- unit('성질 2 — cut property (컷 특성)', f'''<dl class="def"><dt>cut</dt><dd>graph 의 edge 들의 subset (E 의 subset)<br>= node 를 두 무리 A, B 로 나눴을 때 {hl('한쪽 끝은 A, 다른 끝은 B 에 있는 edge 들')}<br>→ cut 의 edge 를 다 지우면 graph 가 2개 이상의 subgraph 로 분할{fn('보충', '필기의 정의 (지우면 분할되는 edge 들) 는 이 결과를 말한 것. "이해가 잘 안 돼" 에 대한 답: 노드를 먼저 두 무리로 나누고, 두 무리를 가로지르는 edge 를 모은 것이 cut.')}</dd></dl>
+ unit('성질 2 — cut property', f'''<dl class="def"><dt>cut</dt><dd>node 를 두 무리 A, B 로 나눴을 때 {hl('한쪽 끝은 A, 다른 끝은 B 에 있는 edge 들')} (E 의 subset){fn('보충', 'cut 은 E 의 subset 이지만 아무 subset 이나 cut 은 아니다. 조건: V 를 A, B 로 나눔 (A ∪ B = V, A ∩ B = ∅, A, B 둘 다 비어 있지 않음) → 그 경계를 지나는 edge 를 빠짐없이 모은 set. ex) {(b, c), (c, i)} 만으로는 cut 이 아님 — 같은 A, B 를 가로지르는 (g, f) 가 빠졌기 때문.')}<br>→ cut 의 edge 를 다 지우면 graph 가 2개 이상의 subgraph 로 분할{fn('보충', '필기의 정의 (지우면 분할되는 edge 들) 는 이 결과를 말한 것. "이해가 잘 안 돼" 에 대한 답: 노드를 먼저 두 무리로 나누고, 두 무리를 가로지르는 edge 를 모은 것이 cut.')}</dd></dl>
  <div class="figrow"><figure>{FIG_CUT}<figcaption>노랑 = A {S_(*sorted(CUT_A))}, 흰색 = B, 점선 = cut_1</figcaption></figure><div>
  <p>cut_1 = {S_('(b, c)', '(c, i)', '(g, f)')}<br>weight 8, 2, 2{fn('보충', 'A 와 B 를 가로지르는 edge 는 이 3개뿐 (코드로 확인). c − f 는 c, f 가 둘 다 B 라서 cut 이 아님.')}</p>
  <ul class="dot"><li>spanning tree 는 모든 node 를 연결 → A 쪽과 B 쪽이 최소 1개는 연결돼 있어야 함</li>
@@ -376,7 +374,7 @@ CH.append(('4', 'MST 의 성질', '13주차 2차시', [
    ('x', '모순', 'T 보다 cost 가 작은 spanning tree T′ 이 있음 ↔ T 는 MST', ''),
    ('ok', '결론', '가정이 틀림 → e 를 포함하는 MST 가 존재', '')])}
  <p>→ 원래 말한 주장이 참{fn('판서 정정', '필기의 (T − {e′}) ∪ {e′} → (T − {e′}) ∪ {e} (빼는 것은 e′, 더하는 것은 e). cost=(T) cost(T′) → cost(T) &gt; cost(T′). "e′ 을 포함하는 MST 가 조건 존재" → "e′ 을 포함하는 MST 가 존재".')}{fn('보충', '정확히 하려면: T 가 cut 의 edge 를 여러 개 쓸 수도 있어서, e′ 은 T 에 e 를 넣었을 때 생기는 cycle 위의 cut edge 를 골라야 T′ 이 반드시 tree 가 된다. 또 (3) 의 &gt; 는 e 가 유일한 minimum 일 때 — 동점이면 cost(T′) ≤ cost(T) → T′ 도 MST 이고 e 를 포함 → 역시 가정과 모순.')}</p>'''),
- unit('성질 3 — cycle property (사이클 특성)', f'''<p><b>cycle property</b>: {hl('임의의 cycle 의 maximum cost edge 는 MST 에 존재할 수 없다')}{fn('보충', 'cycle 안에서 maximum 이 하나뿐일 때 그대로 성립. 동점이면 아래 표의 마지막처럼 "그 edge 를 쓰지 않는 MST 가 존재한다" 까지만 말할 수 있다.')}</p>
+ unit('성질 3 — cycle property', f'''<p><b>cycle property</b>: {hl('임의의 cycle 의 maximum cost edge 는 MST 에 존재할 수 없다')}{fn('보충', 'cycle 안에서 maximum 이 하나뿐일 때 그대로 성립. 동점이면 아래 표의 마지막처럼 "그 edge 를 쓰지 않는 MST 가 존재한다" 까지만 말할 수 있다.')}</p>
  <ul class="dot"><li>spanning tree 는 cycle 을 가질 수 없음 → ex) cycle c − d − f 의 edge 를 전부 쓸 수는 없고 {hl('최소 1개는 빠져야 함')}{fn('판서 정정', '"c d f 사이클 중 무조건 1개 이상은 엣지를 포함해야 함" 은 틀림 — 반대로 cycle 의 edge 를 전부 포함할 수 없다 (최소 1개는 빠짐) 가 맞다. c − d · d − f · c − f 를 하나도 안 쓰는 spanning tree 도 있다 (d 를 d − e 로만 잇는 경우).')}</li>
  <li>cycle property 는 빠질 edge 가 maximum cost edge 라고 알려 줌</li></ul>
  {table(['cycle', 'edge', 'maximum', '^MST 에?'], CYC_ROWS + [['a − b − c − i − h − a', 'a − b 4, b − c 8, c − i 2, h − i 7, a − h 8', 'b − c 8, a − h 8 (동점)', '하나씩']], ['22%', '42%', '22%', '14%'])}
