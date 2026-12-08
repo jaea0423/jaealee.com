@@ -401,11 +401,11 @@ PRIM_BIG = """
 # MST 를 구성하는 edge 를 하나씩 찾는 큰 그림
 T = {}                            # MST 를 구성하는 edge (하나씩 넣음)
 F = {}                            # 지금까지 고려한 node
-while |T| < n - 1:                # edge 가 n − 1 개면 MST 완성
+while |T| < n - 1:                # |T| = n − 1 → MST 완성
     find min edge (u, v) s.t.     # s.t. = such that (~ 를 만족하는)
-        u ∈ F, v ∈ V - F          # 한 끝은 F, 다른 끝은 V − F = cut 의 edge
-    T = T ∪ {(u, v)}              # cut 중 cost 가 가장 적은 edge 를 MST 에 포함
-    F = F ∪ {v}                   # v 를 F 에 추가
+        u ∈ F, v ∈ V - F          # cut 의 edge (양 끝이 각각 F, V − F 의 원소)
+    T = T ∪ {(u, v)}              # (u, v) (cut 중 cost minimum) 를 MST 에 포함
+    F = F ∪ {v}
 return T                          # MST = G(V, T)"""
 PRIM_CODE = """
 # Prim — cost[v] 가 minimum 인 node 를 min heap 에서 꺼내 F 에 추가
@@ -448,17 +448,12 @@ CH.append(('5', 'Prim algorithm', '13주차 2차시 ~ 14주차 1차시', [
  unit('step 별 그림', figs2([(FIG_PRIM[k], f'step {k + 1} : {ed(PR1[k][2])} ({GW[PR1[k][2]]})') for k in range(8)])),
  unit('동점에서 갈라지는 선택', f'''<p>동점에서 고르는 edge 에 따라 진행을 tree 로 나눌 수 있다.<br>{hl('마지막에 남은 leaf node = MST')}{fn('판서 정정', '"역서 최대가 가는 값이 정답" 의 "최대" 는 틀린 표현으로 보인다. Prim 은 매 step minimum edge 를 고르고 갈라진 leaf 들은 전부 같은 minimum cost 라 "그중 최대를 고른다" 는 과정이 없다 (추측). 판서가 실제로 "최대" 였다면 확인 필요.')}</p>
  <figure>{fig_choice()}</figure>'''),
- unit('Prim — 큰 그림 pseudocode', f'''{code('pseudocode', 'Prim (큰 그림)', PRIM_BIG)}
- <dl class="def"><dt>T</dt><dd>MST 를 구성하는 edge (하나씩 집어넣음)</dd>
- <dt>s.t.</dt><dd>such that (~ 를 만족하는){fn('판서 정정', 's.t. 는 "search that" 이 아니라 such that (~ 를 만족하는) 의 약자. "u ㅌ F, V ㅌ V − F" → u ∈ F, v ∈ V − F.')}</dd>
- <dt>|T| = n − 1</dt><dd>MST 완성 (tree property)</dd>
- <dt>return T</dt><dd>MST = {G_}({V_}, T) — {E_} 대신 찾은 edge set T 를 쓴 graph</dd></dl>'''),
- unit('cost[v] 와 E[v] — cut 의 minimum edge 를 빨리 찾기', f'''<div class="figrow"><figure>{fig_fvf(False)}<figcaption>추가 전 — 네모 = cost[v]</figcaption></figure><figure>{fig_fvf(True)}<figcaption>B 추가 후 — 노랑 네모 = 바뀐 cost</figcaption></figure></div>
- <dl class="def"><dt>cost[v]</dt><dd>V − F 의 node v 와 F 를 직접 잇는 edge 중 {hl('가장 작은 cost')}<br>ex) 4 와 5 로 이어진 node A 의 cost = 4<br>직접 연결돼 있지 않으면 ∞</dd>
- <dt>E[v]</dt><dd>그 cost 를 유발하는 edge 의 반대편 (F 쪽) 끝 점</dd></dl>
- <ul class="dot"><li>매 round: cut 중 cost 가 가장 낮은 edge 추가 = {hl('cost[v] 가 minimum 인 node v 를 F 에 포함')} → (v, E[v]) 를 T 에 추가</li>
- <li>cost[v] 중 minimum 을 빼는 데 가장 좋은 것 = <b>min heap</b> (root 가 항상 minimum)</li>
- <li>B (cost 2) 를 추가하면 새로운 cut 이 생김 → cost 갱신: A 4 → 3, C ∞ → 4{fn('참고', '판서 그림에 node 이름이 없어서 F 쪽 p, q, r, V − F 쪽 A ~ G 로 붙였다. … 은 판서에 weight 가 없던 edge.')}</li></ul>
+ unit('Prim — 큰 그림 pseudocode', f'''{code('pseudocode', 'Prim (큰 그림)', PRIM_BIG)}'''),
+ unit('cost[v] 와 E[v] — cut 의 minimum edge 를 빨리 찾기', f'''<div class="figrow"><figure>{fig_fvf(False)}<figcaption>B 추가 전 — cost[v]{fn('참고', '판서 그림에 node 이름이 없어서 F 쪽 p, q, r, V − F 쪽 A ~ G 로 붙였다. … 은 판서에 weight 가 없던 edge.')}</figcaption></figure><figure>{fig_fvf(True)}<figcaption>B 추가 후 — 바뀐 cost[v]</figcaption></figure></div>
+ <dl class="def"><dt>cost[v]</dt><dd>V − F 의 node v 에 연결된 {hl('cut 의 edge 중 minimum cost')}<br>ex) 4 와 5 로 이어진 node A 의 cost = 4<br>cut 이 없다면 ∞</dd>
+ <dt>E[v]</dt><dd>cost[v] 를 유발하는 edge 의 반대편 (F 쪽) node</dd></dl>
+ <ul class="dot"><li>매 round: {hl('cost[v] 가 minimum 인 node v 를 F 에 포함')} → (v, E[v]) 를 T 에 추가 → 새로운 cut 발생 → cost[v] 갱신</li>
+ <li>cost[v] 중 minimum 을 빼는 데 가장 좋은 것 = <b>min heap</b>{fn('참고', 'min heap 은 root 가 항상 minimum.')}</li></ul>
  {table(['min heap 함수', '하는 일'], [['delete_min', 'cost 가 가장 작은 node (root) 를 빼내고 재정렬'], ['decrease_key', 'cost[v] 가 갱신 (감소) 되면 heap 에 맞게 위치를 바꿔 줌']], ['28%', '72%'])}'''),
  unit('Prim 코드 (pseudocode → python 형태)', f'''{code('python', 'Prim', PRIM_CODE)}
  {table(['변수', '뜻'], [['cost[v]', 'v 와 F 를 잇는 가장 싼 edge 의 weight (처음 ∞)'], ['E[v]', '그 edge 의 F 쪽 끝 node → edge (E[v], v)'], ['F[v]', 'v 를 고려했는지 (set F 를 True / False list 로 표현)'], ['T', 'MST 에 넣은 edge 들'], ['Q', 'cost 를 key 로 하는 min heap → root = cost minimum'], ['cost(v, w)', 'edge (v, w) 의 weight (cost[w] 와 다름)']], ['22%', '78%'])}
