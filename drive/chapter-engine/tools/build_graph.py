@@ -333,6 +333,8 @@ CH.append(('2', 'Graph 표현', '13주차 1차시', [
 ]))
 
 # 3 ──────────────────────────────
+CF1 = '' + fn('판서 정정', '필기의 (T − {e′}) ∪ {e′} → (T − {e′}) ∪ {e} (빼는 것은 e′, 더하는 것은 e). cost=(T) cost(T′) → cost(T) &gt; cost(T′). "e′ 을 포함하는 MST 가 조건 존재" → "e′ 을 포함하는 MST 가 존재".') + fn('보충', '정확히 하려면: T 가 cut 의 edge 를 여러 개 쓸 수도 있어서, e′ 은 T 에 e 를 넣었을 때 생기는 cycle 위의 cut edge 를 골라야 T′ 이 반드시 tree 가 된다. 또 (2) 의 &lt; 는 e 가 유일한 minimum 일 때 — 동점이면 cost(T′) ≤ cost(T) → T′ 도 MST 이고 e 를 포함 → 역시 가정과 모순.')
+CF2 = '' + fn('판서 정정', '"귀납법으로 하면" → 귀류법 (가정 → 모순 구조). 귀납법 (induction) 은 n 에 대해 단계적으로 증명하는 다른 방법. "e 대신 e 을 넣어" → e 대신 e′. "MST 가 존재한다고 가정" → 정확히는 "e 를 포함하는 MST T 가 존재한다고 가정". "Krusball" → Kruskal.')
 CAP_BL = f'cost {sum(GS[e] for e in BLUE)} spanning tree' + fn('판서 정정', '"신장그래프를 나누고" → spanning tree. 판서의 D − F (11) 는 두 색이 겹쳐 칠해져 있어 두 tree 모두에 넣었다 (그래야 둘 다 모든 node 가 연결됨).')
 CAP_MS = 'MST (cost 12)' + fn('보충', '이 graph 의 spanning tree 121 개를 모두 계산하면 cost 12 ~ 34, cost 12 인 것은 하나뿐. 121 개를 다 비교하지 않고 이것을 찾는 방법이 MST algorithm.')
 CH.append(('3', 'Spanning tree · MST', '13주차 2차시', [
@@ -361,32 +363,27 @@ CH.append(('4', 'MST property', '13주차 2차시', [
  <figure>{FIG_CUT}<figcaption>파랑 = A {S_(*sorted(CUT_A))}, 초록 = B {S_(*sorted(set(NODES) - CUT_A))}, 노랑 = cut_1 {S_('(b, c)', '(c, i)', '(g, f)')}</figcaption></figure>
  <dl class="def"><dt>cut property</dt><dd>{hl('cut 중 cost 가 minimum 인 edge 를 포함하는 MST 는 최소 하나 이상 존재')}<br>→ cut 의 minimum edge 를 선택해서 MST 를 찾음{fn('판서 정정', '"왼쪽 서브트리 A" → cut 으로 나뉜 쪽은 tree 가 아니라 node 무리 (subgraph). "지금은 tree 가 아니라 그냥 graph 아니야?" → 맞다. cut 은 원래 graph 에서 정의하고, property 의 내용이 "그 cut 의 minimum edge 가 MST 에 들어간다" 라서 MST 의 property 라 부른다.')}</dd></dl>'''),
  unit('cut property 증명 — 귀류법', f''' {figs2([(fig_cutproof(0), 'T'), (fig_cutproof(1), 'T′')])}
- {proof('cut 에서 cost 가 minimum 인 edge e 를 포함하는 MST 가 존재한다', [
+ {proof('cut 에서 cost 가 minimum 인 edge e 를 포함하는 MST 가 존재한다' + CF1, [
    ('as', '가정', 'e 를 포함하는 MST 는 존재하지 않는다', '결론을 부정'),
-   ('', '정의', 'MST 하나를 T 라 하자 → T 는 e 를 포함하지 않음', '가정'),
-   ('', '(1)', 'T 는 A 와 B 를 연결하므로 cut 의 edge 를 하나 포함 → 그 edge 를 e′ 이라 하자 (e′ ≠ e)', 'spanning tree 는 모든 node 를 연결'),
-   ('', '(2)', 'cost(e) &lt; cost(e′)', 'e 는 cut 에서 cost 가 minimum'),
-   ('', '(3)', 'T′ = (T − {e′}) ∪ {e} 도 spanning tree', 'e′ 을 빼면 A, B 로 split 되고, e 가 다시 연결'),
-   ('', '(4)', 'cost(T′) = cost(T) − cost(e′) + cost(e) &lt; cost(T)', '(2)'),
-   ('x', '모순', 'cost 가 T 보다 작은 spanning tree T′ 이 존재 ↔ T 는 MST (cost minimum)', ''),
-   ('ok', '결론', '가정이 틀림 → e 를 포함하는 MST 가 존재', '')])}
- <p>→ 원래 말한 주장이 참{fn('판서 정정', '필기의 (T − {e′}) ∪ {e′} → (T − {e′}) ∪ {e} (빼는 것은 e′, 더하는 것은 e). cost=(T) cost(T′) → cost(T) &gt; cost(T′). "e′ 을 포함하는 MST 가 조건 존재" → "e′ 을 포함하는 MST 가 존재".')}{fn('보충', '정확히 하려면: T 가 cut 의 edge 를 여러 개 쓸 수도 있어서, e′ 은 T 에 e 를 넣었을 때 생기는 cycle 위의 cut edge 를 골라야 T′ 이 반드시 tree 가 된다. 또 (2) 의 &lt; 는 e 가 유일한 minimum 일 때 — 동점이면 cost(T′) ≤ cost(T) → T′ 도 MST 이고 e 를 포함 → 역시 가정과 모순.')}</p>'''),
- unit('property 3 — cycle property', f'''<p><b>cycle property</b>: {hl('임의의 cycle 의 maximum cost edge 는 MST 에 존재할 수 없다')}{fn('보충', 'cycle 안에서 maximum 이 하나뿐일 때 그대로 성립. 동점이면 아래 표의 마지막처럼 "그 edge 를 쓰지 않는 MST 가 존재한다" 까지만 말할 수 있다.')}</p>
- <ul class="dot"><li>spanning tree 는 cycle 을 가질 수 없음 → ex) cycle c − d − f 의 edge 를 전부 쓸 수는 없고 {hl('최소 1개는 빠져야 함')}{fn('판서 정정', '"c d f 사이클 중 무조건 1개 이상은 엣지를 포함해야 함" 은 틀림 — 반대로 cycle 의 edge 를 전부 포함할 수 없다 (최소 1개는 빠짐) 가 맞다. c − d · d − f · c − f 를 하나도 안 쓰는 spanning tree 도 있다 (d 를 d − e 로만 잇는 경우).')}</li>
- <li>cycle property 는 빠질 edge 가 maximum cost edge 라고 알려 줌</li></ul>
- {table(['cycle', 'edge', 'maximum', '^MST 에?'], CYC_ROWS + [['a − b − c − i − h − a', 'a − b 4, b − c 8, c − i 2, h − i 7, a − h 8', 'b − c 8, a − h 8 (동점)', '하나씩']], ['22%', '42%', '22%', '14%'])}
- <p>예제 graph 의 MST 두 개로 확인 — 마지막 cycle 은 maximum 이 동점이라 MST 1, 2 가 각각 하나씩 씀.</p>'''),
- unit('cycle property 증명 — 귀류법', f'''{figs2([(fig_cycproof(0), 'T (노랑 = cycle C)'), (fig_cycproof(1), 'T′')])}
- {proof('cycle C 의 maximum cost edge e 는 MST 에 존재할 수 없다', [
+   ('', '정의', 'e 를 포함하지 않는 MST 중 하나를 T 라 하자', '가정'),
+   ('', '(1)', 'T 는 spanning tree 이므로 cut 의 edge 를 하나 포함<br>→ 그 edge 를 e′ 이라 하자', ''),
+   ('', '(2)', 'cost(e) &lt; cost(e′)', ''),
+   ('', '(3)', 'T′ = (T − {e′}) ∪ {e} 도 spanning tree', ''),
+   ('', '(4)', 'cost(T′) &lt; cost(T)<br>* cost(T′) = cost(T) − cost(e′) + cost(e)', ''),
+   ('x', '모순', 'cost 가 T 보다 작은 spanning tree T′ 이 존재<br>↔ T 는 MST', ''),
+   ('ok', '결론', 'e 를 포함하는 MST 존재', '')])}'''),
+ unit('property 3 — cycle property', f'''<p><b>cycle property</b>: {hl('임의의 cycle 의 maximum cost edge 는 MST 에 존재할 수 없다')}{fn('보충', 'cycle 안에서 maximum 이 하나뿐일 때 그대로 성립. 동점이면 "그 edge 를 쓰지 않는 MST 가 존재한다" 까지만 말할 수 있다 — ex) 예제의 cycle a − b − c − i − h − a 는 maximum 이 b − c 8, a − h 8 동점 → MST 1, 2 가 각각 하나씩 씀.')}</p>
+ <ul class="dot"><li>spanning tree 는 cycle 을 가질 수 없음 → {hl('cycle edge 중 최소 1개는 빠져야 함')}{fn('판서 정정', '"c d f 사이클 중 무조건 1개 이상은 엣지를 포함해야 함" 은 틀림 — 반대로 cycle 의 edge 를 전부 포함할 수 없다 (최소 1개는 빠짐) 가 맞다. c − d · d − f · c − f 를 하나도 안 쓰는 spanning tree 도 있다 (d 를 d − e 로만 잇는 경우).')}</li></ul>'''),
+ unit('cycle property 증명 — 귀류법', f'''{figs2([(fig_cycproof(0), 'T'), (fig_cycproof(1), 'T′')])}
+ {proof('cycle C 의 maximum cost edge e 는 MST 에 존재할 수 없다' + CF2, [
    ('as', '가정', 'e 를 포함하는 MST 가 존재한다 → 그 MST 를 T 라 하자', '결론을 부정'),
-   ('', '(1)', 'T 에서 e 를 빼면 두 subtree A, B 로 split', 'tree property (edge 삭제)'),
-   ('', '(2)', 'C 는 e 로 A → B 를 건넌 뒤 다시 A 로 돌아오므로, A 와 B 를 연결하는 다른 edge 가 C 에 있음 → 그 edge 를 e′ 이라 하자', 'cycle 은 출발점으로 돌아옴'),
-   ('', '(3)', 'cost(e′) &lt; cost(e)', 'e 는 C 에서 cost 가 maximum'),
-   ('', '(4)', 'T′ = (T − {e}) ∪ {e′} 도 spanning tree', 'e′ 이 A, B 를 다시 연결'),
-   ('', '(5)', 'cost(T′) = cost(T) − cost(e) + cost(e′) &lt; cost(T)', '(3)'),
-   ('x', '모순', 'cost 가 T 보다 작은 spanning tree T′ 이 존재 ↔ T 는 MST (cost minimum)', ''),
-   ('ok', '결론', '가정이 틀림 → e 는 MST 에 존재할 수 없다', '')])}
- <p>→ 따라서 이 주장은 참{fn('판서 정정', '"귀납법으로 하면" → 귀류법 (가정 → 모순 구조). 귀납법 (induction) 은 n 에 대해 단계적으로 증명하는 다른 방법. "e 대신 e 을 넣어" → e 대신 e′. "MST 가 존재한다고 가정" → 정확히는 "e 를 포함하는 MST T 가 존재한다고 가정". "Krusball" → Kruskal.')}</p>'''),
+   ('', '(1)', 'T 에서 e 를 빼면 두 subtree A, B 로 split', 'tree property - edge 삭제'),
+   ('', '(2)', 'A 와 B 를 연결하는 다른 edge 를 e′ 이라 하자', '∵ C 는 cycle'),
+   ('', '(3)', 'cost(e′) &lt; cost(e)', ''),
+   ('', '(4)', 'T′ = (T − {e}) ∪ {e′} 도 spanning tree', ''),
+   ('', '(5)', 'cost(T′) &lt; cost(T)<br>* cost(T′) = cost(T) − cost(e) + cost(e′)', ''),
+   ('x', '모순', 'cost 가 T 보다 작은 spanning tree T′ 이 존재<br>↔ T 는 MST', ''),
+   ('ok', '결론', 'e 는 MST 에 존재할 수 없음', '')])}'''),
 ]))
 
 # 5 ──────────────────────────────
