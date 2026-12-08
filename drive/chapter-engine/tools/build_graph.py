@@ -507,11 +507,8 @@ for k, s in enumerate(KS):
     u, w = uv(s['e'])
     kf_rows.append([str(k + 1), f'({u}, {w})', setof(s['before'], u), setof(s['before'], w), 'T.append, union' if s['add'] else '같음 → skip', ' '.join(sets(s['comp']))])
 CH.append(('6', 'Kruskal algorithm', '13주차 2차시 · 14주차 2차시', [
- unit('', f'''<p>{hl('cycle property 를 이용')}해서 만든 MST algorithm (MST 의 마지막 algorithm)</p>
- <ul class="dot"><li>edge 를 cost 기준 ascending order 로 sort</li>
- <li>작은 cost edge 부터 차례대로 선택하다가 → cycle 이 생성되면 → cycle 내의 가장 큰 edge 를 제외</li>
- <li>그런데 {hl('가장 큰 edge 는 방금 집어넣은 edge')} — ascending order 이므로 최근 선택이 cost 가 가장 크고, 그것을 넣어서 cycle 이 만들어졌기 때문 → 방금 넣은 edge 를 제외 (skip)</li>
- <li>모든 node 를 방문할 수 있는 spanning tree 가 되면 더 볼 필요 없음 → MST 완성</li></ul>'''),
+ unit('', f'''<p>{hl('cycle property 를 이용')}해서 만든 MST algorithm</p>
+<div style="padding-left:6mm;text-indent:-6mm">>(1) edge 를 cost 기준 ascending order 로 sort</div><div style="padding-left:6mm;text-indent:-6mm">(2) 작은 cost edge 부터 차례대로 선택하다가 → cycle 이 생성되면 → cycle 내의 가장 큰 edge 를 제외</div><div style="padding-left:6mm;text-indent:-6mm">(3) 그런데 {hl('가장 큰 edge 는 방금 집어넣은 edge')} — ascending order 이므로 최근 선택이 cost 가 가장 크고, 그것을 넣어서 cycle 이 만들어졌기 때문 → 방금 넣은 edge 를 제외 (skip)</div><div style="padding-left:6mm;text-indent:-6mm">(4) 모든 node 를 방문할 수 있는 spanning tree 가 되면 더 볼 필요 없음 → MST 완성</div>'''),
  unit('Kruskal — 큰 그림 pseudocode', f'''{code('pseudocode', 'Kruskal (큰 그림)', KR_BIG)}
  <ul class="dot"><li>cost 가 작은 것부터 넣는 것이 좋기 때문에 ascending order → 예제에서는 h − g (1) 부터 차례로 결정</li>
  <li>e 를 넣으면 cycle 이 생기는 경우: 그 cycle 의 나머지 edge 는 모두 e 보다 먼저 (cost 가 같거나 작을 때) 들어간 것 → {hl('e 가 그 cycle 의 maximum')} → cycle property 로 넣지 않음{fn('판서 정정', '필기의 "방금 넣은게 비용이 가장 큰 엣지일거기 때문" 은 추가하는 줄 (MST = MST ∪ {e}) 옆에 적혀 있었지만, 이 설명은 cycle 이 생겨서 넣지 않는 경우의 근거이다.')}</li>
