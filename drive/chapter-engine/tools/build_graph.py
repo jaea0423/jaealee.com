@@ -539,7 +539,7 @@ CH.append(('6', 'Kruskal algorithm', '13주차 2차시 · 14주차 2차시', [
    ['비롯된 property', 'cut property', 'cycle property'],
    ['방식', 'F 와 V − F 를 잇는 minimum edge 를 추가하며 tree 하나를 키움', 'edge 를 작은 것부터 보며 cycle 이면 skip, 여러 tree (forest) 를 합침'],
    ['쓰는 자료구조', 'min heap (cost[v], E[v])', 'union-find (make-set, find, union)'],
-   ['수행시간', f'O(({m_} + {n_}) log {n_})', f'O({m_} log {m_})']], ['20%', '40%', '40%'])}'''),
+   ['수행시간' + fn('보충', '두 식은 같은 차수 — 단순 graph 는 m &lt; n<sup>2</sup> 이라 O(m log m) = O(m log n), 연결 graph 는 m ≥ n − 1 이라 O((m + n) log n) = O(m log n). 상황별로는: edge 가 아주 많은 graph (m 이 n<sup>2</sup> 에 가까움) → Prim 유리 (인접 행렬 구현 O(n<sup>2</sup>), 피보나치 힙 O(m + n log n); Kruskal 은 edge 전체 sort 가 손해). edge 가 적은 graph → Kruskal 유리 (sort 할 edge 가 적고 구현이 단순). edge 가 이미 sort 되어 있으면 Kruskal 은 sort 단계가 빠져 거의 O(m). graph 가 끊어져 있으면 Kruskal 은 조각마다 MST (forest) 를 주고, Prim 은 시작 node 가 속한 조각만. (수업에서 다루지 않은 내용)'), f'O(({m_} + {n_}) log {n_})', f'O({m_} log {m_})']], ['20%', '40%', '40%'])}'''),
 ]))
 
 build(OUT, title='Graph · MST 개념노트', run='알고리즘 - 개념노트 - Graph · MST',
