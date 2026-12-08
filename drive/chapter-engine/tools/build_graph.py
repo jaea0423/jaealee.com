@@ -435,8 +435,8 @@ return T"""
 fmt = lambda c: '∞' if c == INF else str(int(c))
 pc_rows = []
 for k, r in enumerate(PC):
-    pc_rows.append([str(k + 1), f'{r["v"]} ({fmt(r["key"])})', f'({r["add"][0]}, {r["add"][1]}) {GW[ek(*r["add"])]}' if r['add'] else '— (E = None)',
-                    ', '.join(f'{w} → {fmt(c)} ({e})' for w, c, e in r['upd']) or '—', ', '.join(f'{x} {fmt(c)}' for x, c in r['heap']) or '(빔)'])
+    pc_rows.append([str(k + 1), f'{r["v"]} ({fmt(r["key"])})', f'({r["add"][0]}, {r["add"][1]}) {GW[ek(*r["add"])]}' if r['add'] else '—',
+                    ', '.join(f'{w} → {fmt(c)} ({e})' for w, c, e in r['upd']) or '—', ', '.join(f'{x} {fmt(c)}' for x, c in r['heap']) or '—'])
 CH.append(('5', 'Prim algorithm', '13주차 2차시 ~ 14주차 1차시', [
  unit('', f'''<p>{hl('cut property 를 이용')}해서 만든 MST algorithm<br>* cut property : cut 중 cost 가 minimum 인 edge 를 포함하는 MST 가 존재</p>
  <dl class="def"><dt>F</dt><dd>지금까지 고려한 node 의 set<br>처음에는 빈 set {{ }} 으로 시작해서 node 를 하나씩 추가{fn('보충', 'F = { } 이면 아직 cut 이 없다 (F 쪽 끝이 없음). 실제로는 첫 step 에 시작 node 하나를 F 에 넣고 (예제: a) 그다음부터 cut 의 minimum edge 를 고른다. 13주차 2차시에는 같은 것을 S 라고 불렀다.')}</dd>
