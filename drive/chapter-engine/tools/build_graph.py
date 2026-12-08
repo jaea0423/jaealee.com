@@ -487,11 +487,11 @@ return MST"""
 KR_CODE = """
 # Kruskal — union-find 로 cycle 을 확인
 def Kruskal(V, E):                  # V, E 는 주어짐
-    T = []                          # MST 의 edge 를 하나씩 찾아 넣음
+    T = []                          # MST 의 edge 를 하나씩 찾아 넣을 T
     for each v ∈ V:
         make-set(v)                 # node v 하나로 set 을 만듦
     sort E in non-decreasing order of weights     # edge 를 weight ascending order 로 sort
-    for each e = (u, v) in E:       # sort 된 작은 순서대로
+    for each e = (u, v) in E:       # edge e 에 대해 반복 (sort 된 순서)
         if find(u) != find(v):      # u, v 가 다른 set (tree) 이면 = cycle 안 생김
             T.append(e)
             union(find(u), find(v)) # 두 set (tree) 을 하나로 합침
@@ -505,7 +505,7 @@ for k, s in enumerate(KS):
 kf_rows = [['0', 'make-set', '', '', '', ' '.join(sets({x: x for x in NODES}))]]
 for k, s in enumerate(KS):
     u, w = uv(s['e'])
-    kf_rows.append([str(k + 1), f'({u}, {w})', setof(s['before'], u), setof(s['before'], w), 'T.append, union' if s['add'] else '같음 → skip', ' '.join(sets(s['comp']))])
+    kf_rows.append([str(k + 1), f'({u}, {w})', setof(s['before'], u), setof(s['before'], w), '<span style="white-space:nowrap">T.append, union</span>' if s['add'] else '<span style="white-space:nowrap">같음 → skip</span>', ' '.join(sets(s['comp']))])
 CH.append(('6', 'Kruskal algorithm', '13주차 2차시 · 14주차 2차시', [
  unit('', f'''<p>{hl('cycle property 를 이용')}해서 만든 MST algorithm</p>
  <div style="padding-left:6mm;text-indent:-6mm">(1) edge 를 cost 기준 ascending order 로 sort</div><div style="padding-left:6mm;text-indent:-6mm">(2) minimum cost edge 부터 선택 → cycle 이 생성 → cycle 내 maximum edge 를 제외 {hl('(maximum edge = 직전 선택한 edge)')}</div><div style="padding-left:6mm;text-indent:-6mm">(3) spanning tree 완성 → MST 완성</div>'''),
@@ -517,41 +517,29 @@ CH.append(('6', 'Kruskal algorithm', '13주차 2차시 · 14주차 2차시', [
  {table(['^step', 'edge', '^cost', '판단', '^|MST|', '^|forest|'], kr_rows, ['11%', '18%', '11%', '30%', '14%', '16%'])}
  <p>cost 가 동점인 경우 순서 관계 없음{fn('보충', '동점은 sort 결과에 놓인 순서대로 볼 뿐이고 정해진 기준은 없다. 어느 쪽을 먼저 봐도 MST 의 cost 합은 같다. 다만 고르는 edge 는 달라질 수 있다 — 8 에서 a − h 를 먼저 보면 a − h 가 들어가고 b − c 가 skip (MST 2). 13주차 2차시 판서는 이 순서였고, 14주차 2차시는 b − c 를 먼저 봤다.')}</p>'''),
  unit('step 별 그림', figs2([(FIG_K0, 'step 0')] + [(FIG_K[k], f'step {k + 1}') for k in range(len(KS))])),
- unit('skip 한 edge 와 cycle', f'''{table(['skip 한 edge', '추가했다면 생기는 cycle', '그 cycle 의 maximum'], [[f'{uv(e)[0]} − {uv(e)[1]}', c, f'{GW[e]} (자기 자신)'] for e, c in KCYC.items()], ['22%', '50%', '28%'])}
- <p>세 경우 모두 skip 한 edge 가 그 cycle 의 maximum → cycle property 대로 MST 에 없음{fn('판서 정정', '13주차 2차시 필기 "i-g 를 넣을 때 사이클이 생김 → i-g 를 버림, i-h 또 사이클 → 스킵" 은 맞다.')}</p>'''),
- unit('수행시간 — 처음 식', f'''<p>|{V_}| = {n_}, |{E_}| = {m_}</p>
- {table(['step', '하는 일', '수행시간'], [['1', 'MST = { }', 'O(1)'], ['2', f'edge {m_} 개를 ascending order 로 sort (heap sort, merge sort)', f'O({m_} log {m_})'], ['3', f'for 문 {m_} 번 × cycle 확인 한 번에 c', f'O({m_} · c)'], ('tot', ['전체', '', f'O({m_} log {m_} + {m_} · c)'])], ['12%', '58%', '30%'])}
- <p>sort 하는 것이 node {n_} 개가 아니라 {hl(f'edge {m_} 개')} 이므로 O({n_} log {n_}) 이 아니라 O({m_} log {m_}){fn('보충', '"전에 더 줄일 수 있다고 하지 않았나?" — sort 자체는 비교 정렬로 O(m log m) 보다 줄일 수 없다. 기억한 것은 Prim 의 make heap 이 O(n) 이라는 내용으로 보인다 (heap 을 만드는 것만 O(n), 다 꺼내 sort 하면 다시 O(n log n)).')}<br>MST ∪ {{e}} has no cycle 을 확인하는 시간 c 는 다음 코드에서 확인</p>'''),
- unit('Kruskal 코드 — union-find', f'''<p>MST ∪ {{e}} has no cycle 은 자료구조에서 배운 {hl('union-find')} 를 사용 → 최적화해서 cycle 인지 아닌지 파악</p>
- <dl class="def"><dt>union-find</dt><dd>어떤 element 가 어느 set 에 포함되는지 쉽게 알려 주고, 두 set 을 하나로 합칠 때 유용한 자료구조{fn('판서 정정', '필기는 "알고리즘" 이라 했지만 정확히는 서로 겹치지 않는 set 들을 관리하는 자료구조 (disjoint set). make-set · find · union 이 그 연산.')}<br>이용은 하지만 이미 배운 것이라 자세히 다루지 않음</dd></dl>
+ unit('Kruskal 수행시간 — 초안', f'''<p>가정: |{V_}| = {n_}, |{E_}| = {m_}</p>
+ {table(['step', '하는 일', '수행시간'], [['1', 'MST = { }', 'O(1)'], ['2', f'edge {m_} 개를 ({m_} 번 반복) ascending order 로 sort (O(log {m_})) (heap sort, merge sort)', f'O({m_} log {m_})'], ['3', f'for 문 {m_} 번 × cycle 확인 한 번에 c', f'O({m_} · c)'], ('tot', ['전체', '', f'O({m_} log {m_} + {m_} · c)'])], ['12%', '58%', '30%'])}'''),
+ unit('Kruskal 코드 — union-find', f'''<p>MST ∪ {{e}} has no cycle 은 {hl('union-find')} 를 사용{fn('참고', '자료구조에서 배운 것 — 이용은 하지만 이미 배운 것이라 자세히 다루지 않음.')} → 최적화해서 cycle 인지 아닌지 파악</p>
+ <dl class="def"><dt>union-find</dt><dd>어떤 element 가 어느 set 에 포함되는지 쉽게 알려 주고, 두 set 을 하나로 합칠 때 유용한 자료구조{fn('판서 정정', '필기는 "알고리즘" 이라 했지만 정확히는 서로 겹치지 않는 set 들을 관리하는 자료구조 (disjoint set). make-set · find · union 이 그 연산.')}</dd></dl>
  {table(['함수', '하는 일'], [['make-set(v)', 'node v 하나로 set 을 하나 만듦'], ['find(x)', 'x 가 속한 set (tree) 을 return' + fn('보충', '실제 구현에서는 set 전체가 아니라 그 set 의 대표 element (root) 하나를 return 하고, 대표가 같으면 같은 set.')], ['union(A, B)', '두 set (tree) 을 하나로 합침 (합집합)']], ['26%', '74%'])}
  {code('pseudocode', 'Kruskal(V, E)', KR_CODE)}
- <ul class="dot"><li>첫 for 이후 초기 상태: {' '.join(sets({x: x for x in NODES}))}</li>
- <li>find(u) != find(v): u 가 속한 set 과 v 가 속한 set 이 다름 → 추가해도 cycle 이 생기지 않음 / {hl('같은 set 이면 이미 tree 를 구성')}하고 있어서 추가하면 cycle</li>
- <li>if |T| == n − 1: break 는 있어도 되고 없어도 됨 (모든 for 를 다 돌지 않아도 되어 더 효율적){fn('판서 정정', '필기의 if {T} == n-1 → |T| == n − 1 (T 의 element 개수). python 이면 len(T) == n - 1.')}</li>
- <li>non-decreasing order = 감소하지 않는 순서 = 같은 값을 허용하는 ascending order</li></ul>'''),
- unit('코드로 예제 추적', f'''{table(['^step', 'e = (u, v)', 'find(u)', 'find(v)', '실행', '실행 뒤의 set 들 (forest)'], kf_rows, ['8%', '11%', '17%', '17%', '13%', '34%'])}
- <ul class="dot"><li>처음: u = h, v = g → 각각 {{h}}, {{g}} 에 속함 → union 해서 {{g, h}} (T.append)</li>
- <li>i − g: 둘 다 {setof(KS[5]['before'], 'g')} 에 속함 → 이미 tree 를 구성 → {hl('넣지 않음 (cycle)')}{fn('판서 정정', '필기의 두 번째 "i g 가 u v 가 되는데 … 다른 집합이기 때문에 union" 은 c, i 이다. 두 번째로 보는 edge 는 weight 2 인 (c, i) 이고, (i, g) 는 weight 6 이라 6번째에 보며 그때는 같은 set 이라 skip.')}</li>
- <li>결국 e 까지 추가되어 {{a ~ i}} 가 {hl('하나밖에 없는 forest')} → break → return T 하면 최종 답</li>
- <li>break 가 없어도 더 돌다가 아무 변화 없이 동일하게 끝남</li></ul>'''),
- unit('수행시간 — 최종', f'''{table(['코드', '반복 × 한 번의 시간', '수행시간'], [
+ <ul class="dot"><li>if |T| == n − 1: break 는 있어도 되고 없어도 됨 (모든 for 를 다 돌지 않아도 되어 더 효율적){fn('판서 정정', '필기의 if {T} == n-1 → |T| == n − 1 (T 의 element 개수). python 이면 len(T) == n - 1.')}</li></ul>'''),
+ unit('코드로 예제 추적', f'''<figure>{FIG_GW}</figure>
+ {table(['^step', 'e = (u, v)', 'find(u)', 'find(v)', '실행', '실행 후 forest'], kf_rows, ['7%', '10%', '16%', '16%', '18%', '33%'])}
+ <ul class="dot"><li>break 가 없어도 더 돌다가 아무 변화 없이 동일하게 끝남</li></ul>'''),
+ unit('Kruskal 수행시간 — 최종', f'''{table(['코드', '반복 × 한 번의 시간', '수행시간'], [
    ['for each v ∈ V: make-set(v)', f'{n_} 번 × O(1)', f'O({n_})'],
-   ['sort E in non-decreasing order', f'edge {m_} 개 sort', f'O({m_} log {m_})'],
+   ['sort E in non-decreasing order', f'edge {m_} 개 sort (O(log {m_}))', f'O({m_} log {m_})'],
    ['for each e in E: find · union', f'{m_} 번 × O(log {n_}) 을 5번', f'O({m_} log {n_})'],
    ['나머지', '', 'O(1)'],
    ('tot', ['전체', f'O({n_}) + O({m_} log {m_}) + O({m_} log {n_})', hl(f'O({m_} log {m_})')])], ['38%', '36%', '26%'])}
- <ul class="dot"><li>union, find 는 O(log {n_}) ({n_} = node 개수) — union-find 에서 이미 알려진 결과</li>
- <li>edge 마다 O(log {n_}) 을 5번: if 의 find(u), find(v) + union 안의 find(u), find(v) + union 1번 → 상수라 O(log {n_})</li>
- <li>MST 를 구하기에 충분한 일반적인 graph 는 node 보다 edge 가 훨씬 많다고 가정 ({n_} ≪ {m_}) → 차수가 가장 높은 것은 O({m_} log {m_})</li>
+ <ul class="dot"><li>MST 를 구하기에 충분한 일반적인 graph 는 node 보다 edge 가 훨씬 많다고 가정 ({n_} ≪ {m_})<br>→ 차수가 가장 높은 것은 O({m_} log {m_})</li>
  <li>∴ {hl(f'Kruskal algorithm 은 O({m_} log {m_})')}{fn('보충', '처음 식의 c 가 O(log n) 으로 정해진 것. 단순 graph 에서 m &lt; n<sup>2</sup> 이라 log m &lt; 2 log n → O(m log m) = O(m log n) 이므로, Prim 의 O((m + n) log n) 과 n ≪ m 일 때 같은 차수 (수업에서 직접 비교하신 내용은 아님).')}</li></ul>'''),
  unit('Prim 과 Kruskal', f'''{table(['', 'Prim', 'Kruskal'], [
-   ['비롯된 property', 'cut property (property 2)', 'cycle property (property 3)'],
+   ['비롯된 property', 'cut property', 'cycle property'],
    ['방식', 'F 와 V − F 를 잇는 minimum edge 를 추가하며 tree 하나를 키움', 'edge 를 작은 것부터 보며 cycle 이면 skip, 여러 tree (forest) 를 합침'],
    ['쓰는 자료구조', 'min heap (cost[v], E[v])', 'union-find (make-set, find, union)'],
-   ['수행시간', f'O(({m_} + {n_}) log {n_})', f'O({m_} log {m_})'],
-   ['예제 결과', 'cost 37', 'cost 37']], ['20%', '40%', '40%'])}
- <p>여기까지 MST — Prim, Kruskal algorithm (각각 어떤 property 에서 비롯됐는지, 그 property 도 귀류법으로 증명) {hl('= 기말고사 범위 끝')}{fn('주의', '교수님: 기말고사는 수업 때 한 내용으로만 준비하면 됨. graph 가 주어졌을 때 algorithm 을 적용할 수 있는지 (과정을 따라가거나 채우는 형태도 나올 것 같음 — 필기자 예상).')}</p>'''),
+   ['수행시간', f'O(({m_} + {n_}) log {n_})', f'O({m_} log {m_})']], ['20%', '40%', '40%'])}'''),
 ]))
 
 build(OUT, title='Graph · MST 개념노트', run='알고리즘 - 개념노트 - Graph · MST',
