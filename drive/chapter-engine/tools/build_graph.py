@@ -1,5 +1,5 @@
 # 그래프 · MST 개념노트 — A4 인쇄판 (build_greedy.py · build_backtracking.py 와 같은 표현법 · 구조: 영문 용어 + 용어 표기 쪽, problem / input / output / example)
-# 범위: 13주차 1차시 후반 ~ 14주차 2차시 (그래프 기본 · 표현 · spanning tree · MST 성질 3가지 · Prim · Kruskal) — 기말 범위 끝
+# 범위: 13주차 1차시 후반 ~ 14주차 2차시 (그래프 기본 · 표현 · spanning tree · MST property 3가지 · Prim · Kruskal) — 기말 범위 끝
 import html as H, json, sys, os, heapq
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from chapgen import *
@@ -349,19 +349,19 @@ CH.append(('3', 'Spanning tree · MST', '13주차 2차시', [
 ]))
 
 # 4 ──────────────────────────────
-CH.append(('4', 'MST 의 성질', '13주차 2차시', [
- unit('', f'''{table(['^No.', '성질', 'where'], [['1', 'tree property', '—'], ['2', 'cut property', 'Prim (5장)'], ['3', 'cycle property', 'Kruskal (6장)']], ['10%', '55%', '35%'])}'''),
- unit('성질 1 — tree property', f'''<p>MST 는 tree 이기 때문에 {hl('tree 의 성질을 그대로 가져감')}{fn('판서 정정', '"edge 가 더 있을 수 있지만 이것보다 더 많을 이유가 없음 (cost 가 늘어나고)" → tree 는 edge 가 정확히 n − 1 개. 하나라도 더 있으면 (삽입 성질대로) cycle 이 생겨 tree 가 아니다. 그 cycle 의 edge 하나를 빼도 모두 연결되어 있으므로 cost 가 양수라면 더 넣을 이유도 없다 (필기의 "cost 가 늘어나고" 가 이 뜻).')}</p>
+CH.append(('4', 'MST property', '13주차 2차시', [
+ unit('', f'''{table(['^No.', 'property', 'where'], [['1', 'tree property', '—'], ['2', 'cut property', 'Prim (5장)'], ['3', 'cycle property', 'Kruskal (6장)']], ['10%', '55%', '35%'])}'''),
+ unit('property 1 — tree property', f'''<p>MST 는 tree 이기 때문에 {hl('tree property 를 그대로 가져감')}{fn('판서 정정', '"edge 가 더 있을 수 있지만 이것보다 더 많을 이유가 없음 (cost 가 늘어나고)" → tree 는 edge 가 정확히 n − 1 개. 하나라도 더 있으면 (새 edge insert 의 property 대로) cycle 이 생겨 tree 가 아니다. 그 cycle 의 edge 하나를 빼도 모두 연결되어 있으므로 cost 가 양수라면 더 넣을 이유도 없다 (필기의 "cost 가 늘어나고" 가 이 뜻).')}</p>
  {table(['tree property', '내용'], [['|E|', '|E| = |V| − 1'], ['edge 삭제', '2개의 subtree 로 split'], ['새 edge insert', '새 edge 를 포함한 cycle 이 생성']], ['30%', '70%'])}
  {figs2([(FIG_DEL, 'edge 삭제'), (FIG_INS, '새 edge insert')])}
  '''),
- unit('성질 2 — cut property', f'''<dl class="def"><dt>cut</dt><dd>node 를 두 무리 A, B 로 나눴을 때 {hl('한쪽 끝은 A, 다른 끝은 B 에 있는 edge 들')} (E 의 subset){fn('보충', 'cut 은 E 의 subset 이지만 아무 subset 이나 cut 은 아니다. 조건: V 를 A, B 로 나눔 (A ∪ B = V, A ∩ B = ∅, A, B 둘 다 비어 있지 않음) → 그 경계를 지나는 edge 를 빠짐없이 모은 set. ex) {(b, c), (c, i)} 만으로는 cut 이 아님 — 같은 A, B 를 가로지르는 (g, f) 가 빠졌기 때문.')}<br>→ cut 의 edge 를 다 지우면 graph 가 2개 이상의 subgraph 로 분할{fn('보충', '필기의 정의 (지우면 분할되는 edge 들) 는 이 결과를 말한 것. "이해가 잘 안 돼" 에 대한 답: 노드를 먼저 두 무리로 나누고, 두 무리를 가로지르는 edge 를 모은 것이 cut.')}</dd></dl>
+ unit('property 2 — cut property', f'''<dl class="def"><dt>cut</dt><dd>node 를 두 무리 A, B 로 나눴을 때 {hl('한쪽 끝은 A, 다른 끝은 B 에 있는 edge 들')} (E 의 subset){fn('보충', 'cut 은 E 의 subset 이지만 아무 subset 이나 cut 은 아니다. 조건: V 를 A, B 로 나눔 (A ∪ B = V, A ∩ B = ∅, A, B 둘 다 비어 있지 않음) → 그 경계를 지나는 edge 를 빠짐없이 모은 set. ex) {(b, c), (c, i)} 만으로는 cut 이 아님 — 같은 A, B 를 가로지르는 (g, f) 가 빠졌기 때문.')}<br>→ cut 의 edge 를 다 지우면 graph 가 2개 이상의 subgraph 로 split{fn('보충', '필기의 정의 (지우면 split 되는 edge 들) 는 이 결과를 말한 것. "이해가 잘 안 돼" 에 대한 답: 노드를 먼저 두 무리로 나누고, 두 무리를 가로지르는 edge 를 모은 것이 cut.')}</dd></dl>
  <div class="figrow"><figure>{FIG_CUT}<figcaption>노랑 = A {S_(*sorted(CUT_A))}, 흰색 = B, 점선 = cut_1</figcaption></figure><div>
  <p>cut_1 = {S_('(b, c)', '(c, i)', '(g, f)')}<br>weight 8, 2, 2{fn('보충', 'A 와 B 를 가로지르는 edge 는 이 3개뿐 (코드로 확인). c − f 는 c, f 가 둘 다 B 라서 cut 이 아님.')}</p>
  <ul class="dot"><li>spanning tree 는 모든 node 를 연결 → A 쪽과 B 쪽이 최소 1개는 연결돼 있어야 함</li>
  <li>A, B 를 연결하려면 {hl('cut_1 의 edge 중 무조건 1개를 선택')}</li>
  <li>MST 가 목표 → 그중 cost 가 가장 작은 edge 선택 → (c, i){fn('보충', '(c, i) = (g, f) = 2 로 동점. (g, f) 를 골라도 맞다 (MST 두 개 모두 두 edge 를 다 포함).')}</li></ul></div></div>
- <p><b>cut property</b>: {hl('cut 중 cost 가 minimum 인 edge 를 포함하는 MST 는 최소 하나 이상 존재')} → cut 의 minimum edge 를 선택해서 MST 를 만들자{fn('판서 정정', '"왼쪽 서브트리 A" → cut 으로 나뉜 쪽은 tree 가 아니라 node 무리 (subgraph). "지금은 tree 가 아니라 그냥 graph 아니야?" → 맞다. cut 은 원래 graph 에서 정의하고, 성질의 내용이 "그 cut 의 minimum edge 가 MST 에 들어간다" 라서 MST 의 성질이라 부른다.')}</p>'''),
+ <p><b>cut property</b>: {hl('cut 중 cost 가 minimum 인 edge 를 포함하는 MST 는 최소 하나 이상 존재')} → cut 의 minimum edge 를 선택해서 MST 를 만들자{fn('판서 정정', '"왼쪽 서브트리 A" → cut 으로 나뉜 쪽은 tree 가 아니라 node 무리 (subgraph). "지금은 tree 가 아니라 그냥 graph 아니야?" → 맞다. cut 은 원래 graph 에서 정의하고, property 의 내용이 "그 cut 의 minimum edge 가 MST 에 들어간다" 라서 MST 의 property 라 부른다.')}</p>'''),
  unit('cut property 증명 — 귀류법', f'''<p>귀류법: 결론을 부정해서 모순을 발견{fn('참고', '귀류법은 그리디 단원 (√2 무리수 증명) 에서 배운 방법.')}</p>
  {figs2([(fig_cutproof(0), 'T : e′ 으로 A, B 를 이음 (점선 4개 = 하나의 cut)'), (fig_cutproof(1), 'T′ = (T − {e′}) ∪ {e} : e′ 을 빼고 e 를 넣음')])}
  {proof('cut 에서 cost 가 minimum 인 edge e 를 포함하는 MST 가 존재한다', [
@@ -374,15 +374,15 @@ CH.append(('4', 'MST 의 성질', '13주차 2차시', [
    ('x', '모순', 'T 보다 cost 가 작은 spanning tree T′ 이 있음 ↔ T 는 MST', ''),
    ('ok', '결론', '가정이 틀림 → e 를 포함하는 MST 가 존재', '')])}
  <p>→ 원래 말한 주장이 참{fn('판서 정정', '필기의 (T − {e′}) ∪ {e′} → (T − {e′}) ∪ {e} (빼는 것은 e′, 더하는 것은 e). cost=(T) cost(T′) → cost(T) &gt; cost(T′). "e′ 을 포함하는 MST 가 조건 존재" → "e′ 을 포함하는 MST 가 존재".')}{fn('보충', '정확히 하려면: T 가 cut 의 edge 를 여러 개 쓸 수도 있어서, e′ 은 T 에 e 를 넣었을 때 생기는 cycle 위의 cut edge 를 골라야 T′ 이 반드시 tree 가 된다. 또 (3) 의 &gt; 는 e 가 유일한 minimum 일 때 — 동점이면 cost(T′) ≤ cost(T) → T′ 도 MST 이고 e 를 포함 → 역시 가정과 모순.')}</p>'''),
- unit('성질 3 — cycle property', f'''<p><b>cycle property</b>: {hl('임의의 cycle 의 maximum cost edge 는 MST 에 존재할 수 없다')}{fn('보충', 'cycle 안에서 maximum 이 하나뿐일 때 그대로 성립. 동점이면 아래 표의 마지막처럼 "그 edge 를 쓰지 않는 MST 가 존재한다" 까지만 말할 수 있다.')}</p>
+ unit('property 3 — cycle property', f'''<p><b>cycle property</b>: {hl('임의의 cycle 의 maximum cost edge 는 MST 에 존재할 수 없다')}{fn('보충', 'cycle 안에서 maximum 이 하나뿐일 때 그대로 성립. 동점이면 아래 표의 마지막처럼 "그 edge 를 쓰지 않는 MST 가 존재한다" 까지만 말할 수 있다.')}</p>
  <ul class="dot"><li>spanning tree 는 cycle 을 가질 수 없음 → ex) cycle c − d − f 의 edge 를 전부 쓸 수는 없고 {hl('최소 1개는 빠져야 함')}{fn('판서 정정', '"c d f 사이클 중 무조건 1개 이상은 엣지를 포함해야 함" 은 틀림 — 반대로 cycle 의 edge 를 전부 포함할 수 없다 (최소 1개는 빠짐) 가 맞다. c − d · d − f · c − f 를 하나도 안 쓰는 spanning tree 도 있다 (d 를 d − e 로만 잇는 경우).')}</li>
  <li>cycle property 는 빠질 edge 가 maximum cost edge 라고 알려 줌</li></ul>
  {table(['cycle', 'edge', 'maximum', '^MST 에?'], CYC_ROWS + [['a − b − c − i − h − a', 'a − b 4, b − c 8, c − i 2, h − i 7, a − h 8', 'b − c 8, a − h 8 (동점)', '하나씩']], ['22%', '42%', '22%', '14%'])}
  <p>예제 graph 의 MST 두 개로 확인 — 마지막 cycle 은 maximum 이 동점이라 MST 1, 2 가 각각 하나씩 씀.</p>'''),
- unit('cycle property 증명 — 귀류법', f'''{figs2([(fig_cycproof(0), 'T : e 를 포함 (노랑 = cycle C), e 를 빼면 A, B 로 분할'), (fig_cycproof(1), 'T′ = (T − {e}) ∪ {e′} : e 대신 e′ 을 넣음')])}
+ unit('cycle property 증명 — 귀류법', f'''{figs2([(fig_cycproof(0), 'T : e 를 포함 (노랑 = cycle C), e 를 빼면 A, B 로 split'), (fig_cycproof(1), 'T′ = (T − {e}) ∪ {e′} : e 대신 e′ 을 넣음')])}
  {proof('cycle C 의 maximum cost edge e 는 MST 에 존재할 수 없다', [
    ('as', '가정', 'e 를 포함하는 MST T 가 존재한다', '결론을 부정'),
-   ('', '(1)', 'T 에서 e 를 빼면 tree 가 두 덩어리 A, B 로 나뉨', 'tree 의 성질 (edge 삭제 → 2개의 subtree)'),
+   ('', '(1)', 'T 에서 e 를 빼면 tree 가 두 덩어리 A, B 로 나뉨', 'tree property (edge 삭제 → 2개의 subtree)'),
    ('', '(2)', 'C 는 e 로 A → B 를 건넜으므로, B → A 로 돌아오는 edge e′ 이 C 안에 반드시 있음', 'cycle 은 출발점으로 돌아옴'),
    ('', '(3)', 'w(e′) &lt; w(e)', 'e 가 C 의 maximum'),
    ('', '(4)', 'T′ = (T − {e}) ∪ {e′} → A 와 B 를 다시 이어 spanning tree', ''),
@@ -456,7 +456,7 @@ CH.append(('5', 'Prim algorithm', '13주차 2차시 ~ 14주차 1차시', [
  unit('Prim — 큰 그림 pseudocode', f'''{code('pseudocode', 'Prim (큰 그림)', PRIM_BIG)}
  <dl class="def"><dt>T</dt><dd>MST 를 구성하는 edge (하나씩 집어넣음)</dd>
  <dt>s.t.</dt><dd>such that (~ 를 만족하는){fn('판서 정정', 's.t. 는 "search that" 이 아니라 such that (~ 를 만족하는) 의 약자. "u ㅌ F, V ㅌ V − F" → u ∈ F, v ∈ V − F.')}</dd>
- <dt>|T| = n − 1</dt><dd>MST 완성 (tree 의 성질)</dd>
+ <dt>|T| = n − 1</dt><dd>MST 완성 (tree property)</dd>
  <dt>return T</dt><dd>MST = {G_}({V_}, T) — {E_} 대신 찾은 edge set T 를 쓴 graph</dd></dl>'''),
  unit('cost[v] 와 E[v] — cut 의 minimum edge 를 빨리 찾기', f'''<div class="figrow"><figure>{fig_fvf(False)}<figcaption>추가 전 — 네모 = cost[v]</figcaption></figure><figure>{fig_fvf(True)}<figcaption>B 추가 후 — 노랑 네모 = 바뀐 cost</figcaption></figure></div>
  <dl class="def"><dt>cost[v]</dt><dd>V − F 의 node v 와 F 를 직접 잇는 edge 중 {hl('가장 작은 cost')}<br>ex) 4 와 5 로 이어진 node A 의 cost = 4<br>직접 연결돼 있지 않으면 ∞</dd>
@@ -573,12 +573,12 @@ CH.append(('6', 'Kruskal algorithm', '13주차 2차시 · 14주차 2차시', [
  <li>MST 를 구하기에 충분한 일반적인 graph 는 node 보다 edge 가 훨씬 많다고 가정 ({n_} ≪ {m_}) → 차수가 가장 높은 것은 O({m_} log {m_})</li>
  <li>∴ {hl(f'Kruskal algorithm 은 O({m_} log {m_})')}{fn('보충', '처음 식의 c 가 O(log n) 으로 정해진 것. 단순 graph 에서 m &lt; n<sup>2</sup> 이라 log m &lt; 2 log n → O(m log m) = O(m log n) 이므로, Prim 의 O((m + n) log n) 과 n ≪ m 일 때 같은 차수 (수업에서 직접 비교하신 내용은 아님).')}</li></ul>'''),
  unit('Prim 과 Kruskal', f'''{table(['', 'Prim', 'Kruskal'], [
-   ['비롯된 성질', 'cut property (성질 2)', 'cycle property (성질 3)'],
+   ['비롯된 property', 'cut property (property 2)', 'cycle property (property 3)'],
    ['방식', 'F 와 V − F 를 잇는 minimum edge 를 추가하며 tree 하나를 키움', 'edge 를 작은 것부터 보며 cycle 이면 skip, 여러 tree (forest) 를 합침'],
    ['쓰는 자료구조', 'min heap (cost[v], E[v])', 'union-find (make-set, find, union)'],
    ['수행시간', f'O(({m_} + {n_}) log {n_})', f'O({m_} log {m_})'],
    ['예제 결과', 'cost 37', 'cost 37']], ['20%', '40%', '40%'])}
- <p>여기까지 MST — Prim, Kruskal algorithm (각각 어떤 성질에서 비롯됐는지, 그 성질도 귀류법으로 증명) {hl('= 기말고사 범위 끝')}{fn('주의', '교수님: 기말고사는 수업 때 한 내용으로만 준비하면 됨. graph 가 주어졌을 때 algorithm 을 적용할 수 있는지 (과정을 따라가거나 채우는 형태도 나올 것 같음 — 필기자 예상).')}</p>'''),
+ <p>여기까지 MST — Prim, Kruskal algorithm (각각 어떤 property 에서 비롯됐는지, 그 property 도 귀류법으로 증명) {hl('= 기말고사 범위 끝')}{fn('주의', '교수님: 기말고사는 수업 때 한 내용으로만 준비하면 됨. graph 가 주어졌을 때 algorithm 을 적용할 수 있는지 (과정을 따라가거나 채우는 형태도 나올 것 같음 — 필기자 예상).')}</p>'''),
 ]))
 
 build(OUT, title='Graph · MST 개념노트', run='알고리즘 - 개념노트 - Graph · MST',
@@ -587,7 +587,7 @@ build(OUT, title='Graph · MST 개념노트', run='알고리즘 - 개념노트 -
         ('graph', [('graph', '그래프'), ('vertex · node', '정점 · 노드'), ('edge · link', '간선 · 링크'), ('adjacent', '인접'), ('incident', '부속 · 붙어 있는'), ('cycle', '사이클'), ('connected', '연결된'), ('subgraph', '부그래프')]),
         ('tree', [('tree', '트리'), ('subtree', '서브트리 · 부트리'), ('forest', '포레스트 (트리의 집합)'), ('leaf · root', '리프 · 루트'), ('spanning tree', '신장 트리'), ('MST (Minimum Spanning Tree)', '최소 신장 트리')]),
         ('표현', [('adjacency matrix', '인접 행렬'), ('adjacency list', '인접 리스트'), ('directed · undirected', '방향 · 무방향'), ('direction', '방향'), ('weighted graph', '가중치 그래프'), ('weight', '가중치'), ('cost', '비용')]),
-        ('성질 · 증명', [('cut', '컷'), ('cut property', '컷 특성'), ('cycle property', '사이클 특성'), ('proof by contradiction', '귀류법'), ('induction', '귀납법')]),
+        ('성질 · 증명', [('property', '성질'), ('split', '분할'), ('insert', '삽입'), ('cut', '컷'), ('cut property', '컷 특성'), ('cycle property', '사이클 특성'), ('proof by contradiction', '귀류법'), ('induction', '귀납법')]),
         ('algorithm', [('Prim · Kruskal algorithm', '프림 · 크루스칼 알고리즘'), ('min heap', '최소 힙'), ('key', '키 (우선순위)'), ('delete_min · decrease_key', '최솟값 삭제 · 키 감소'), ('union-find', '합집합-찾기 (서로소 집합)'), ('make-set · find · union', '집합 생성 · 찾기 · 합치기'), ('sort', '정렬'), ('ascending (non-decreasing) order', '오름차순 (같은 값 허용)'), ('skip', '건너뜀'), ('pseudocode', '의사코드')]),
         ('공통', [('problem · example', '문제 · 예제'), ('input · output', '입력 · 출력'), ('set · subset · element', '집합 · 부분집합 · 원소'), ('step · round', '단계 · 회차'), ('minimum · maximum', '최소 · 최대'), ('minimize', '최소화'), ('list', '리스트')])],
         note='')))
