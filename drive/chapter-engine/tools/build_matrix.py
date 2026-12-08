@@ -64,8 +64,10 @@ def fig_matmul():
     o.append('<text x="177" y="104" font-size="22" font-weight="700" text-anchor="middle">×</text><text x="314" y="104" font-size="22" font-weight="700" text-anchor="middle">=</text>')
     for x, y, t in ((26, 70, '0'), (26, 106, '1'), (338, 70, '0'), (338, 106, '1')):   # row 번호
         o.append(f'<text x="{x}" y="{y}" font-size="13" font-weight="600" fill="#555" text-anchor="middle">{t}</text>')
-    for x, t in ((59, '0'), (97, '1'), (135, '2'), (411, '0'), (529, '1')):            # column 번호
-        o.append(f'<text x="{x}" y="34" font-size="13" font-weight="600" fill="#555" text-anchor="middle">{t}</text>')
+    for x, y, t in ((190, 51, '0'), (190, 87, '1'), (190, 123, '2')):                     # M₂ 의 row 번호
+        o.append(f'<text x="{x}" y="{y}" font-size="13" font-weight="600" fill="#555" text-anchor="middle">{t}</text>')
+    for x, y, t in ((59, 34, '0'), (97, 34, '1'), (135, 34, '2'), (223, 16, '0'), (261, 16, '1'), (411, 34, '0'), (529, 34, '1')):   # column 번호
+        o.append(f'<text x="{x}" y="{y}" font-size="13" font-weight="600" fill="#555" text-anchor="middle">{t}</text>')
     o.append(f'<text x="97" y="168" font-size="16" font-weight="800" text-anchor="middle">{sub("M", "1", 16)} (2 × 3)</text>')
     o.append(f'<text x="242" y="168" font-size="16" font-weight="800" text-anchor="middle">{sub("M", "2", 16)} (3 × 2)</text>')
     o.append('<text x="470" y="168" font-size="16" font-weight="800" text-anchor="middle">M′ (2 × 2)</text>')
@@ -135,37 +137,37 @@ def figs3(items):
 M = lambda s: f'M<sub>{s}</sub>'
 p = lambda s: f'p[{s}]'
 DP = lambda a, b: f'DP[{a}][{b}]'
+def SIG(lo, hi):
+    """Σ 아래 = 시작, 위 = 끝 (수식처럼 범위를 Σ 위아래에)"""
+    return (f'<span style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .15em">'
+            f'<span style="font-size:.8em">{hi}</span><span style="font-size:2em;line-height:.95">Σ</span><span style="font-size:.8em">{lo}</span></span>')
 REC = f'{DP("a", "b")} = min<sub>i = a, …, b−1</sub> ( {DP("a", "i")} + {DP("i+1", "b")} + {p("a")}·{p("i+1")}·{p("b+1")} )'
 CH = []
 
 # 1 ──────────────────────────────
 CH.append(('1', 'Dynamic programming', '11/16 대체 영상', [
- unit('', f'''<dl class="def"><dt>DP</dt><dd>Dynamic Programming (동적 계획법) — {hl('divide and conquer 에서 출발')}{fn('참고', '기말 범위 (11/16 영상): 중간고사 이후 배운 DP 예시 (LCS, matrix 곱) 중 ' + hl('matrix 곱 DP 에서 1문제는 무조건 출제') + ', 그다음은 greedy 부터 공부. 마지막 판서: "스스로 점화식 설계할 줄 아셔야!!" · "matrix 가 4개일 때 실제 표 채우기" (6장).') + fn('판서 정정', '"longest common sequence" → longest common subsequence (LCS).')}</dd>
- <dt>divide and conquer</dt><dd>큰 문제를 바로 풀지 않고 작은 문제로 split → 작은 문제를 recursive call 로 풂<br>단점: {hl('같은 input 을 가진 recursive call 을 여러 번')} 하면 매우 비효율적</dd>
+ unit('', f'''<dl class="def"><dt>DP</dt><dd>Dynamic Programming{fn('참고', '기말 범위 (11/16 영상): 중간고사 이후 배운 DP 예시 (LCS, matrix 곱) 중 ' + hl('matrix 곱 DP 에서 1문제는 무조건 출제') + ', 그다음은 greedy 부터 공부. 마지막 판서: "스스로 점화식 설계할 줄 아셔야!!" · "matrix 가 4개일 때 실제 표 채우기" (6장).') + fn('판서 정정', '"longest common sequence" → longest common subsequence (LCS).')}</dd>
+ <dt>DC</dt><dd>Divide and Conquer<br>큰 문제를 바로 풀지 않고 작은 문제로 split → 작은 문제를 recursive call 로 풂<br>단점: {hl('같은 input 을 가진 recursive call 을 여러 번')} → 매우 비효율적</dd>
  <dt>DP table</dt><dd>한 번 구한 값을 input 별로 DP table 에 저장 → 같은 input 이 다시 나오면 {hl('table 의 값을 불러와서 사용')}</dd></dl>'''),
- unit('DP 의 step', f'''{table(['^step', '하는 일', 'matrix chain 에서'], [
-   ['(1)', '해를 분석 → subproblem 으로 split', '마지막 multiplication 에서 M′, M″ 로 split (4장)'],
-   ['(2)', 'subproblem 의 해로 큰 문제의 해를 표현 → <b>recurrence</b> (점화식)', REC],
-   ['(3)', 'DP table 에 정해진 order 로 값을 채움 (작은 문제 → 큰 문제)', 'diagonal 하나씩 (5장)'],
-   ['(4)', 'correctness proof (정당성 증명)', '—']], ['10%', '45%', '45%'])}
- <ul class="dot"><li>(1) (2) 는 divide and conquer 와 같은 생각</li>
+ unit('DP 의 step', f'''{table(['^step', '하는 일'], [
+   ['(1)', '해를 분석 → subproblem 으로 split'],
+   ['(2)', 'subproblem 의 해로 큰 문제의 해를 표현 → <b>recurrence</b>'],
+   ['(3)', 'DP table 에 정해진 order 로 값을 채움'],
+   ['(4)', 'correctness proof']], ['12%', '88%'])}
+ <ul class="dot"><li>(1) (2) 는 DC 와 동일</li>
  <li>(4) : {hl('recurrence 를 잘 세웠다는 것 자체가 correctness 의 증명')} → (1) ~ (3) 만 생각하면 됨</li></ul>'''),
 ]))
 
 # 2 ──────────────────────────────
 CH.append(('2', 'Matrix multiplication', '11/16 대체 영상', [
- unit('', f'''<figure>{fig_matmul()}<figcaption>노랑 = M′[1][0] 을 만드는 row 1 과 column 0{fn('참고', '여기서만 row · column 번호를 0 부터 셈 (python 처럼). matrix 이름 M₁, M₂ 와 p[1] 은 1 부터.')}</figcaption></figure>
+ unit('', f'''<figure>{fig_matmul()}</figure>
  {table(['', '내용'], [
-   ['multiplication 조건', f'앞 matrix 의 column 수 = 뒤 matrix 의 row 수 ({hl("p × q")} 와 {hl("q × r")})'],
-   ['결과 크기', 'p × r'],
-   ['element 하나', f'M′[i][j] = Σ<sub>k</sub> {M(1)}[i][k] × {M(2)}[k][j]<br>ex) M′[1][0] = Σ<sub>k = 0..2</sub> {M(1)}[1][k] × {M(2)}[k][0] = dA + eB + fC{fn("판서 정정", "(1, 0) 칸을 처음에 dD + eE + fF 처럼 말했다가 dA + eB + fC 로 고치심.")}'],
-   ['commutative law', f'성립 X — {M(1)} × {M(3)} × {M(2)} 처럼 위치를 바꿀 수 없음'],
-   ['associative law', '성립 — 어느 multiplication 을 먼저 하든 결과는 같고 cost 만 다름']], ['24%', '76%'])}'''),
- unit('multiplication 의 cost', f'''{table(['', '연산 횟수', 'ex) 2 × 3 과 3 × 2'], [
-   ['element 하나', 'k 가 q 번 바뀌며 곱셈 · 덧셈 → 약 2 × q', '2 × 3'],
-   ['element 개수', 'p × r', '2 × 2'],
-   ('tot', ['전체', f'2 × p × q × r → 2 는 상수 → {hl("O(pqr)")}', 'O(2 × 2 × 3)'])], ['22%', '50%', '28%'])}
- <ul class="dot"><li>이후 cost 는 p × q × r 로 셈 (O 안의 값)</li></ul>'''),
+   ['multiplication 조건', f'{M(1)} 의 column 수 = {M(2)} 의 row 수 ({hl("p × q")} 와 {hl("q × r")})'],
+   ['result size', 'p × r'],
+   ['element', f'M′[i][j] = {SIG("k = 0", "q − 1")} {M(1)}[i][k] × {M(2)}[k][j]<br>ex) M′[1][0] = {SIG("k = 0", "2")} {M(1)}[1][k] × {M(2)}[k][0] = dA + eB + fC' + fn('참고', '여기서만 row · column 번호를 0 부터 셈 (python 처럼). matrix 이름 M₁, M₂ 와 p[1] 은 1 부터.') + f'{fn("판서 정정", "(1, 0) 칸을 처음에 dD + eE + fF 처럼 말했다가 dA + eB + fC 로 고치심.")}'],
+   ['cost', hl('O(pqr)')],
+   ['교환법칙', '성립하지 않음'],
+   ['결합법칙', '성립']], ['24%', '76%'])}'''),
 ]))
 
 # 3 ──────────────────────────────
@@ -259,8 +261,8 @@ CH.append(('7', 'Running time', '8주차 1차시 (영상에서는 다루지 않�
 build(OUT, title='Matrix chain (DP) 개념노트', run='알고리즘 - 개념노트 - Matrix chain (DP)',
       kick='알고리즘 · 윤지현 교수님 · 8주차 1차시 · 11/16 대체 영상', h1='Matrix chain multiplication', h1_en='행렬 곱셈 순서 (동적 계획법)',
       chapters=CH, pdf='matrix.pdf', pre_page=('용어 표기', glossary([
-        ('DP', [('DP (Dynamic Programming)', '동적 계획법'), ('divide and conquer', '분할 정복'), ('subproblem', '부분 문제'), ('recurrence', '점화식'), ('recursive call', '재귀 호출'), ('DP table', 'DP 테이블'), ('base case', '바닥 조건'), ('correctness proof', '정당성 증명')]),
-        ('matrix', [('matrix', '행렬'), ('row · column', '행 · 열'), ('element', '원소 · 요소'), ('matrix multiplication', '행렬 곱셈'), ('commutative law', '교환법칙'), ('associative law', '결합법칙'), ('diagonal', '대각선')]),
+        ('DP', [('DP (Dynamic Programming)', '동적 계획법'), ('DC (Divide and Conquer)', '분할 정복'), ('subproblem', '부분 문제'), ('recurrence', '점화식'), ('recursive call', '재귀 호출'), ('DP table', 'DP 테이블'), ('base case', '바닥 조건'), ('correctness proof', '정확성 증명')]),
+        ('matrix', [('matrix', '행렬'), ('row · column', '행 · 열'), ('element', '원소 · 요소'), ('matrix multiplication', '행렬 곱셈'), ('diagonal', '대각선')]),
         ('문제', [('matrix chain multiplication', '행렬 곱셈 순서 (연쇄 행렬 곱셈)'), ('order', '순서'), ('cost', '비용 (연산 횟수)'), ('split', '분할'), ('minimum', '최소'), ('running time', '수행시간')]),
         ('공통', [('problem · example', '문제 · 예제'), ('input · output', '입력 · 출력'), ('step', '단계'), ('list · index', '리스트 · 인덱스')])],
         note='')))
