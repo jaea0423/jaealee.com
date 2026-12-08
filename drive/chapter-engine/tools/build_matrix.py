@@ -1,0 +1,267 @@
+# 행렬 곱셈 순서 (DP) 개념노트 — A4 인쇄판 (build_graph.py 와 같은 표현법 · 구조: 영문 용어 + 용어 표기 쪽, problem / input / output / example)
+# 범위: 11/16 대체 영상 (DP 를 이용한 행렬곱셈문제 — 기말 1문제) 기준 표기 DP[a][b], i. 8주차 1차시 (대면 수업) 의 값 · 내용은 출처를 밝혀 보탬
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from chapgen import *
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+OUT = os.path.join(ROOT, 'algorithm/lecture/chapter/matrix.html')
+
+# ═════════ 검증 ═════════
+def mc(P):
+    """영상의 점화식 그대로 — DP[a][b] = min_{i=a..b-1} (DP[a][i] + DP[i+1][b] + p[a]·p[i+1]·p[b+1])"""
+    n = len(P) - 2
+    DP = {(a, a): 0 for a in range(1, n + 1)}; SPL, CAND = {}, {}
+    for d in range(1, n):                       # d = b − a : 짧은 구간 (diagonal) 부터
+        for a in range(1, n - d + 1):
+            b = a + d
+            c = [(DP[(a, i)] + DP[(i + 1, b)] + P[a] * P[i + 1] * P[b + 1], i) for i in range(a, b)]
+            CAND[(a, b)] = c; DP[(a, b)], SPL[(a, b)] = min(c)
+    return DP, SPL, CAND
+def paren(S, a, b):
+    if a == b: return f'M<sub>{a}</sub>'
+    i = S[(a, b)]; return f'({paren(S, a, i)} × {paren(S, i + 1, b)})'
+
+P3 = [None, 2, 3, 2, 5]                         # 영상 예제 (matrix 3개)
+D3, S3, C3 = mc(P3)
+assert D3[(1, 2)] == 12 and D3[(2, 3)] == 30 and [c for c, _ in C3[(1, 3)]] == [60, 32] and D3[(1, 3)] == 32
+assert 2 * 3 * 2 + 2 * 2 * 5 == 32 and 3 * 2 * 5 + 2 * 3 * 5 == 60     # 두 order 의 cost
+P4 = [None, 2, 5, 3, 5, 10]                     # 8주차 1차시 예제의 앞 4개
+D4, S4, C4 = mc(P4)
+assert {k: v for k, v in D4.items() if k[0] < k[1]} == {(1, 2): 30, (2, 3): 75, (3, 4): 150, (1, 3): 60, (2, 4): 300, (1, 4): 160}
+assert [c for c, _ in C4[(1, 3)]] == [125, 60] and [c for c, _ in C4[(2, 4)]] == [300, 325] and [c for c, _ in C4[(1, 4)]] == [400, 240, 160]
+assert paren(S4, 1, 4) == '(((M<sub>1</sub> × M<sub>2</sub>) × M<sub>3</sub>) × M<sub>4</sub>)'
+P6 = [None, 2, 5, 3, 5, 10, 2, 4]               # 8주차 1차시 예제 전체 (같은 칸은 같은 값)
+D6, _, _ = mc(P6)
+assert D6[(1, 6)] == 188 and all(D6[k] == D4[k] for k in D4)
+def catalan(m):                                 # matrix m 개를 괄호로 묶는 경우의 수
+    if m == 1: return 1
+    return sum(catalan(k) * catalan(m - k) for k in range(1, m))
+assert [catalan(m) for m in range(3, 8)] == [2, 5, 14, 42, 132]
+
+# ═════════ 그림 (검정 · 노랑 = 지금 구하는 칸 · 빨강 테두리 = 목표 칸) ═════════
+BLU, GRN, ORG, PUR, GRY = '#BFDBFE', '#BBF7D0', '#FED7AA', '#E9D5FF', '#EEEEEE'
+def sub(t, s, fs):
+    """SVG 안의 아래첨자 — M + i → M<sub>i</sub>"""
+    return f'{t}<tspan font-size="{fs * .68:.1f}" dy="{fs * .28:.1f}">{s}</tspan><tspan dy="{-fs * .28:.1f}"> </tspan>'
+
+def matrix(x, y, rows, cw, ch, hlc=(), fs=17):
+    """괄호 [ ] 로 묶은 matrix — rows: [[글자, ...], ...] · hlc: 노랑 칸 (r, c)"""
+    o = []; R, C = len(rows), len(rows[0]); W, Hh = C * cw, R * ch
+    for r in range(R):
+        for c in range(C):
+            if (r, c) in hlc: o.append(f'<rect x="{x + c * cw + 2}" y="{y + r * ch + 2}" width="{cw - 4}" height="{ch - 4}" fill="{YEL}"/>')
+            o.append(f'<text x="{x + c * cw + cw / 2}" y="{y + r * ch + ch / 2 + fs * .36:.1f}" font-size="{fs}" font-weight="700" text-anchor="middle">{rows[r][c]}</text>')
+    for sx, d in ((x - 4, 9), (x + W + 4, -9)):
+        o.append(f'<path d="M{sx + d} {y - 4} H{sx} V{y + Hh + 4} H{sx + d}" fill="none" stroke="#000" stroke-width="1.8"/>')
+    return ''.join(o)
+
+def fig_matmul():
+    """영상 판서: M₁ (2 × 3) × M₂ (3 × 2) = M′ (2 × 2), (1, 0) 칸 = M₁ 의 row 1 · M₂ 의 column 0"""
+    o = ['<svg viewBox="0 0 640 182" role="img" style="max-width:150mm;display:block;margin:0 auto"><title>matrix multiplication</title>']
+    o.append(matrix(40, 46, [['a', 'b', 'c'], ['d', 'e', 'f']], 38, 36, hlc={(1, 0), (1, 1), (1, 2)}))
+    o.append(matrix(204, 28, [['A', 'D'], ['B', 'E'], ['C', 'F']], 38, 36, hlc={(0, 0), (1, 0), (2, 0)}))
+    o.append(matrix(352, 46, [['aA+bB+cC', 'aD+bE+cF'], ['dA+eB+fC', 'dD+eE+fF']], 118, 36, hlc={(1, 0)}, fs=16))
+    o.append('<text x="177" y="104" font-size="22" font-weight="700" text-anchor="middle">×</text><text x="314" y="104" font-size="22" font-weight="700" text-anchor="middle">=</text>')
+    for x, y, t in ((26, 70, '0'), (26, 106, '1'), (338, 70, '0'), (338, 106, '1')):   # row 번호
+        o.append(f'<text x="{x}" y="{y}" font-size="13" font-weight="600" fill="#555" text-anchor="middle">{t}</text>')
+    for x, t in ((59, '0'), (97, '1'), (135, '2'), (411, '0'), (529, '1')):            # column 번호
+        o.append(f'<text x="{x}" y="34" font-size="13" font-weight="600" fill="#555" text-anchor="middle">{t}</text>')
+    o.append(f'<text x="97" y="168" font-size="16" font-weight="800" text-anchor="middle">{sub("M", "1", 16)} (2 × 3)</text>')
+    o.append(f'<text x="242" y="168" font-size="16" font-weight="800" text-anchor="middle">{sub("M", "2", 16)} (3 × 2)</text>')
+    o.append('<text x="470" y="168" font-size="16" font-weight="800" text-anchor="middle">M′ (2 × 2)</text>')
+    o.append('</svg>'); return ''.join(o)
+
+def fig_split():
+    """마지막 multiplication 에서 split — M′ = M₁ ~ Mᵢ, M″ = Mᵢ₊₁ ~ Mₙ"""
+    fs = 17; o = ['<svg viewBox="0 0 640 156" role="img" style="max-width:150mm;display:block;margin:0 auto"><title>split</title>']
+    xs = [(40, sub('M', '1', fs), 'p₁ × p₂'), (110, sub('M', '2', fs), 'p₂ × p₃'), (180, '⋯', ''), (250, sub('M', 'i', fs), 'pᵢ × pᵢ₊₁'),
+          (390, sub('M', 'i+1', fs), 'pᵢ₊₁ × pᵢ₊₂'), (470, '⋯', ''), (540, sub('M', 'n', fs), 'pₙ × pₙ₊₁')]
+    for x, t, s in xs:
+        if t != '⋯': o.append(f'<rect x="{x - 28}" y="20" width="56" height="34" fill="#fff" stroke="#000" stroke-width="1.5"/>')
+        o.append(f'<text x="{x}" y="{43}" font-size="{fs}" font-weight="800" text-anchor="middle">{t}</text>')
+        if s: o.append(f'<text x="{x}" y="72" font-size="12" font-weight="600" fill="#555" text-anchor="middle">{s}</text>')
+    o.append(f'<line x1="320" y1="8" x2="320" y2="86" stroke="{RED}" stroke-width="2" stroke-dasharray="5 4"/><text x="320" y="100" font-size="13" font-weight="700" fill="{RED}" text-anchor="middle">마지막 multiplication</text>')
+    for x1, x2, lab, sz in ((12, 278, 'M′', 'p₁ × pᵢ₊₁'), (362, 568, 'M″', 'pᵢ₊₁ × pₙ₊₁')):
+        o.append(f'<path d="M{x1} 110 V118 H{x2} V110" fill="none" stroke="#000" stroke-width="1.6"/><line x1="{(x1 + x2) / 2}" y1="118" x2="{(x1 + x2) / 2}" y2="126" stroke="#000" stroke-width="1.6"/>')
+        o.append(f'<text x="{(x1 + x2) / 2}" y="148" font-size="17" font-weight="800" text-anchor="middle">{lab} <tspan font-size="14" font-weight="700">({sz})</tspan></text>')
+    o.append('</svg>'); return ''.join(o)
+
+def fig_tab(n, val=None, *, fill=None, txt=None, target=None, cw=58, fs=17, maxw=None, title='DP table'):
+    """DP table — row a, column b. a > b 칸 = × (존재 X), 대각선 = 0 (base case)
+    val: (a, b) → 값 · fill: (a, b) → 색 · txt: (a, b) → 칸 글자 (val 보다 우선) · target: 빨강 테두리 칸"""
+    val, fill, txt = val or {}, fill or {}, txt or {}
+    X0, Y0, ch = 44, 30, cw * .62; W, Hh = X0 + n * cw + 6, Y0 + n * ch + 6
+    st = f' style="max-width:{maxw}mm;display:block;margin:0 auto"' if maxw else ''
+    o = [f'<svg viewBox="0 0 {W} {Hh}" role="img"{st}><title>{title}</title>']
+    o.append(f'<text x="{X0 - 22}" y="{Y0 - 10}" font-size="{fs * .8:.1f}" font-weight="700" text-anchor="middle" fill="#555">a \\ b</text>')
+    for k in range(1, n + 1):
+        o.append(f'<text x="{X0 + (k - .5) * cw}" y="{Y0 - 9}" font-size="{fs * .85:.1f}" font-weight="800" text-anchor="middle">{k}</text>')
+        o.append(f'<text x="{X0 - 14}" y="{Y0 + (k - .5) * ch + fs * .32:.1f}" font-size="{fs * .85:.1f}" font-weight="800" text-anchor="middle">{k}</text>')
+    for a in range(1, n + 1):
+        for b in range(1, n + 1):
+            x, y = X0 + (b - 1) * cw, Y0 + (a - 1) * ch
+            f = fill.get((a, b), GRY if a > b else '#fff')
+            o.append(f'<rect x="{x}" y="{y}" width="{cw}" height="{ch:.1f}" fill="{f}" stroke="#000" stroke-width="1.1"/>')
+            t = txt.get((a, b), '×' if a > b else ('0' if a == b else val.get((a, b), '')))
+            col = '#888' if a > b else '#000'
+            o.append(f'<text x="{x + cw / 2}" y="{y + ch / 2 + fs * .36:.1f}" font-size="{fs}" font-weight="800" text-anchor="middle" fill="{col}">{t}</text>')
+    if target:
+        a, b = target; o.append(f'<rect x="{X0 + (b - 1) * cw + 1.5}" y="{Y0 + (a - 1) * ch + 1.5:.1f}" width="{cw - 3}" height="{ch - 3:.1f}" fill="none" stroke="{RED}" stroke-width="3"/>')
+    o.append('</svg>'); return ''.join(o)
+
+# ㄱ 모양 — DP[1][5] 를 구할 때 필요한 칸 (같은 색 = 같은 i 에서 더하는 두 칸)
+PAIR = [BLU, GRN, ORG, PUR]
+G_FILL, G_TXT = {}, {(1, 5): '?'}
+for i in range(1, 5):
+    G_FILL[(1, i)] = G_FILL[(i + 1, 5)] = PAIR[i - 1]; G_TXT[(1, i)] = G_TXT[(i + 1, 5)] = f'i={i}'
+FIG_L = fig_tab(5, fill=G_FILL, txt=G_TXT, target=(1, 5), cw=64, maxw=96, title='ㄱ 모양')
+DCOL = {1: BLU, 2: GRN, 3: YEL}                 # diagonal (b − a) 별 색
+FIG_ORDER = fig_tab(4, fill={(a, b): DCOL[b - a] for a in range(1, 5) for b in range(a + 1, 5)},
+                    txt={(a, b): f'({b - a})' for a in range(1, 5) for b in range(a + 1, 5)}, maxw=78, title='채우는 order')
+# 영상 예제 — 칸이 채워지는 모습
+def t3(k):
+    cells = [(1, 2), (2, 3), (1, 3)][:k]
+    return fig_tab(3, {c: str(D3[c]) for c in cells}, fill={cells[-1]: YEL} if cells else {}, target=(1, 3), cw=64, fs=18, title=f'matrix 3개 ({k})')
+FIG_T3 = [t3(k) for k in range(4)]
+# matrix 4개 — 최종 table
+FIG_T4 = fig_tab(4, {k: str(v) for k, v in D4.items() if k[0] < k[1]}, fill={(a, b): DCOL[b - a] for a in range(1, 5) for b in range(a + 1, 5)}, target=(1, 4), maxw=78, title='matrix 4개')
+
+def figs2(items):
+    return '<div class="figrow">' + ''.join(f'<figure>{f}<figcaption>{c}</figcaption></figure>' for f, c in items) + '</div>'
+def figs3(items):
+    return '<div class="figrow" style="grid-template-columns:1fr 1fr 1fr;gap:4mm">' + ''.join(f'<figure>{f}<figcaption>{c}</figcaption></figure>' for f, c in items) + '</div>'
+
+# ═════════ 본문 ═════════
+M = lambda s: f'M<sub>{s}</sub>'
+p = lambda s: f'p[{s}]'
+DP = lambda a, b: f'DP[{a}][{b}]'
+REC = f'{DP("a", "b")} = min<sub>i = a, …, b−1</sub> ( {DP("a", "i")} + {DP("i+1", "b")} + {p("a")}·{p("i+1")}·{p("b+1")} )'
+CH = []
+
+# 1 ──────────────────────────────
+CH.append(('1', 'Dynamic programming', '11/16 대체 영상', [
+ unit('', f'''<dl class="def"><dt>DP</dt><dd>Dynamic Programming (동적 계획법) — {hl('divide and conquer 에서 출발')}{fn('참고', '기말 범위 (11/16 영상): 중간고사 이후 배운 DP 예시 (LCS, matrix 곱) 중 ' + hl('matrix 곱 DP 에서 1문제는 무조건 출제') + ', 그다음은 greedy 부터 공부. 마지막 판서: "스스로 점화식 설계할 줄 아셔야!!" · "matrix 가 4개일 때 실제 표 채우기" (6장).') + fn('판서 정정', '"longest common sequence" → longest common subsequence (LCS).')}</dd>
+ <dt>divide and conquer</dt><dd>큰 문제를 바로 풀지 않고 작은 문제로 split → 작은 문제를 recursive call 로 풂<br>단점: {hl('같은 input 을 가진 recursive call 을 여러 번')} 하면 매우 비효율적</dd>
+ <dt>DP table</dt><dd>한 번 구한 값을 input 별로 DP table 에 저장 → 같은 input 이 다시 나오면 {hl('table 의 값을 불러와서 사용')}</dd></dl>'''),
+ unit('DP 의 step', f'''{table(['^step', '하는 일', 'matrix chain 에서'], [
+   ['(1)', '해를 분석 → subproblem 으로 split', '마지막 multiplication 에서 M′, M″ 로 split (4장)'],
+   ['(2)', 'subproblem 의 해로 큰 문제의 해를 표현 → <b>recurrence</b> (점화식)', REC],
+   ['(3)', 'DP table 에 정해진 order 로 값을 채움 (작은 문제 → 큰 문제)', 'diagonal 하나씩 (5장)'],
+   ['(4)', 'correctness proof (정당성 증명)', '—']], ['10%', '45%', '45%'])}
+ <ul class="dot"><li>(1) (2) 는 divide and conquer 와 같은 생각</li>
+ <li>(4) : {hl('recurrence 를 잘 세웠다는 것 자체가 correctness 의 증명')} → (1) ~ (3) 만 생각하면 됨</li></ul>'''),
+]))
+
+# 2 ──────────────────────────────
+CH.append(('2', 'Matrix multiplication', '11/16 대체 영상', [
+ unit('', f'''<figure>{fig_matmul()}<figcaption>노랑 = M′[1][0] 을 만드는 row 1 과 column 0{fn('참고', '여기서만 row · column 번호를 0 부터 셈 (python 처럼). matrix 이름 M₁, M₂ 와 p[1] 은 1 부터.')}</figcaption></figure>
+ {table(['', '내용'], [
+   ['multiplication 조건', f'앞 matrix 의 column 수 = 뒤 matrix 의 row 수 ({hl("p × q")} 와 {hl("q × r")})'],
+   ['결과 크기', 'p × r'],
+   ['element 하나', f'M′[i][j] = Σ<sub>k</sub> {M(1)}[i][k] × {M(2)}[k][j]<br>ex) M′[1][0] = Σ<sub>k = 0..2</sub> {M(1)}[1][k] × {M(2)}[k][0] = dA + eB + fC{fn("판서 정정", "(1, 0) 칸을 처음에 dD + eE + fF 처럼 말했다가 dA + eB + fC 로 고치심.")}'],
+   ['commutative law', f'성립 X — {M(1)} × {M(3)} × {M(2)} 처럼 위치를 바꿀 수 없음'],
+   ['associative law', '성립 — 어느 multiplication 을 먼저 하든 결과는 같고 cost 만 다름']], ['24%', '76%'])}'''),
+ unit('multiplication 의 cost', f'''{table(['', '연산 횟수', 'ex) 2 × 3 과 3 × 2'], [
+   ['element 하나', 'k 가 q 번 바뀌며 곱셈 · 덧셈 → 약 2 × q', '2 × 3'],
+   ['element 개수', 'p × r', '2 × 2'],
+   ('tot', ['전체', f'2 × p × q × r → 2 는 상수 → {hl("O(pqr)")}', 'O(2 × 2 × 3)'])], ['22%', '50%', '28%'])}
+ <ul class="dot"><li>이후 cost 는 p × q × r 로 셈 (O 안의 값)</li></ul>'''),
+]))
+
+# 3 ──────────────────────────────
+CH.append(('3', 'Matrix chain problem', '11/16 대체 영상', [
+ unit('', f'''<dl class="def"><dt>problem</dt><dd>matrix n 개의 multiplication {M(1)} × {M(2)} × ⋯ × {M("n")} 을 {hl('cost 가 minimum 이 되는 order')} 로 계산</dd>
+ <dt>input</dt><dd>P = [None, {p(1)}, {p(2)}, …, {p("n+1")}] — {M("i")} 의 크기 = {p("i")} × {p("i+1")}{fn('보충', 'list 의 index 는 0 부터 → 0 번 칸을 None 으로 비워 p[1] 이 M₁ 의 row 수가 되게 맞춘 것. 이웃한 matrix 는 크기 하나를 공유하므로 matrix n 개 → p 는 n + 1 개.')}</dd>
+ <dt>output</dt><dd>minimum cost (= {DP(1, "n")})</dd>
+ <dt>example</dt><dd>input: P = [None, 2, 3, 2, 5]<br>output: 32</dd></dl>
+ {table(['matrix', f'^{M(1)}', f'^{M(2)}', '^⋯', f'^{M("i")}', '^⋯', f'^{M("n")}', '^결과'], [['크기', f'{p(1)} × {p(2)}', f'{p(2)} × {p(3)}', '⋯', f'{p("i")} × {p("i+1")}', '⋯', f'{p("n")} × {p("n+1")}', f'{p(1)} × {p("n+1")}']], ['12%', '13%', '13%', '6%', '15%', '6%', '16%', '19%'])}'''),
+ unit('example — matrix 3개', f'''<p>{M(1)} (2 × 3), {M(2)} (3 × 2), {M(3)} (2 × 5) → P = [None, 2, 3, 2, 5]</p>
+ {table(['order', '첫 multiplication', '둘째 multiplication', '^cost'], [
+   ('sel', [f'({M(1)} × {M(2)}) × {M(3)}', '2 × 3 × 2 = 12 → 2 × 2', '2 × 2 × 5 = 20', '32']),
+   [f'{M(1)} × ({M(2)} × {M(3)})', '3 × 2 × 5 = 30 → 3 × 5', '2 × 3 × 5 = 30', '60']], ['28%', '30%', '28%', '14%'])}
+ <ul class="dot"><li>결과 (2 × 5) 는 같지만 {hl('order 에 따라 cost 가 다름')} → 어떤 order 로 곱해야 cost 가 minimum 인가?</li></ul>'''),
+]))
+
+# 4 ──────────────────────────────
+CH.append(('4', 'Recurrence', '11/16 대체 영상', [
+ unit('step (1) — subproblem 으로 split', f'''<figure>{fig_split()}</figure>
+ <ul class="dot"><li>어떤 order 든 {hl('마지막 multiplication 은 두 matrix 의 곱')} M′ × M″</li>
+ <li>cost = M′ 의 cost + M″ 의 cost + {hl('p₁ × pᵢ₊₁ × pₙ₊₁')}</li>
+ <li>전체가 minimum 이려면 M′, M″ 도 minimum cost 로 계산되어야 함{fn('보충', '8주차 1차시: 작은 문제의 최적 해로 큰 문제의 최적 해를 만듦. M′ 을 더 싸게 계산하는 order 가 있다면 그것으로 바꿔 전체 cost 를 줄일 수 있기 때문.')}</li></ul>'''),
+ unit('step (2) — recurrence', f'''<p>cost({M(1)} × ⋯ × {M("n")}) = min<sub>i</sub> ( cost({M(1)} × ⋯ × {M("i")}) + cost({M("i+1")} × ⋯ × {M("n")}) + p₁ pᵢ₊₁ pₙ₊₁ ){fn('보충', 'i 의 범위는 판서에 없음 → i = 1, …, n − 1 (M′, M″ 모두 matrix 가 최소 1개).')}</p>
+ <p>→ {M(1)} ~ {M("n")} 만이 아니라 중간 구간도 필요 → a, b 로 일반화</p>
+ <dl class="def"><dt>{DP("a", "b")}</dt><dd>{M("a")} × ⋯ × {M("b")} 를 계산하는 minimum cost (a ≤ b)</dd>
+ <dt>recurrence</dt><dd>{hl(REC)}{fn('주의', 'M″ = M<sub>i+1</sub> ~ M<sub>b</sub> 의 column 수는 M<sub>b</sub> 의 column = p[b+1] (p[b] 가 아님). 첫 인수도 M′ 의 row 수 p[a] (p[i] 가 아님).') + fn('참고', '8주차 1차시는 같은 식을 DP[i][j] = min<sub>k = i … j−1</sub> (DP[i][k] + DP[k+1][j] + P[i]·P[k+1]·P[j+1]) 로 썼다 (a → i, b → j, i → k). 8주차에 확인 필요로 남긴 첫 인수는 영상 판서로 확인 — P[i] (= p[a]) 가 맞다.')}</dd>
+ <dt>base case</dt><dd>{DP("i", "i")} = 0 (matrix 1개 → multiplication 없음)</dd>
+ <dt>a &gt; b</dt><dd>존재 X</dd>
+ <dt>답</dt><dd>{DP(1, "n")}</dd></dl>'''),
+ unit('i 에 따라 필요한 칸', f'''{table(['^i', 'M′ 쪽', 'M″ 쪽', '마지막 multiplication'], [
+   ['a', DP('a', 'a'), DP('a+1', 'b'), f'{p("a")}·{p("a+1")}·{p("b+1")}'],
+   ['a + 1', DP('a', 'a+1'), DP('a+2', 'b'), f'{p("a")}·{p("a+2")}·{p("b+1")}'],
+   ['a + 2', DP('a', 'a+2'), DP('a+3', 'b'), f'{p("a")}·{p("a+3")}·{p("b+1")}'],
+   ['⋮', '⋮', '⋮', '⋮'],
+   ['b − 1', DP('a', 'b−1'), DP('b', 'b'), f'{p("a")}·{p("b")}·{p("b+1")}']], ['14%', '26%', '26%', '34%'])}
+ <ul class="dot"><li>i 를 바꿔 가며 괄호 안의 값을 모두 비교 → {hl('minimum 이 되는 i 를 선택')}</li></ul>'''),
+]))
+
+# 5 ──────────────────────────────
+def row3(x, i, m, c, cells):
+    """후보가 여럿인 칸의 minimum 행만 'sel' (노랑)"""
+    return ('sel', cells) if (x, i) == m and len(c) > 1 else cells
+r3 = []
+for (a, b), lab in (((1, 2), '(1)'), ((2, 3), '(2)'), ((1, 3), '(3)')):
+    c = C3[(a, b)]; m = min(c)
+    for x, i in c:
+        r3.append(row3(x, i, m, c, [lab if i == a else '', DP(a, b) if i == a else '', f'{a} ≤ i &lt; {b}' if i == a else '', str(i),
+                   f'{DP(a, i)} + {DP(i + 1, b)} + {p(a)}{p(i + 1)}{p(b + 1)}', f'{D3[(a, i)]} + {D3[(i + 1, b)]} + {P3[a]}×{P3[i + 1]}×{P3[b + 1]} = {x}']))
+CH.append(('5', 'DP table', '11/16 대체 영상', [
+ unit('', f'''<div class="figrow"><figure>{FIG_L}<figcaption>{DP(1, 5)} 에 필요한 칸 — 같은 색 = 같은 i</figcaption></figure>
+ <div><ul class="dot"><li>row = a, column = b</li><li>diagonal = base case 0</li><li>a &gt; b 칸 = × (존재 X)</li><li>답 = 오른쪽 위 {DP(1, "n")}</li>
+ <li>{DP("a", "b")} 는 {hl('같은 row 의 왼쪽 칸 + 같은 column 의 아래 칸')} → {hl('ㄱ 모양')}의 값을 모두 알아야 함</li></ul></div></div>'''),
+ unit('step (3) — 채우는 order', f'''<div class="figrow"><figure>{FIG_ORDER}<figcaption>(d) = b − a, 같은 색 = 같은 diagonal</figcaption></figure>
+ <div><ul class="dot"><li>ㄱ 모양이 이미 채워진 칸부터 채움</li>
+ <li>base case 0 바로 위 diagonal (1) → (2) → (3) … → {DP(1, "n")}</li>
+ <li>= {hl('짧은 구간 (작은 문제) 부터')}{fn('보충', '8주차 1차시: 같은 diagonal 의 칸들은 서로를 쓰지 않으므로 diagonal 하나를 한 번에 채운다. ㄱ 모양의 칸은 모두 더 짧은 구간이라 이미 채워져 있음.')}</li></ul></div></div>'''),
+ unit('example — matrix 3개', f'''<p>P = [None, 2, 3, 2, 5] ({M(1)} 2 × 3, {M(2)} 3 × 2, {M(3)} 2 × 5)</p>
+ {table(['^step', 'DP', '범위', '^i', '식', '값'], r3, ['8%', '11%', '12%', '6%', '30%', '33%'])}
+ {figs3([(FIG_T3[1], '(1)'), (FIG_T3[2], '(2)'), (FIG_T3[3], '(3)')])}
+ <ul class="dot"><li>{DP(1, 3)} = min(60, 32) = {hl('32')} (i = 2 → ({M(1)} × {M(2)}) × {M(3)}, 3장의 order 와 같음)</li></ul>'''),
+]))
+
+# 6 ──────────────────────────────
+r4 = []
+step = 0
+for d in (1, 2, 3):
+    for a in range(1, 5 - d):
+        b = a + d; step += 1; c = C4[(a, b)]; m = min(c)
+        for x, i in c:
+            r4.append(row3(x, i, m, c, [f'({step})' if i == a else '', DP(a, b) if i == a else '', str(i),
+                       f'{D4[(a, i)]} + {D4[(i + 1, b)]} + {P4[a]}×{P4[i + 1]}×{P4[b + 1]}', str(x)]))
+CH.append(('6', 'Example — matrix 4개', '8주차 1차시 예제 값', [
+ unit('', f'''<p>{hl('스스로 recurrence 를 세우고, matrix 4개일 때 실제 table 을 채울 수 있어야 함')}{fn('참고', '11/16 영상 마지막 판서 — "스스로 점화식 설계할 줄 아셔야!!", "행렬이 4개일 때 실제 표 채우기". 영상은 matrix 3개만 풀었으므로 8주차 1차시 예제 (matrix 6개) 의 앞 4개로 채웠다. 값은 8주차 table 과 같다.')}</p>
+ <p>P = [None, 2, 5, 3, 5, 10] ({M(1)} 2 × 5, {M(2)} 5 × 3, {M(3)} 3 × 5, {M(4)} 5 × 10)</p>
+ {table(['^step', 'DP', '^i', f'{DP("a", "i")} + {DP("i+1", "b")} + {p("a")}{p("i+1")}{p("b+1")}', '^값'], r4, ['9%', '14%', '7%', '54%', '16%'])}'''),
+ unit('완성된 table', f'''<div class="figrow"><figure>{FIG_T4}<figcaption>파랑 (1) → 초록 (2) → 노랑 (3) = 답</figcaption></figure>
+ <div><ul class="dot"><li>{DP(1, 4)} = min(400, 240, 160) = {hl('160')}</li>
+ <li>order : {paren(S4, 1, 4)}{fn('보충', '칸마다 minimum 이 된 i 를 기록해 두면 order 를 되찾을 수 있다 — DP[1][4] 는 i = 3 → (M₁ ~ M₃) × M₄, DP[1][3] 은 i = 2 → (M₁ × M₂) × M₃. 검산: 30 + 2×3×5 + 2×5×10 = 160. 수업에서 다루지 않음.')}</li></ul></div></div>'''),
+]))
+
+# 7 ──────────────────────────────
+CH.append(('7', 'Running time', '8주차 1차시 (영상에서는 다루지 않음)', [
+ unit('', f'''<p>order = 괄호 묶기 — ex) matrix 4개 → 5가지</p>
+ <p style="font-family:inherit">((({M(1)}{M(2)}){M(3)}){M(4)}), (({M(1)}{M(2)})({M(3)}{M(4)})), (({M(1)}({M(2)}{M(3)})){M(4)}), ({M(1)}(({M(2)}{M(3)}){M(4)})), ({M(1)}({M(2)}({M(3)}{M(4)})))</p>
+ {table(['matrix 개수 n', '^3', '^4', '^5', '^6', '^7', '^n'], [['괄호 묶기 경우의 수'] + [str(catalan(m)) for m in range(3, 8)] + ['C<sub>n−1</sub> ~ C · 4<sup>n</sup>' + fn('보충', '~ 는 등호가 아니라 "n 이 커질 때 대략 이 꼴로 자란다" 는 뜻 (8주차: 증명 없이 결과만 소개). 이 수열을 Catalan number 라 부른다.')]], ['30%', '9%', '9%', '9%', '9%', '9%', '25%'])}
+ {table(['방법', '이유', '^수행시간'], [
+   ['모든 order 를 다 계산', '경우의 수 C<sub>n−1</sub> ~ C · 4<sup>n</sup>', 'O(4<sup>n</sup>)'],
+   ('tot', ['DP', '칸 약 n<sup>2</sup> 개 × 칸마다 i 후보 최대 n 개', hl('O(n<sup>3</sup>)')])], ['30%', '48%', '22%'])}'''),
+]))
+
+build(OUT, title='Matrix chain (DP) 개념노트', run='알고리즘 - 개념노트 - Matrix chain (DP)',
+      kick='알고리즘 · 윤지현 교수님 · 8주차 1차시 · 11/16 대체 영상', h1='Matrix chain multiplication', h1_en='행렬 곱셈 순서 (동적 계획법)',
+      chapters=CH, pdf='matrix.pdf', pre_page=('용어 표기', glossary([
+        ('DP', [('DP (Dynamic Programming)', '동적 계획법'), ('divide and conquer', '분할 정복'), ('subproblem', '부분 문제'), ('recurrence', '점화식'), ('recursive call', '재귀 호출'), ('DP table', 'DP 테이블'), ('base case', '바닥 조건'), ('correctness proof', '정당성 증명')]),
+        ('matrix', [('matrix', '행렬'), ('row · column', '행 · 열'), ('element', '원소 · 요소'), ('matrix multiplication', '행렬 곱셈'), ('commutative law', '교환법칙'), ('associative law', '결합법칙'), ('diagonal', '대각선')]),
+        ('문제', [('matrix chain multiplication', '행렬 곱셈 순서 (연쇄 행렬 곱셈)'), ('order', '순서'), ('cost', '비용 (연산 횟수)'), ('split', '분할'), ('minimum', '최소'), ('running time', '수행시간')]),
+        ('공통', [('problem · example', '문제 · 예제'), ('input · output', '입력 · 출력'), ('step', '단계'), ('list · index', '리스트 · 인덱스')])],
+        note='')))
+print('ok', OUT, len(FN), 'notes')
