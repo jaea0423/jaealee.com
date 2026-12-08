@@ -410,22 +410,23 @@ return T                          # MST = G(V, T)"""
 PRIM_CODE = """
 # Prim — cost[v] 가 minimum 인 node 를 min heap 에서 꺼내 F 에 추가
 # 1. 모든 node 초기화
-for each node v:
-    cost[v] = math.inf            # 무한대 = 아직 F 와 이어지는 edge 없음
+for each node v:                  # 모든 node v 에 대해서 반복
+    cost[v] = math.inf            # math.inf = ∞
     E[v] = None                   # 처음에는 안 정해져 있음
     F[v] = False                  # 고려했으면 True, 아니면 False
-# 2. MST 를 구성하는 edge (아직 추가한 것 없음)
+# 2. MST 를 구성하는 edge
 T = []
 # 3. cost 를 key 로 하는 min heap
 Q = Heap(V, cost)
-# 4. 써먹을 수 있는 node 가 남았다면
+# 4. heap 에서 모든 node 를 빼낼 때까지 반복
 while Q is not empty:
     v = Q.delete_min()            # cost 가 가장 작은 node 를 꺼냄
     F[v] = True                   # 고려했으므로 True
     if E[v] != None:              # 고른 node 반대편에 누가 있다면
         T.append((E[v], v))       # 그 edge 를 MST 에 추가
-    for each edge (v, w) incident to v:     # v 에 붙은 edge 를 모두 확인
-        if F[w] == False and cost(v, w) < cost[w]:   # 더 싼 edge 가 생겼다면
+    for each edge (v, w) incident to v:     # 모든 edge (v, w) 에 대해 반복
+        # 아직 고려하지 않고 cost 가 더 낮은 edge (v, w) 가 있다면
+        if F[w] == False and cost(v, w) < cost[w]:
             cost[w] = cost(v, w)  # cost(v, w) = edge 의 weight
             Q.decrease_key(w, cost[w])      # 작아진 cost 에 맞게 heap 위치 조정
             E[w] = v              # 그 cost 를 만든 edge 의 F 쪽 끝
@@ -455,10 +456,9 @@ CH.append(('5', 'Prim algorithm', '13주차 2차시 ~ 14주차 1차시', [
  <ul class="dot"><li>매 round: {hl('cost[v] 가 minimum 인 node v 를 F 에 포함')} → (v, E[v]) 를 T 에 추가 → 새로운 cut 발생 → cost[v] 갱신</li>
  <li>cost[v] 중 minimum 을 빼는 데 가장 좋은 것 = <b>min heap</b>{fn('참고', 'min heap 은 root 가 항상 minimum.')}</li></ul>
  {table(['min heap 함수', '하는 일'], [['delete_min', 'cost 가 가장 작은 node (root) 를 빼내고 재정렬'], ['decrease_key', 'cost[v] 가 갱신 (감소) 되면 heap 에 맞게 위치를 바꿔 줌']], ['28%', '72%'])}'''),
- unit('Prim 코드 (pseudocode → python 형태)', f'''{code('python', 'Prim', PRIM_CODE)}
- {table(['변수', '뜻'], [['cost[v]', 'v 와 F 를 잇는 가장 싼 edge 의 weight (처음 ∞)'], ['E[v]', '그 edge 의 F 쪽 끝 node → edge (E[v], v)'], ['F[v]', 'v 를 고려했는지 (set F 를 True / False list 로 표현)'], ['T', 'MST 에 넣은 edge 들'], ['Q', 'cost 를 key 로 하는 min heap → root = cost minimum'], ['cost(v, w)', 'edge (v, w) 의 weight (cost[w] 와 다름)']], ['22%', '78%'])}
- <ul class="dot"><li>Q = Heap(V, cost): cost 를 기준으로 min heap 을 만들어 list 로 저장{fn('판서 정정', '"cost 는 인덱스값" → key (우선순위). heap 에 들어가는 element 는 node v 이고, 정렬 기준이 cost[v]. Q..delete_min() → Q.delete_min().')}</li><li>while Q is not empty: 써먹을 수 있는 node 들이 남았다면{fn('보충', '"while Q is not empty = |T| &lt; n − 1" 은 정확히 같지 않다. heap 에서 node 를 하나씩 빼므로 while 은 n 번 돌고, 첫 node 는 E = None 이라 edge 를 안 넣으므로 끝나면 T 의 edge 는 n − 1 개. 결과는 같다.')}</li><li>예제 기준 처음에는 모든 node 의 cost 가 ∞, E[v] 도 None 에서 시작{fn('보충', '처음에는 cost 가 전부 ∞ 라 첫 delete_min 에서 어느 node 가 나올지 정해져 있지 않다 → 수업은 "a 가 뽑혔다고 가정". 보통은 시작 node 의 cost 를 0 으로 둔다.')}</li></ul>'''),
- unit('코드로 예제 추적', f'''{table(['^while', 'v (cost)', 'T 에 추가', '갱신 w → cost (E)', 'heap Q (while 끝)'], pc_rows, ['9%', '13%', '15%', '33%', '30%'])}
+ unit('Prim 코드 (pseudocode → python 형태)', f'''{code('python', 'Prim', PRIM_CODE)}'''),
+ unit('코드로 예제 추적', f'''<figure>{FIG_GW}</figure>
+ {table(['^while', 'v (cost)', 'T 에 추가', '갱신 w → cost (E)', 'heap Q (while 끝)'], pc_rows, ['9%', '13%', '15%', '33%', '30%'])}
  <ul class="dot"><li>1번째: a 를 꺼냄 → E[a] = None 이라 if 통과 (T 추가 없음) → b 는 ∞ → 4, h 는 ∞ → 8 로 갱신</li>
  <li>2번째: b 의 이웃 h 는 cost(b, h) = 11 ≥ 8 → 갱신 안 함 (E[h] = a 그대로)</li>
  <li>3번째: c, h 둘 다 8 → 위에 있는 c 를 꺼냈다고 봄{fn('보충', 'min heap 에서 동점이면 어느 쪽이 나올지는 heap 구현에 따라 다르다. h 를 먼저 꺼내도 MST cost 는 37.')}</li>
