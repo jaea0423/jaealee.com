@@ -331,27 +331,21 @@ CH.append(('2', 'Graph 표현', '13주차 1차시', [
 ]))
 
 # 3 ──────────────────────────────
+CAP_BL = f'cost {sum(GS[e] for e in BLUE)} spanning tree' + fn('판서 정정', '"신장그래프를 나누고" → spanning tree. 판서의 D − F (11) 는 두 색이 겹쳐 칠해져 있어 두 tree 모두에 넣었다 (그래야 둘 다 모든 node 가 연결됨).')
+CAP_MS = 'MST (cost 12)' + fn('보충', '이 graph 의 spanning tree 121 개를 모두 계산하면 cost 12 ~ 34, cost 12 인 것은 하나뿐. 121 개를 다 비교하지 않고 이것을 찾는 방법이 MST algorithm.')
 CH.append(('3', 'Spanning tree · MST', '13주차 2차시', [
  unit('', f'''<dl class="def"><dt>spanning tree</dt><dd>graph 의 {hl('모든 node 를 방문할 수 있도록 edge 가 연결된 tree')} (원래 graph 의 edge 중 일부만 사용)</dd>
  <dt>weight</dt><dd>edge 하나에 붙은 값 (가중치)</dd>
  <dt>cost</dt><dd>spanning tree 에 쓴 {hl('edge 들의 weight 합')}</dd>
  <dt>MST</dt><dd>Minimum Spanning Tree (최소 신장 트리)<br>= spanning tree 중 {hl('cost 가 minimum')} 인 것<br>= 최소의 cost 로 뻗어 나가는 tree</dd>
- <dt>MST algorithm</dt><dd>graph 를 input 하면 → spanning tree 를 여러 개 고를 수 있음<br>→ 그중 cost 가 minimum 인 spanning tree 를 찾음</dd></dl>'''),
- unit('weight 와 cost', f'''<p>edge 에는 weight 가 있을 수 있고, {hl('weight 의 합 = 최종 cost')}</p>
- {figs3([(FIG_OR, f'판서 tree 1 : cost {sum(GS[e] for e in ORANGE)}'), (FIG_BL, f'판서 tree 2 : cost {sum(GS[e] for e in BLUE)}'), (FIG_MS, 'MST : cost 12 (보충)')])}
- <p>이렇게 나눈 spanning tree 들 중 weight 합이 가장 작은 것을 찾음 = MST{fn('판서 정정', '"신장그래프를 나누고" → spanning tree. 판서의 D − F (11) 는 두 색이 겹쳐 칠해져 있어 두 tree 모두에 넣었다 (그래야 둘 다 모든 node 가 연결됨).')}{fn('보충', '121 개를 모두 계산하면 cost 12 ~ 34, cost 12 인 것은 하나뿐 (세 번째 그림). 121 개를 다 비교하지 않고 이것을 찾는 방법이 MST algorithm.')}</p>'''),
+ <dt>MST problem</dt><dd>graph 를 input 하면 → spanning tree 를 여러 개 고를 수 있음<br>→ 그중 cost 가 minimum 인 spanning tree 를 찾음</dd></dl>'''),
+ unit('weight 와 cost', f'''{figs3([(FIG_OR, f'cost {sum(GS[e] for e in ORANGE)} spanning tree'), (FIG_BL, CAP_BL), (FIG_MS, CAP_MS)])}'''),
  unit('MST problem', f'''<dl class="def"><dt>problem</dt><dd>graph 의 MST 구하기</dd>
- <dt>input</dt><dd>{G_} = ({V_}, {E_}) — {hl('undirected graph')} (edge 마다 weight)</dd>
- <dt>output</dt><dd>MST (이 input graph 의 최소 신장 트리)</dd>
- <dt>example</dt><dd>input: 아래 예제 graph (a ~ i)<br>output: cost 37 인 MST</dd></dl>
- <ul class="dot"><li>cost 가 같은 spanning tree (MST) 가 여러 개 존재할 수 있음 → {hl('그중 하나를 output')} 하는 algorithm 에만 집중{fn('보충', 'weight 가 모두 다르면 MST 는 하나뿐.')}</li></ul>
- {table(['어디에 쓰나', 'node', 'edge weight', 'MST 의 뜻'], [['도로 공사', '도시', '도로 공사 cost', '모든 도시를 잇는 가장 싼 도로망'], ['network 망 공사', '건물 · 장비', '케이블 cost', '모든 곳을 잇는 가장 싼 망']], ['20%', '18%', '22%', '40%'])}
- <p>촘촘히 연결하면 좋겠지만 cost 에 한계가 있음 → MST 로 cost 를 minimize 하면서 모든 곳을 연결{fn('판서 정정', '"비용저거" → 비용적인, "ㄴ네트워크" → 네트워크.')}</p>'''),
- unit('앞으로 쓸 예제 graph', f'''<figure>{FIG_GW}<figcaption>node 9개 (a ~ i), edge 14개 — 13주차 2차시 ~ 14주차 2차시 모두 이 graph 로 설명</figcaption></figure>
- {table(['edge'] + [f'^{ed(e)}' for e in KORD[:7]], [['weight'] + [str(GW[e]) for e in KORD[:7]]], ['16%'] + ['12%'] * 7)}
- {table(['edge'] + [f'^{ed(e)}' for e in KORD[7:]], [['weight'] + [str(GW[e]) for e in KORD[7:]]], ['16%'] + ['12%'] * 7)}
- <p>(weight ascending order 로 정리 — Kruskal 에서 이 순서로 봄)</p>'''),
- unit('이 graph 의 MST', f'''{figs2([(FIG_M1, 'MST 1 : b − c (8) 사용'), (FIG_M2, 'MST 2 : a − h (8) 사용')])}
+ <dt>input</dt><dd>{G_} = ({V_}, {E_}) — {hl('undirected graph')}</dd>
+ <dt>output</dt><dd>MST (1개만 return){fn('보충', 'graph 에는 cost 가 같은 MST 가 여러 개 존재할 수 있다 → algorithm 은 그중 하나만 output. weight 가 모두 다르면 MST 는 하나뿐.')}</dd>
+ <dt>example</dt><dd>input: 아래 graph (a ~ i)<br>output: cost 37 인 MST</dd></dl>
+ {table(['어디에 쓰나', 'node', 'edge weight', 'MST 의 뜻'], [['도로 공사', '도시', '도로 공사 cost', '모든 도시를 잇는 가장 싼 도로망'], ['network 망 공사', '건물 · 장비', '케이블 cost', '모든 곳을 잇는 가장 싼 망']], ['20%', '18%', '22%', '40%'])}'''),
+ unit('example graph 의 MST', f'''{figs2([(FIG_M1, 'MST 1 : b − c (8) 사용'), (FIG_M2, 'MST 2 : a − h (8) 사용')])}
  <p>node 9개 → spanning tree 의 edge 는 항상 8개.<br>{hl('MST 의 cost = 4 + 8 + 2 + 4 + 2 + 1 + 7 + 9 = 37')}<br>cost 37 인 MST 가 2개 — b − c (8) 와 a − h (8) 중 어느 쪽을 쓰느냐만 다름 (cost 가 같은 MST 가 여러 개인 예){fn('보충', '이 graph 의 spanning tree 는 모두 662 개, cost 37 ~ 71 (코드로 셈).')}{fn('판서 정정', '필기의 "4+8+2+3+7+9+21" 은 틀린 식 — 7개 항이고 합이 54. MST 의 edge 8개 합은 4 + 8 + 2 + 4 + 2 + 1 + 7 + 9 = 37.')}</p>'''),
 ]))
 
