@@ -458,25 +458,16 @@ CH.append(('5', 'Prim algorithm', '13주차 2차시 ~ 14주차 1차시', [
  {table(['min heap 함수', '하는 일'], [['delete_min', 'cost 가 가장 작은 node (root) 를 빼내고 재정렬'], ['decrease_key', 'cost[v] 가 갱신 (감소) 되면 heap 에 맞게 위치를 바꿔 줌']], ['28%', '72%'])}'''),
  unit('Prim 코드 (pseudocode → python 형태)', f'''{code('python', 'Prim', PRIM_CODE)}'''),
  unit('코드로 예제 추적', f'''<figure>{FIG_GW}</figure>
- {table(['^while', 'v (cost)', 'T 에 추가', '갱신 w → cost (E)', 'heap Q (while 끝)'], pc_rows, ['9%', '13%', '15%', '33%', '30%'])}
- <ul class="dot"><li>1번째: a 를 꺼냄 → E[a] = None 이라 if 통과 (T 추가 없음) → b 는 ∞ → 4, h 는 ∞ → 8 로 갱신</li>
- <li>2번째: b 의 이웃 h 는 cost(b, h) = 11 ≥ 8 → 갱신 안 함 (E[h] = a 그대로)</li>
- <li>3번째: c, h 둘 다 8 → 위에 있는 c 를 꺼냈다고 봄{fn('보충', 'min heap 에서 동점이면 어느 쪽이 나올지는 heap 구현에 따라 다르다. h 를 먼저 꺼내도 MST cost 는 37.')}</li>
- <li>6번째: g 가 뽑힌 것은 알파벳 순이 아니라 {hl('cost 가 가장 작아서')} (g 2)</li>
- <li>while {hl('n = 9 번')}, T 의 edge 8 개 = n − 1, 합 37{fn('판서 정정', '필기에서 h round (7번째) 가 빠져 있었다. g 를 꺼낸 뒤 h 가 1 이 되므로 다음 delete_min 은 d (7) 가 아니라 h (1). h round 를 빼면 T 의 edge 가 7개, 합 36 이 되어 틀린다.')}</li></ul>'''),
+ {table(['^while', 'v (cost)', 'T 에 추가', '갱신 w → cost (E)', 'heap Q (while 끝)'], pc_rows, ['9%', '13%', '15%', '33%', '30%'])}'''),
  unit('Prim 수행시간', f'''<p>가정: |{V_}| = {n_}, |{E_}| = {m_}</p>
  {table(['코드', '하는 일', '수행시간'], [
-   ['1. 초기화', 'node 마다 cost · E · F 를 지정', f'O({n_})'],
+   ['1. 초기화', f'node 마다 ({n_} 번 반복) cost · E · F 를 지정 (O(1))', f'O({n_})'],
    ['2. T = []', '빈 list', 'O(1)'],
-   ['3. Q = Heap(V, cost)', 'make heap', f'O({n_} log {n_}) → O({n_}) 도 가능'],
+   ['3. Q = Heap(V, cost)', 'make heap', f'O({n_} log {n_}) → O({n_}) 도 가능' + fn('참고', '자료구조 수업에서는 O(n log n) 으로 배웠지만 더 잘하는 방법으로 O(n) 까지 가능 — 아래 level 부터 heapify_down 을 하는 방법 (bottom-up).')],
    ['4. delete_min', f'while 약 {n_} 번 × O(log {n_})', f'O({n_} log {n_})'],
-   ['4. decrease_key', f'while + for 합쳐 {m_} 번 × O(log {n_})', f'O({m_} log {n_})'],
-   ['4. 나머지', 'F[v] = True, T.append …', '상수 시간'],
-   ('tot', ['전체', '', hl(f'O(({m_} + {n_}) log {n_})')])], ['30%', '42%', '28%'])}
- <ul class="dot"><li>make heap: 자료구조 수업에서는 O({n_} log {n_}) 으로 배웠지만 더 잘하는 방법으로 O({n_}) 까지 가능{fn('보충', '아래 level 부터 heapify_down 을 하는 방법 (bottom-up). node 대부분이 아래쪽에 있어 내려갈 거리가 짧아 합이 O(n).')}</li>
- <li>delete_min, decrease_key 는 O(log {n_}){fn('보충', 'delete_min 은 heapify_down 때문 — root 를 빼고 마지막 element 를 root 로 올린 뒤 자식과 비교하며 내림 (heap 높이 log n). decrease_key 는 heapify_up 만 — min heap 에서 값이 작아지면 부모보다 작아질 수는 있어도 자식보다 커지지는 않음.')}{fn('보충', 'while 과 for 를 합친 반복은 정확히는 2m 번 — edge (v, w) 를 양 끝 node 에서 한 번씩 본다. 상수배라 O(m) 은 같다. decrease_key 는 cost 가 실제로 줄 때만 호출 (최대 m 번).')}</li>
- <li>O({n_} log {n_} + {m_} log {n_}) — 1 ~ 3 은 차수가 낮아서 신경 쓰지 않아도 됨</li>
- <li>자식이 2개인 heap 이 아니라 다른 heap 이면 좀 더 줄일 수 있음 (범위 밖){fn('보충', '피보나치 힙 (Fibonacci heap) 이면 O(m + n log n).')}</li></ul>'''),
+   ['4. decrease_key', f'while + for {m_} 번 × O(log {n_})', f'O({m_} log {n_})'],
+   ['4. 나머지', 'F[v] = True, T.append …', 'O(1)'],
+   ('tot', ['전체', '', hl(f'O(({m_} + {n_}) log {n_})')])], ['30%', '42%', '28%'])}'''),
 ]))
 
 # 6 ──────────────────────────────
