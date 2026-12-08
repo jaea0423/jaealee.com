@@ -261,14 +261,18 @@ def fig_fvf(after=False):
     return o.replace('</svg>', ''.join(box) + '</svg>')
 
 def fig_choice():
-    """Prim 동점 갈림 — leaf 하나 = 완성된 spanning tree"""
-    o = ['<svg viewBox="0 0 560 196" role="img" style="max-width:110mm;display:block;margin:0 auto"><title>동점 선택 tree</title>']
-    N = {'r': (280, 16, '1단계 a − b (4)'), 'l': (140, 96, '2단계 b − c (8)'), 'rr': (420, 96, '2단계 a − h (8)'), 'll': (140, 166, 'leaf : cost 37'), 'rl': (420, 166, 'leaf : cost 37')}
-    for a, b in (('r', 'l'), ('r', 'rr'), ('l', 'll'), ('rr', 'rl')):
-        o.append(f'<line x1="{N[a][0]}" y1="{N[a][1] + 28}" x2="{N[b][0]}" y2="{N[b][1]}" stroke="#000" stroke-width="1.5"{" stroke-dasharray=\"5 4\"" if b in ("ll", "rl") else ""}/>')
-    for k, (x, y, t) in N.items():
-        o.append(f'<rect x="{x - 78}" y="{y}" width="156" height="28" fill="{YEL if k in ("ll", "rl") else "#fff"}" stroke="#000" stroke-width="1.5"/><text x="{x}" y="{y + 19}" font-size="15" font-weight="800" text-anchor="middle">{t}</text>')
-    o.append('<text x="280" y="146" font-size="16" font-weight="700" text-anchor="middle">(3 ~ 8단계는 동점 없음)</text></svg>'); return ''.join(o)
+    """동점 선택 tree (일반) — 동점이 나오는 step 에서 갈라지고, leaf 하나 = 완성된 MST"""
+    o = ['<svg viewBox="0 0 560 250" role="img" style="max-width:110mm;display:block;margin:0 auto"><title>동점 선택 tree</title>']
+    N = {'r': (280, 10, 'step 1', 0), 'x': (150, 82, 'edge x 선택', 0), 'y': (410, 82, 'edge y 선택', 0),
+         'z': (80, 154, 'edge z 선택', 0), 'w': (220, 154, 'edge w 선택', 0),
+         'l1': (80, 214, 'MST', 1), 'l2': (220, 214, 'MST', 1), 'l3': (410, 214, 'MST', 1)}
+    E = [('r', 'x', 0), ('r', 'y', 0), ('x', 'z', 0), ('x', 'w', 0), ('z', 'l1', 1), ('w', 'l2', 1), ('y', 'l3', 1)]
+    for a, b, d in E:
+        o.append(f'<line x1="{N[a][0]}" y1="{N[a][1] + 28}" x2="{N[b][0]}" y2="{N[b][1]}" stroke="#000" stroke-width="1.5"{" stroke-dasharray=\"5 4\"" if d else ""}/>')
+    for k, (x, y, t, leaf) in N.items():
+        o.append(f'<rect x="{x - 64}" y="{y}" width="128" height="28" fill="{YEL if leaf else "#fff"}" stroke="#000" stroke-width="1.5"/><text x="{x}" y="{y + 19}" font-size="15" font-weight="800" text-anchor="middle">{t}</text>')
+    o.append('<text x="360" y="44" font-size="15" font-weight="700">← 동점 (x, y)</text><text x="300" y="132" font-size="15" font-weight="700">← 동점 (z, w)</text>')
+    o.append('<text x="480" y="186" font-size="14" font-weight="700" text-anchor="middle">(남은 step)</text></svg>'); return ''.join(o)
 
 # ── 그림 모음 ──
 FIG_G1 = g1(title='graph 예시')
@@ -291,7 +295,7 @@ FIG_DEL = gfig(PW, {e: GW[e] for e in MST1}, WW, WH, bold=[e for e in MST1 if e 
 FIG_INS = gfig(PW, {e: GW[e] for e in MST1 + [('h', 'i')]}, WW, WH, bold=MST1, pick=[('h', 'i')], title='새 edge insert')
 CA_COL, CB_COL = '#BFDBFE', '#BBF7D0'   # A = 파랑, B = 초록 (cut 그림만)
 FIG_CUT = gfig(PW, GW, WW, WH, maxw=110, ncol={x: (CA_COL if x in CUT_A else CB_COL) for x in NODES}, pick=CUT1, title='cut_1')
-FIG_PRIM = [gw(yel=S, bold=[st[2] for st in PR1[:k]], dash=[e for _, e in cut], pick=[e], title=f'Prim {k + 1}단계') for k, (S, cut, e) in enumerate(PR1)]
+FIG_PRIM = [gw(yel=S, bold=[st[2] for st in PR1[:k]], dash=[e for _, e in cut], pick=[e], title=f'Prim step {k + 1}') for k, (S, cut, e) in enumerate(PR1)]
 FIG_K0 = gw(title='Kruskal 처음')
 def kfig(k):
     s = KS[k]; prevT = KS[k - 1]['T'] if k else []
@@ -390,7 +394,7 @@ CH.append(('4', 'MST property', '13주차 2차시', [
 pr_rows = []
 for k, (S, cut, e) in enumerate(PR1):
     cs = ', '.join(f'{a}−{b} {w}' for w, (a, b) in cut)
-    pick = f'{ed(e)} ({GW[e]})' + (' 동점: a − h' if k == 1 else '')
+    pick = f'{ed(e)} ({GW[e]})'
     pr_rows.append([str(k + 1), S_(*S), cs, pick])
 pr2_rows = [[str(k + 1), S_(*S), f'{ed(e)} ({GW[e]})'] for k, (S, cut, e) in enumerate(PR2)]
 PRIM_BIG = """
@@ -433,20 +437,17 @@ for k, r in enumerate(PC):
     pc_rows.append([str(k + 1), f'{r["v"]} ({fmt(r["key"])})', f'({r["add"][0]}, {r["add"][1]}) {GW[ek(*r["add"])]}' if r['add'] else '— (E = None)',
                     ', '.join(f'{w} → {fmt(c)} ({e})' for w, c, e in r['upd']) or '—', ', '.join(f'{x} {fmt(c)}' for x, c in r['heap']) or '(빔)'])
 CH.append(('5', 'Prim algorithm', '13주차 2차시 ~ 14주차 1차시', [
- unit('', f'''<p>{hl('cut property 를 이용')}해서 만든 MST algorithm</p>
- <dl class="def"><dt>F</dt><dd>지금까지 고려한 node 의 set<br>처음에는 빈 set {{ }} 으로 시작해서 node 를 하나씩 추가{fn('보충', 'F = { } 이면 아직 cut 이 없다 (F 쪽 끝이 없음). 실제로는 첫 단계에 시작 node 하나를 F 에 넣고 (예제: a) 그다음부터 cut 의 minimum edge 를 고른다. 13주차 2차시에는 같은 것을 S 라고 불렀다.')}</dd>
+ unit('', f'''<p>{hl('cut property 를 이용')}해서 만든 MST algorithm<br>* cut property : cut 중 cost 가 minimum 인 edge 를 포함하는 MST 가 존재</p>
+ <dl class="def"><dt>F</dt><dd>지금까지 고려한 node 의 set<br>처음에는 빈 set {{ }} 으로 시작해서 node 를 하나씩 추가{fn('보충', 'F = { } 이면 아직 cut 이 없다 (F 쪽 끝이 없음). 실제로는 첫 step 에 시작 node 하나를 F 에 넣고 (예제: a) 그다음부터 cut 의 minimum edge 를 고른다. 13주차 2차시에는 같은 것을 S 라고 불렀다.')}</dd>
  <dt>V − F</dt><dd>아직 F 에 들어가지 않은 나머지 node</dd>
  <dt>cut</dt><dd>F 와 V − F 를 잇는 edge 들</dd></dl>
- <p>매 단계: cut 중 {hl('cost 가 minimum 인 edge 를 추가')}하고, 그 edge 의 V − F 쪽 node 를 F 에 추가 (근거: cut property)</p>'''),
- unit('동작 — 예제 graph (a 에서 시작)', f'''{table(['^step', 'F', 'cut 의 edge (작은 순)', '고른 edge'], pr_rows, ['8%', '24%', '46%', '22%'])}
- <ul class="dot"><li>합 4 + 8 + 2 + 4 + 2 + 1 + 7 + 9 = {hl('37')} = 3장의 MST 1</li>
- <li>2단계: a − h (8), b − c (8) 동점 → 어느 쪽을 골라도 MST (MST 여러 개 가능){fn('판서 정정', '필기 "cup property를 이요한게" → cut property 를 이용한 것, "b i 까지와 따로 분리" → a 하나와 나머지 b ~ i 를 나눈 cut, "가장 비요용이 낮은 친구는 a-b-i" → b − c 를 고른 뒤라면 다음은 c − i (2) 로 i 가 붙음. "4 랑 89ㅅ98 이 안 맞아" 는 해석하지 못했다.')}</li></ul>'''),
- unit('단계별 그림', figs2([(FIG_PRIM[k], f'{k + 1}단계 : {ed(PR1[k][2])} ({GW[PR1[k][2]]})') for k in range(8)]) + '<p>노랑 node = F, 굵은 선 = 이미 고른 edge, 점선 = cut, 노랑 밑칠 = 이번에 고르는 edge</p>'),
- unit('동점에서 갈라지는 선택', f'''<p>동점에서 고르는 edge 에 따라 진행을 tree 로 나눌 수 있고, {hl('마지막에 남은 leaf node 들 = 완성된 spanning tree')} → 모두 cost 37 (minimum) → 그것이 정답{fn('판서 정정', '"역서 최대가 가는 값이 정답" 의 "최대" 는 틀린 표현으로 보인다. Prim 은 매 단계 minimum edge 를 고르고 갈라진 leaf 들은 전부 같은 minimum cost 라 "그중 최대를 고른다" 는 과정이 없다 (추측). 판서가 실제로 "최대" 였다면 확인 필요.')}</p>
- <figure>{fig_choice()}</figure>
- <p><b>2단계에서 a − h 를 고른 경우</b></p>
- {table(['^step', 'F', '고른 edge'], pr2_rows, ['10%', '60%', '30%'])}
- <p>순서 a → b → h → g → f → c → i → d → e, 합 37. 앞과 다른 edge 는 a − h ↔ b − c 하나뿐.</p>'''),
+ <p>매 step: cut 중 {hl('cost 가 minimum 인 edge 를 추가')}하고, 그 edge 의 V − F 쪽 node 를 F 에 추가 (근거: cut property)</p>'''),
+ unit('동작 — 예제 graph (a 에서 시작)', f'''<figure>{FIG_GW}</figure>
+ {table(['^step', 'F', 'cut 의 edge', '고른 edge'], pr_rows, ['8%', '24%', '46%', '22%'])}
+ <ul class="dot"><li>cost 가 동일할 경우 어느 쪽을 골라도 관계없음{fn('보충', 'step 2 의 a − h (8), b − c (8) 처럼 동점이면 어느 쪽을 골라도 MST — 그래서 MST 가 여러 개 가능 (3장 MST 1, 2).')}{fn('판서 정정', '필기 "cup property를 이요한게" → cut property 를 이용한 것, "b i 까지와 따로 분리" → a 하나와 나머지 b ~ i 를 나눈 cut, "가장 비요용이 낮은 친구는 a-b-i" → b − c 를 고른 뒤라면 다음은 c − i (2) 로 i 가 붙음. "4 랑 89ㅅ98 이 안 맞아" 는 해석하지 못했다.')}</li></ul>'''),
+ unit('step 별 그림', figs2([(FIG_PRIM[k], f'step {k + 1} : {ed(PR1[k][2])} ({GW[PR1[k][2]]})') for k in range(8)])),
+ unit('동점에서 갈라지는 선택', f'''<p>동점에서 고르는 edge 에 따라 진행을 tree 로 나눌 수 있다.<br>{hl('마지막에 남은 leaf node = MST')}{fn('판서 정정', '"역서 최대가 가는 값이 정답" 의 "최대" 는 틀린 표현으로 보인다. Prim 은 매 step minimum edge 를 고르고 갈라진 leaf 들은 전부 같은 minimum cost 라 "그중 최대를 고른다" 는 과정이 없다 (추측). 판서가 실제로 "최대" 였다면 확인 필요.')}</p>
+ <figure>{fig_choice()}</figure>'''),
  unit('Prim — 큰 그림 pseudocode', f'''{code('pseudocode', 'Prim (큰 그림)', PRIM_BIG)}
  <dl class="def"><dt>T</dt><dd>MST 를 구성하는 edge (하나씩 집어넣음)</dd>
  <dt>s.t.</dt><dd>such that (~ 를 만족하는){fn('판서 정정', 's.t. 는 "search that" 이 아니라 such that (~ 를 만족하는) 의 약자. "u ㅌ F, V ㅌ V − F" → u ∈ F, v ∈ V − F.')}</dd>
@@ -537,11 +538,11 @@ CH.append(('6', 'Kruskal algorithm', '13주차 2차시 · 14주차 2차시', [
  <ul class="dot"><li>11번째 d − e 에서 |MST| = 8 = n − 1 → break. 남은 e − f (10), b − h (11), d − f (14) 는 보지 않음</li>
  <li>MST = {S_(*[f'{uv(e)[0]} − {uv(e)[1]}' for e in KS[-1]['T']])}<br>cost = 1 + 2 + 2 + 4 + 4 + 7 + 8 + 9 = {hl('37')} (Prim 과 같은 MST 1)</li>
  <li>같은 cost 2 인 c − i 와 g − f, 같은 cost 8 인 b − c 와 a − h 는 {hl('뭘 먼저 추가할지 상관없음')}{fn('보충', '동점은 sort 결과에 놓인 순서대로 볼 뿐이고 정해진 기준은 없다. 어느 쪽을 먼저 봐도 MST 의 cost 합은 같다. 다만 고르는 edge 는 달라질 수 있다 — 8 에서 a − h 를 먼저 보면 a − h 가 들어가고 b − c 가 skip (MST 2). 13주차 2차시 판서는 이 순서였고, 14주차 2차시는 b − c 를 먼저 봤다.')}</li></ul>'''),
- unit('단계별 그림', figs2([(FIG_K0, '처음 : tree 9개')] + [(FIG_K[k], f'{k + 1}. {uv(KS[k]["e"])[0]} − {uv(KS[k]["e"])[1]} ({GW[KS[k]["e"]]}) ' + ('추가' if KS[k]['add'] else 'skip')) for k in range(len(KS))]) + '<p>연한 노랑 범위 = 하나의 tree, 노랑 밑칠 = 이번에 추가, 빨간 점선 = cycle 이 생겨 skip</p>'),
+ unit('step 별 그림', figs2([(FIG_K0, '처음 : tree 9개')] + [(FIG_K[k], f'{k + 1}. {uv(KS[k]["e"])[0]} − {uv(KS[k]["e"])[1]} ({GW[KS[k]["e"]]}) ' + ('추가' if KS[k]['add'] else 'skip')) for k in range(len(KS))]) + '<p>연한 노랑 범위 = 하나의 tree, 노랑 밑칠 = 이번에 추가, 빨간 점선 = cycle 이 생겨 skip</p>'),
  unit('skip 한 edge 와 cycle', f'''{table(['skip 한 edge', '추가했다면 생기는 cycle', '그 cycle 의 maximum'], [[f'{uv(e)[0]} − {uv(e)[1]}', c, f'{GW[e]} (자기 자신)'] for e, c in KCYC.items()], ['22%', '50%', '28%'])}
  <p>세 경우 모두 skip 한 edge 가 그 cycle 의 maximum → cycle property 대로 MST 에 없음{fn('판서 정정', '13주차 2차시 필기 "i-g 를 넣을 때 사이클이 생김 → i-g 를 버림, i-h 또 사이클 → 스킵" 은 맞다.')}</p>'''),
  unit('수행시간 — 처음 식', f'''<p>|{V_}| = {n_}, |{E_}| = {m_}</p>
- {table(['단계', '하는 일', '수행시간'], [['1', 'MST = { }', 'O(1)'], ['2', f'edge {m_} 개를 ascending order 로 sort (heap sort, merge sort)', f'O({m_} log {m_})'], ['3', f'for 문 {m_} 번 × cycle 확인 한 번에 c', f'O({m_} · c)'], ('tot', ['전체', '', f'O({m_} log {m_} + {m_} · c)'])], ['12%', '58%', '30%'])}
+ {table(['step', '하는 일', '수행시간'], [['1', 'MST = { }', 'O(1)'], ['2', f'edge {m_} 개를 ascending order 로 sort (heap sort, merge sort)', f'O({m_} log {m_})'], ['3', f'for 문 {m_} 번 × cycle 확인 한 번에 c', f'O({m_} · c)'], ('tot', ['전체', '', f'O({m_} log {m_} + {m_} · c)'])], ['12%', '58%', '30%'])}
  <p>sort 하는 것이 node {n_} 개가 아니라 {hl(f'edge {m_} 개')} 이므로 O({n_} log {n_}) 이 아니라 O({m_} log {m_}){fn('보충', '"전에 더 줄일 수 있다고 하지 않았나?" — sort 자체는 비교 정렬로 O(m log m) 보다 줄일 수 없다. 기억한 것은 Prim 의 make heap 이 O(n) 이라는 내용으로 보인다 (heap 을 만드는 것만 O(n), 다 꺼내 sort 하면 다시 O(n log n)).')}<br>MST ∪ {{e}} has no cycle 을 확인하는 시간 c 는 다음 코드에서 확인</p>'''),
  unit('Kruskal 코드 — union-find', f'''<p>MST ∪ {{e}} has no cycle 은 자료구조에서 배운 {hl('union-find')} 를 사용 → 최적화해서 cycle 인지 아닌지 파악</p>
  <dl class="def"><dt>union-find</dt><dd>어떤 element 가 어느 set 에 포함되는지 쉽게 알려 주고, 두 set 을 하나로 합칠 때 유용한 자료구조{fn('판서 정정', '필기는 "알고리즘" 이라 했지만 정확히는 서로 겹치지 않는 set 들을 관리하는 자료구조 (disjoint set). make-set · find · union 이 그 연산.')}<br>이용은 하지만 이미 배운 것이라 자세히 다루지 않음</dd></dl>
