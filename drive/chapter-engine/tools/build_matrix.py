@@ -188,11 +188,10 @@ CH.append(('3', 'Matrix chain problem', '11/16 대체 영상', [
 # 4 ──────────────────────────────
 CH.append(('4', 'Recurrence', '11/16 대체 영상', [
  unit('step (1) — subproblem 으로 split', f'''<figure>{fig_split()}</figure>
- <ul class="dot"><li>어떤 order 든 {hl('마지막 multiplication 은 두 matrix 의 곱')} M′ × M″</li>
- <li>cost = M′ 의 cost + M″ 의 cost + {hl('p₁ × pᵢ₊₁ × pₙ₊₁')}</li>
- <li>전체가 minimum 이려면 M′, M″ 도 minimum cost 로 계산되어야 함{fn('보충', '8주차 1차시: 작은 문제의 최적 해로 큰 문제의 최적 해를 만듦. M′ 을 더 싸게 계산하는 order 가 있다면 그것으로 바꿔 전체 cost 를 줄일 수 있기 때문.')}</li></ul>'''),
- unit('step (2) — recurrence', f'''<p>cost({M(1)} × ⋯ × {M("n")}) = min<sub>i</sub> ( cost({M(1)} × ⋯ × {M("i")}) + cost({M("i+1")} × ⋯ × {M("n")}) + p₁ pᵢ₊₁ pₙ₊₁ ){fn('보충', 'i 의 범위는 판서에 없음 → i = 1, …, n − 1 (M′, M″ 모두 matrix 가 최소 1개).')}</p>
- <p>→ {M(1)} ~ {M("n")} 만이 아니라 중간 구간도 필요 → a, b 로 일반화</p>
+ <ul class="dot"><li>cost = M′ cost + M″ cost + {hl('p₁ × pᵢ₊₁ × pₙ₊₁')}</li>
+ <li>전체가 minimum → M′, M″ 도 각각 minimum cost{fn('보충', '8주차 1차시: 작은 문제의 최적 해로 큰 문제의 최적 해를 만듦. M′ 을 더 싸게 계산하는 order 가 있다면 그것으로 바꿔 전체 cost 를 줄일 수 있기 때문.')}</li></ul>
+ <p>cost({M(1)} × ⋯ × {M("n")}) = min<sub>i</sub> ( cost({M(1)} × ⋯ × {M("i")}) + cost({M("i+1")} × ⋯ × {M("n")}) + p₁ pᵢ₊₁ pₙ₊₁ ){fn('보충', 'i 의 범위는 판서에 없음 → i = 1, …, n − 1 (M′, M″ 모두 matrix 가 최소 1개).')}</p>'''),
+ unit('step (2) — recurrence', f'''<p>{M(1)} ~ {M("n")} 만이 아니라 중간 구간도 필요 → a, b 로 일반화</p>
  <dl class="def"><dt>{DP("a", "b")}</dt><dd>{M("a")} × ⋯ × {M("b")} 를 계산하는 minimum cost (a ≤ b)</dd>
  <dt>recurrence</dt><dd>{hl(REC)}{fn('주의', 'M″ = M<sub>i+1</sub> ~ M<sub>b</sub> 의 column 수는 M<sub>b</sub> 의 column = P[b+1] (P[b] 가 아님). 첫 인수도 M′ 의 row 수 P[a] (P[i] 가 아님).') + fn('참고', '8주차 1차시는 같은 식을 DP[i][j] = min<sub>k = i … j−1</sub> (DP[i][k] + DP[k+1][j] + P[i]·P[k+1]·P[j+1]) 로 썼다 (a → i, b → j, i → k). 8주차에 확인 필요로 남긴 첫 인수는 영상 판서로 확인 — P[i] (= 영상의 P[a]) 가 맞다.')}</dd>
  <dt>base case</dt><dd>{DP("i", "i")} = 0 (matrix 1개 → multiplication 없음)</dd>
