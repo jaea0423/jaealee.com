@@ -8,7 +8,7 @@ OUT = os.path.join(ROOT, 'algorithm/lecture/chapter/matrix.html')
 
 # ═════════ 검증 ═════════
 def mc(P):
-    """영상의 점화식 그대로 — DP[a][b] = min_{i=a..b-1} (DP[a][i] + DP[i+1][b] + p[a]·p[i+1]·p[b+1])"""
+    """영상의 점화식 그대로 — DP[a][b] = min_{i=a..b-1} (DP[a][i] + DP[i+1][b] + P[a]·P[i+1]·P[b+1])"""
     n = len(P) - 2
     DP = {(a, a): 0 for a in range(1, n + 1)}; SPL, CAND = {}, {}
     for d in range(1, n):                       # d = b − a : 짧은 구간 (diagonal) 부터
@@ -135,7 +135,8 @@ def figs3(items):
 
 # ═════════ 본문 ═════════
 M = lambda s: f'M<sub>{s}</sub>'
-p = lambda s: f'p[{s}]'
+p = lambda s: f'P[{s}]'                          # list P 의 칸 (판서: 대문자 P)
+ps = lambda s: f'p<sub>{s}</sub>'               # matrix 크기 (판서: M 아래 p₁ × p₂ …)
 DP = lambda a, b: f'DP[{a}][{b}]'
 def SIG(lo, hi):
     """Σ 아래 = 시작, 위 = 끝 (수식처럼 범위를 Σ 위아래에)"""
@@ -164,7 +165,7 @@ CH.append(('2', 'Matrix multiplication', '11/16 대체 영상', [
  {table(['', '내용'], [
    ['multiplication 조건', f'{M(1)} 의 column 수 = {M(2)} 의 row 수 ({hl("p × q")} 와 {hl("q × r")})'],
    ['result size', 'p × r'],
-   ['element', f'M′[i][j] = {SIG("k = 0", "q − 1")} {M(1)}[i][k] × {M(2)}[k][j]<br>ex) M′[1][0] = {SIG("k = 0", "2")} {M(1)}[1][k] × {M(2)}[k][0] = dA + eB + fC' + fn('참고', '여기서만 row · column 번호를 0 부터 셈 (python 처럼). matrix 이름 M₁, M₂ 와 p[1] 은 1 부터.') + f'{fn("판서 정정", "(1, 0) 칸을 처음에 dD + eE + fF 처럼 말했다가 dA + eB + fC 로 고치심.")}'],
+   ['element', f'M′[i][j] = {SIG("k = 0", "q − 1")} {M(1)}[i][k] × {M(2)}[k][j]<br>ex) M′[1][0] = {SIG("k = 0", "2")} {M(1)}[1][k] × {M(2)}[k][0] = dA + eB + fC' + fn('참고', '여기서만 row · column 번호를 0 부터 셈 (python 처럼). matrix 이름 M₁, M₂ 와 P[1] 은 1 부터.') + f'{fn("판서 정정", "(1, 0) 칸을 처음에 dD + eE + fF 처럼 말했다가 dA + eB + fC 로 고치심.")}'],
    ['cost', hl('O(pqr)')],
    ['교환법칙', '성립하지 않음'],
    ['결합법칙', '성립']], ['24%', '76%'])}'''),
@@ -172,11 +173,11 @@ CH.append(('2', 'Matrix multiplication', '11/16 대체 영상', [
 
 # 3 ──────────────────────────────
 CH.append(('3', 'Matrix chain problem', '11/16 대체 영상', [
- unit('', f'''<dl class="def"><dt>problem</dt><dd>matrix n 개의 multiplication {M(1)} × {M(2)} × ⋯ × {M("n")} 을 {hl('cost 가 minimum 이 되는 order')} 로 계산</dd>
- <dt>input</dt><dd>P = [None, {p(1)}, {p(2)}, …, {p("n+1")}] — {M("i")} 의 크기 = {p("i")} × {p("i+1")}{fn('보충', 'list 의 index 는 0 부터 → 0 번 칸을 None 으로 비워 p[1] 이 M₁ 의 row 수가 되게 맞춘 것. 이웃한 matrix 는 크기 하나를 공유하므로 matrix n 개 → p 는 n + 1 개.')}</dd>
+ unit('', f'''<dl class="def"><dt>problem</dt><dd>matrix n 개의 multiplication 을 {hl('cost 가 minimum 이 되는 order')} 로 계산
+ {table([f'^{M(1)}', '^×', f'^{M(2)}', '^× ⋯ ×', f'^{M("i")}', '^×', f'^{M("i+1")}', '^× ⋯ ×', f'^{M("n")}'], [[f'{ps(1)} × {ps(2)}', '', f'{ps(2)} × {ps(3)}', '', f'{ps("i")} × {ps("i+1")}', '', f'{ps("i+1")} × {ps("i+2")}', '', f'{ps("n")} × {ps("n+1")}']], ['14%', '4%', '14%', '9%', '14%', '4%', '16%', '9%', '16%'])}</dd>
+ <dt>input</dt><dd>list P = [None, {p(1)}, {p(2)}, …, {p("n+1")}] — 크기를 계산하기 쉽게 list 로 ({ps("i")} = {p("i")}){fn('보충', 'list 의 index 는 0 부터 → 0 번 칸을 None 으로 비워 P[1] 이 M₁ 의 row 수가 되게 맞춘 것. 이웃한 matrix 는 크기 하나를 공유하므로 matrix n 개 → P 는 n + 1 개.')}</dd>
  <dt>output</dt><dd>minimum cost (= {DP(1, "n")})</dd>
- <dt>example</dt><dd>input: P = [None, 2, 3, 2, 5]<br>output: 32</dd></dl>
- {table(['matrix', f'^{M(1)}', f'^{M(2)}', '^⋯', f'^{M("i")}', '^⋯', f'^{M("n")}', '^결과'], [['크기', f'{p(1)} × {p(2)}', f'{p(2)} × {p(3)}', '⋯', f'{p("i")} × {p("i+1")}', '⋯', f'{p("n")} × {p("n+1")}', f'{p(1)} × {p("n+1")}']], ['12%', '13%', '13%', '6%', '15%', '6%', '16%', '19%'])}'''),
+ <dt>example</dt><dd>input: P = [None, 2, 3, 2, 5]<br>output: 32</dd></dl>'''),
  unit('example — matrix 3개', f'''<p>{M(1)} (2 × 3), {M(2)} (3 × 2), {M(3)} (2 × 5) → P = [None, 2, 3, 2, 5]</p>
  {table(['order', '첫 multiplication', '둘째 multiplication', '^cost'], [
    ('sel', [f'({M(1)} × {M(2)}) × {M(3)}', '2 × 3 × 2 = 12 → 2 × 2', '2 × 2 × 5 = 20', '32']),
@@ -193,7 +194,7 @@ CH.append(('4', 'Recurrence', '11/16 대체 영상', [
  unit('step (2) — recurrence', f'''<p>cost({M(1)} × ⋯ × {M("n")}) = min<sub>i</sub> ( cost({M(1)} × ⋯ × {M("i")}) + cost({M("i+1")} × ⋯ × {M("n")}) + p₁ pᵢ₊₁ pₙ₊₁ ){fn('보충', 'i 의 범위는 판서에 없음 → i = 1, …, n − 1 (M′, M″ 모두 matrix 가 최소 1개).')}</p>
  <p>→ {M(1)} ~ {M("n")} 만이 아니라 중간 구간도 필요 → a, b 로 일반화</p>
  <dl class="def"><dt>{DP("a", "b")}</dt><dd>{M("a")} × ⋯ × {M("b")} 를 계산하는 minimum cost (a ≤ b)</dd>
- <dt>recurrence</dt><dd>{hl(REC)}{fn('주의', 'M″ = M<sub>i+1</sub> ~ M<sub>b</sub> 의 column 수는 M<sub>b</sub> 의 column = p[b+1] (p[b] 가 아님). 첫 인수도 M′ 의 row 수 p[a] (p[i] 가 아님).') + fn('참고', '8주차 1차시는 같은 식을 DP[i][j] = min<sub>k = i … j−1</sub> (DP[i][k] + DP[k+1][j] + P[i]·P[k+1]·P[j+1]) 로 썼다 (a → i, b → j, i → k). 8주차에 확인 필요로 남긴 첫 인수는 영상 판서로 확인 — P[i] (= p[a]) 가 맞다.')}</dd>
+ <dt>recurrence</dt><dd>{hl(REC)}{fn('주의', 'M″ = M<sub>i+1</sub> ~ M<sub>b</sub> 의 column 수는 M<sub>b</sub> 의 column = P[b+1] (P[b] 가 아님). 첫 인수도 M′ 의 row 수 P[a] (P[i] 가 아님).') + fn('참고', '8주차 1차시는 같은 식을 DP[i][j] = min<sub>k = i … j−1</sub> (DP[i][k] + DP[k+1][j] + P[i]·P[k+1]·P[j+1]) 로 썼다 (a → i, b → j, i → k). 8주차에 확인 필요로 남긴 첫 인수는 영상 판서로 확인 — P[i] (= 영상의 P[a]) 가 맞다.')}</dd>
  <dt>base case</dt><dd>{DP("i", "i")} = 0 (matrix 1개 → multiplication 없음)</dd>
  <dt>a &gt; b</dt><dd>존재 X</dd>
  <dt>답</dt><dd>{DP(1, "n")}</dd></dl>'''),
