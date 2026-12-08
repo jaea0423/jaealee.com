@@ -327,7 +327,7 @@ CH.append(('1', 'Graph', '13주차 1차시', [
 mat = [[str(k)] + ['1' if (k, j) in G1 or (j, k) in G1 else '0' for j in range(1, 7)] for k in range(1, 7)]
 assert all(mat[i][j + 1] == mat[j][i + 1] for i in range(6) for j in range(6))
 CH.append(('2', 'Graph 표현', '13주차 1차시', [
- unit('adjacency matrix · adjacency list', f'''<figure>{FIG_G1}<figcaption>example graph — {V_} = {S_('1', '2', '3', '4', '5', '6')}, {E_} = {S_('(1, 2)', '(1, 5)', '(2, 3)', '(2, 5)', '(3, 4)', '(4, 5)', '(4, 6)')}{fn('확인 필요', '필기에 판서 graph 그림이 없어서 E 의 생략 (…) 부분을 정해 그렸다. 판서와 모양은 다를 수 있다.')}</figcaption></figure>
+ unit('adjacency matrix · adjacency list', f'''<figure>{FIG_G1}<figcaption>예제 graph — {V_} = {S_('1', '2', '3', '4', '5', '6')}, {E_} = {S_('(1, 2)', '(1, 5)', '(2, 3)', '(2, 5)', '(3, 4)', '(4, 5)', '(4, 6)')}{fn('확인 필요', '필기에 판서 graph 그림이 없어서 E 의 생략 (…) 부분을 정해 그렸다. 판서와 모양은 다를 수 있다.')}</figcaption></figure>
  <div class="figrow"><div><p><b>adjacency matrix</b></p>{table(['^'] + [f'^{k}' for k in range(1, 7)], mat)}</div>
  <div><p><b>adjacency list</b>{fn('보충', 'undirected graph 의 adjacency matrix 는 대칭 (A[i][j] = A[j][i]). 행렬은 공간 n<sup>2</sup> 이지만 "i 와 j 가 adjacent?" 를 O(1) 에 확인. list 는 공간 n + m (m = edge 수) 으로 edge 가 적을 때 유리하고, 한 node 의 이웃을 degree 만큼만 훑으면 된다 (1학기 자료구조).')}</p>{table(['^node', 'list'], [[str(k), ' → '.join(map(str, ADJ1[k]))] for k in range(1, 7)], ['30%', '70%'])}</div></div>'''),
  unit('undirected graph · directed graph', f'''{table(['', 'undirected graph (무방향)', 'directed graph (방향)'], [['edge', 'direction 없음', 'direction 있음'], ['그림', '—', '→']], ['16%', '42%', '42%'])}'''),
@@ -353,7 +353,7 @@ CH.append(('3', 'Spanning tree · MST', '13주차 2차시', [
  <dt>output</dt><dd>MST (1개만 return){fn('보충', 'graph 에는 cost 가 같은 MST 가 여러 개 존재할 수 있다 → algorithm 은 그중 하나만 output. weight 가 모두 다르면 MST 는 하나뿐.')}</dd>
  <dt>example</dt><dd>input: 아래 graph (a ~ i)<br>output: cost 37 인 MST</dd></dl>
  {table(['어디에 쓰나', 'node', 'edge weight', 'MST 의 뜻'], [['도로 공사', '도시', '도로 공사 cost', '모든 도시를 잇는 가장 싼 도로망'], ['network 망 공사', '건물 · 장비', '케이블 cost', '모든 곳을 잇는 가장 싼 망']], ['20%', '18%', '22%', '40%'])}'''),
- unit('example graph 의 MST', f'''{figs2([(FIG_M1, 'MST 1 (cost 37)'), (FIG_M2, 'MST 2 (cost 37)')])}'''),
+ unit('예제 graph 의 MST', f'''{figs2([(FIG_M1, 'MST 1 (cost 37)'), (FIG_M2, 'MST 2 (cost 37)')])}'''),
 ]))
 
 # 4 ──────────────────────────────
@@ -429,7 +429,7 @@ while Q is not empty:
         if F[w] == False and cost(v, w) < cost[w]:
             cost[w] = cost(v, w)  # cost(v, w) = edge 의 weight
             Q.decrease_key(w, cost[w])      # 작아진 cost 에 맞게 heap 위치 조정
-            E[w] = v              # 그 cost 를 만든 edge 의 F 쪽 끝
+            E[w] = v              # cost[w] 를 유발하는 edge 의 반대편 (F 쪽) node
 # 5.
 return T"""
 fmt = lambda c: '∞' if c == INF else str(int(c))
@@ -476,11 +476,11 @@ KR_BIG = """
 # 1. MST 에 포함될 edge 를 선별하여 삽입할 set
 MST = {}
 # 2. E 의 edge 를 cost 의 ascending order 로 sort
-# 3. sort 한 순서대로
-for 각 edge e = (u, v):           # 모든 edge e 에 대해 반복 (sort 된 순서대로)
+# 3.
+for 각 edge e = (u, v):           # 모든 edge e 에 대해 반복 (sort 된 순서)
     if MST ∪ {e} has no cycle:      # cycle 이 안 생기면
         MST = MST ∪ {e}             # e 를 MST 에 추가
-    if |MST| == n - 1:              # edge n − 1 개 = MST 완성
+    if |MST| == n - 1:              # |MST| = n − 1 → MST 완성
         break
 # 4.
 return MST"""
@@ -491,7 +491,7 @@ def Kruskal(V, E):                  # V, E 는 주어짐
     for each v ∈ V:
         make-set(v)                 # node v 하나로 set 을 만듦
     sort E in non-decreasing order of weights     # edge 를 weight ascending order 로 sort
-    for each e = (u, v) in E:       # edge e 에 대해 반복 (sort 된 순서)
+    for each e = (u, v) in E:       # 모든 edge e 에 대해 반복 (sort 된 순서)
         if find(u) != find(v):      # u, v 가 다른 set (tree) 이면 = cycle 안 생김
             T.append(e)
             union(find(u), find(v)) # 두 set (tree) 을 하나로 합침
@@ -507,7 +507,7 @@ for k, s in enumerate(KS):
     u, w = uv(s['e'])
     kf_rows.append([str(k + 1), f'({u}, {w})', setof(s['before'], u), setof(s['before'], w), '<span style="white-space:nowrap">T.append, union</span>' if s['add'] else '<span style="white-space:nowrap">같음 → skip</span>', ' '.join(sets(s['comp']))])
 CH.append(('6', 'Kruskal algorithm', '13주차 2차시 · 14주차 2차시', [
- unit('', f'''<p>{hl('cycle property 를 이용')}해서 만든 MST algorithm</p>
+ unit('', f'''<p>{hl('cycle property 를 이용')}해서 만든 MST algorithm<br>* cycle property : 임의의 cycle 의 maximum cost edge 는 MST 에 존재할 수 없음</p>
  <div style="padding-left:6mm;text-indent:-6mm">(1) edge 를 cost 기준 ascending order 로 sort</div><div style="padding-left:6mm;text-indent:-6mm">(2) minimum cost edge 부터 선택 → cycle 이 생성 → cycle 내 maximum edge 를 제외 {hl('(maximum edge = 직전 선택한 edge)')}</div><div style="padding-left:6mm;text-indent:-6mm">(3) spanning tree 완성 → MST 완성</div>'''),
  unit('Kruskal — 큰 그림 pseudocode', f'''{code('pseudocode', 'Kruskal (큰 그림)', KR_BIG)}'''),
  unit('forest', f'''<p>맨 처음에는 {hl('각각의 node 를 하나의 (sub)tree')} 로 봄</p>
@@ -515,7 +515,7 @@ CH.append(('6', 'Kruskal algorithm', '13주차 2차시 · 14주차 2차시', [
  <p>edge 를 하나 추가할 때마다 tree 두 개가 하나로 합쳐져 tree 의 개수가 감소 → {hl('전체가 1개의 tree 가 될 때까지')} edge 를 계속 추가</p>'''),
  unit('동작 — 예제 graph', f'''<figure>{FIG_GW}</figure>
  {table(['^step', 'edge', '^cost', '판단', '^|MST|', '^|forest|'], kr_rows, ['11%', '18%', '11%', '30%', '14%', '16%'])}
- <p>cost 가 동점인 경우 순서 관계 없음{fn('보충', '동점은 sort 결과에 놓인 순서대로 볼 뿐이고 정해진 기준은 없다. 어느 쪽을 먼저 봐도 MST 의 cost 합은 같다. 다만 고르는 edge 는 달라질 수 있다 — 8 에서 a − h 를 먼저 보면 a − h 가 들어가고 b − c 가 skip (MST 2). 13주차 2차시 판서는 이 순서였고, 14주차 2차시는 b − c 를 먼저 봤다.')}</p>'''),
+ <p>cost 가 동점인 경우 순서 관계 없음{fn('보충', '동점은 sort 결과에 놓인 순서대로 볼 뿐이고 정해진 기준은 없다. 어느 쪽을 먼저 봐도 MST 의 cost 합은 같다. 다만 고르는 edge 는 달라질 수 있다 — cost 8 에서 a − h 를 먼저 보면 a − h 가 들어가고 b − c 가 skip (MST 2). 13주차 2차시 판서는 이 순서였고, 14주차 2차시는 b − c 를 먼저 봤다.')}</p>'''),
  unit('step 별 그림', figs2([(FIG_K0, 'step 0')] + [(FIG_K[k], f'step {k + 1}') for k in range(len(KS))])),
  unit('Kruskal 수행시간 — 초안', f'''<p>가정: |{V_}| = {n_}, |{E_}| = {m_}</p>
  {table(['step', '하는 일', '수행시간'], [['1', 'MST = { }', 'O(1)'], ['2', f'edge {m_} 개를 ({m_} 번 반복) ascending order 로 sort (O(log {m_})) (heap sort, merge sort)', f'O({m_} log {m_})'], ['3', f'for 문 {m_} 번 × cycle 확인 한 번에 c', f'O({m_} · c)'], ('tot', ['전체', '', f'O({m_} log {m_} + {m_} · c)'])], ['12%', '58%', '30%'])}'''),
@@ -534,7 +534,7 @@ CH.append(('6', 'Kruskal algorithm', '13주차 2차시 · 14주차 2차시', [
    ['나머지', '', 'O(1)'],
    ('tot', ['전체', f'O({n_}) + O({m_} log {m_}) + O({m_} log {n_})', hl(f'O({m_} log {m_})')])], ['38%', '36%', '26%'])}
  <ul class="dot"><li>MST 를 구하기에 충분한 일반적인 graph 는 node 보다 edge 가 훨씬 많다고 가정 ({n_} ≪ {m_})<br>→ 차수가 가장 높은 것은 O({m_} log {m_})</li>
- <li>∴ {hl(f'Kruskal algorithm 은 O({m_} log {m_})')}{fn('보충', '처음 식의 c 가 O(log n) 으로 정해진 것. 단순 graph 에서 m &lt; n<sup>2</sup> 이라 log m &lt; 2 log n → O(m log m) = O(m log n) 이므로, Prim 의 O((m + n) log n) 과 n ≪ m 일 때 같은 차수 (수업에서 직접 비교하신 내용은 아님).')}</li></ul>'''),
+ <li>∴ {hl(f'Kruskal algorithm 은 O({m_} log {m_})')}</li></ul>'''),
  unit('Prim 과 Kruskal', f'''{table(['', 'Prim', 'Kruskal'], [
    ['비롯된 property', 'cut property', 'cycle property'],
    ['방식', 'F 와 V − F 를 잇는 minimum edge 를 추가하며 tree 하나를 키움', 'edge 를 작은 것부터 보며 cycle 이면 skip, 여러 tree (forest) 를 합침'],
@@ -550,6 +550,6 @@ build(OUT, title='Graph · MST 개념노트', run='알고리즘 - 개념노트 -
         ('표현', [('adjacency matrix', '인접 행렬'), ('adjacency list', '인접 리스트'), ('directed · undirected', '방향 · 무방향'), ('direction', '방향'), ('weighted graph', '가중치 그래프'), ('weight', '가중치'), ('cost', '비용')]),
         ('성질 · 증명', [('property', '성질'), ('split', '분할'), ('insert', '삽입'), ('cut', '컷'), ('cut property', '컷 특성'), ('cycle property', '사이클 특성'), ('proof by contradiction', '귀류법'), ('induction', '귀납법')]),
         ('algorithm', [('Prim · Kruskal algorithm', '프림 · 크루스칼 알고리즘'), ('min heap', '최소 힙'), ('key', '키 (우선순위)'), ('delete_min · decrease_key', '최솟값 삭제 · 키 감소'), ('union-find', '합집합-찾기 (서로소 집합)'), ('make-set · find · union', '집합 생성 · 찾기 · 합치기'), ('sort', '정렬'), ('ascending (non-decreasing) order', '오름차순 (같은 값 허용)'), ('skip', '건너뜀'), ('pseudocode', '의사코드')]),
-        ('공통', [('problem · example', '문제 · 예제'), ('input · output', '입력 · 출력'), ('set · subset · element', '집합 · 부분집합 · 원소'), ('step · round', '단계 · 회차'), ('minimum · maximum', '최소 · 최대'), ('minimize', '최소화'), ('list', '리스트')])],
+        ('공통', [('problem · example', '문제 · 예제'), ('input · output', '입력 · 출력'), ('set · subset · element', '집합 · 부분집합 · 원소'), ('step · round', '단계 · 회차'), ('minimum · maximum', '최소 · 최대'), ('list', '리스트')])],
         note='')))
 print('ok', OUT, len(FN), 'notes')
