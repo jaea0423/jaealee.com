@@ -477,7 +477,7 @@ KR_BIG = """
 MST = {}
 # 2. E 의 edge 를 cost 의 ascending order 로 sort
 # 3. sort 한 순서대로
-for 각 edge e = (u, v):
+for 각 edge e = (u, v):           # 모든 edge e 에 대해 반복 (sort 된 순서대로)
     if MST ∪ {e} has no cycle:      # cycle 이 안 생기면
         MST = MST ∪ {e}             # e 를 MST 에 추가
     if |MST| == n - 1:              # edge n − 1 개 = MST 완성
@@ -502,26 +502,21 @@ kr_rows = []
 for k, s in enumerate(KS):
     e = s['e']; u, w = uv(e)
     kr_rows.append([str(k + 1), f'{u} − {w}', str(GW[e]), '추가' if s['add'] else hl('skip (cycle)'), str(len(s['T'])), str(len(sets(s['comp'])))])
-kf_rows = [['처음', 'make-set', '', '', '', ' '.join(sets({x: x for x in NODES}))]]
+kf_rows = [['0', 'make-set', '', '', '', ' '.join(sets({x: x for x in NODES}))]]
 for k, s in enumerate(KS):
     u, w = uv(s['e'])
     kf_rows.append([str(k + 1), f'({u}, {w})', setof(s['before'], u), setof(s['before'], w), 'T.append, union' if s['add'] else '같음 → skip', ' '.join(sets(s['comp']))])
 CH.append(('6', 'Kruskal algorithm', '13주차 2차시 · 14주차 2차시', [
  unit('', f'''<p>{hl('cycle property 를 이용')}해서 만든 MST algorithm</p>
-<div style="padding-left:6mm;text-indent:-6mm">>(1) edge 를 cost 기준 ascending order 로 sort</div><div style="padding-left:6mm;text-indent:-6mm">(2) 작은 cost edge 부터 차례대로 선택하다가 → cycle 이 생성되면 → cycle 내의 가장 큰 edge 를 제외</div><div style="padding-left:6mm;text-indent:-6mm">(3) 그런데 {hl('가장 큰 edge 는 방금 집어넣은 edge')} — ascending order 이므로 최근 선택이 cost 가 가장 크고, 그것을 넣어서 cycle 이 만들어졌기 때문 → 방금 넣은 edge 를 제외 (skip)</div><div style="padding-left:6mm;text-indent:-6mm">(4) 모든 node 를 방문할 수 있는 spanning tree 가 되면 더 볼 필요 없음 → MST 완성</div>'''),
- unit('Kruskal — 큰 그림 pseudocode', f'''{code('pseudocode', 'Kruskal (큰 그림)', KR_BIG)}
- <ul class="dot"><li>cost 가 작은 것부터 넣는 것이 좋기 때문에 ascending order → 예제에서는 h − g (1) 부터 차례로 결정</li>
- <li>e 를 넣으면 cycle 이 생기는 경우: 그 cycle 의 나머지 edge 는 모두 e 보다 먼저 (cost 가 같거나 작을 때) 들어간 것 → {hl('e 가 그 cycle 의 maximum')} → cycle property 로 넣지 않음{fn('판서 정정', '필기의 "방금 넣은게 비용이 가장 큰 엣지일거기 때문" 은 추가하는 줄 (MST = MST ∪ {e}) 옆에 적혀 있었지만, 이 설명은 cycle 이 생겨서 넣지 않는 경우의 근거이다.')}</li>
- <li>node n 개 tree 의 edge 는 n − 1 개 → n − 1 개를 골랐으면 이미 spanning tree (예제: 8개)</li></ul>'''),
- unit('forest — tree 9개에서 1개로', f'''<p>코드 기준으로 생각하면: 맨 처음에는 {hl('각각의 node 를 하나의 (sub)tree')} 로 봄</p>
- <dl class="def"><dt>forest</dt><dd>tree 의 set — 처음에는 node 9개 → tree 9개</dd></dl>
- <p>edge 를 하나 추가할 때마다 tree 두 개가 하나로 합쳐져 tree 의 개수가 줄어듦 → {hl('전체가 1개의 tree 가 될 때까지')} edge 를 계속 추가</p>
- {table(['^추가한 edge 수 |MST|', '^tree 의 개수'], [['0', '9'], ['1', '8'], ['k', '9 − k (일반: n − k)'], ['8 (= n − 1)', '1 → 끝']], ['50%', '50%'])}'''),
- unit('동작 — 예제 graph', f'''{table(['^순서', 'edge', '^cost', '판단', '^|MST|', '^tree 수'], kr_rows, ['11%', '18%', '11%', '30%', '14%', '16%'])}
- <ul class="dot"><li>11번째 d − e 에서 |MST| = 8 = n − 1 → break. 남은 e − f (10), b − h (11), d − f (14) 는 보지 않음</li>
- <li>MST = {S_(*[f'{uv(e)[0]} − {uv(e)[1]}' for e in KS[-1]['T']])}<br>cost = 1 + 2 + 2 + 4 + 4 + 7 + 8 + 9 = {hl('37')} (Prim 과 같은 MST 1)</li>
- <li>같은 cost 2 인 c − i 와 g − f, 같은 cost 8 인 b − c 와 a − h 는 {hl('뭘 먼저 추가할지 상관없음')}{fn('보충', '동점은 sort 결과에 놓인 순서대로 볼 뿐이고 정해진 기준은 없다. 어느 쪽을 먼저 봐도 MST 의 cost 합은 같다. 다만 고르는 edge 는 달라질 수 있다 — 8 에서 a − h 를 먼저 보면 a − h 가 들어가고 b − c 가 skip (MST 2). 13주차 2차시 판서는 이 순서였고, 14주차 2차시는 b − c 를 먼저 봤다.')}</li></ul>'''),
- unit('step 별 그림', figs2([(FIG_K0, '처음 : tree 9개')] + [(FIG_K[k], f'{k + 1}. {uv(KS[k]["e"])[0]} − {uv(KS[k]["e"])[1]} ({GW[KS[k]["e"]]}) ' + ('추가' if KS[k]['add'] else 'skip')) for k in range(len(KS))]) + '<p>연한 노랑 범위 = 하나의 tree, 노랑 밑칠 = 이번에 추가, 빨간 점선 = cycle 이 생겨 skip</p>'),
+ <div style="padding-left:6mm;text-indent:-6mm">(1) edge 를 cost 기준 ascending order 로 sort</div><div style="padding-left:6mm;text-indent:-6mm">(2) minimum cost edge 부터 선택 → cycle 이 생성 → cycle 내 maximum edge 를 제외 {hl('(maximum edge = 직전 선택한 edge)')}</div><div style="padding-left:6mm;text-indent:-6mm">(3) spanning tree 완성 → MST 완성</div>'''),
+ unit('Kruskal — 큰 그림 pseudocode', f'''{code('pseudocode', 'Kruskal (큰 그림)', KR_BIG)}'''),
+ unit('forest', f'''<p>맨 처음에는 {hl('각각의 node 를 하나의 (sub)tree')} 로 봄</p>
+ <dl class="def"><dt>forest</dt><dd>tree 의 set</dd></dl>
+ <p>edge 를 하나 추가할 때마다 tree 두 개가 하나로 합쳐져 tree 의 개수가 감소 → {hl('전체가 1개의 tree 가 될 때까지')} edge 를 계속 추가</p>'''),
+ unit('동작 — 예제 graph', f'''<figure>{FIG_GW}</figure>
+ {table(['^step', 'edge', '^cost', '판단', '^|MST|', '^|forest|'], kr_rows, ['11%', '18%', '11%', '30%', '14%', '16%'])}
+ <p>cost 가 동점인 경우 순서 관계 없음{fn('보충', '동점은 sort 결과에 놓인 순서대로 볼 뿐이고 정해진 기준은 없다. 어느 쪽을 먼저 봐도 MST 의 cost 합은 같다. 다만 고르는 edge 는 달라질 수 있다 — 8 에서 a − h 를 먼저 보면 a − h 가 들어가고 b − c 가 skip (MST 2). 13주차 2차시 판서는 이 순서였고, 14주차 2차시는 b − c 를 먼저 봤다.')}</p>'''),
+ unit('step 별 그림', figs2([(FIG_K0, 'step 0')] + [(FIG_K[k], f'step {k + 1}') for k in range(len(KS))])),
  unit('skip 한 edge 와 cycle', f'''{table(['skip 한 edge', '추가했다면 생기는 cycle', '그 cycle 의 maximum'], [[f'{uv(e)[0]} − {uv(e)[1]}', c, f'{GW[e]} (자기 자신)'] for e, c in KCYC.items()], ['22%', '50%', '28%'])}
  <p>세 경우 모두 skip 한 edge 가 그 cycle 의 maximum → cycle property 대로 MST 에 없음{fn('판서 정정', '13주차 2차시 필기 "i-g 를 넣을 때 사이클이 생김 → i-g 를 버림, i-h 또 사이클 → 스킵" 은 맞다.')}</p>'''),
  unit('수행시간 — 처음 식', f'''<p>|{V_}| = {n_}, |{E_}| = {m_}</p>
@@ -535,7 +530,7 @@ CH.append(('6', 'Kruskal algorithm', '13주차 2차시 · 14주차 2차시', [
  <li>find(u) != find(v): u 가 속한 set 과 v 가 속한 set 이 다름 → 추가해도 cycle 이 생기지 않음 / {hl('같은 set 이면 이미 tree 를 구성')}하고 있어서 추가하면 cycle</li>
  <li>if |T| == n − 1: break 는 있어도 되고 없어도 됨 (모든 for 를 다 돌지 않아도 되어 더 효율적){fn('판서 정정', '필기의 if {T} == n-1 → |T| == n − 1 (T 의 element 개수). python 이면 len(T) == n - 1.')}</li>
  <li>non-decreasing order = 감소하지 않는 순서 = 같은 값을 허용하는 ascending order</li></ul>'''),
- unit('코드로 예제 추적', f'''{table(['^순서', 'e = (u, v)', 'find(u)', 'find(v)', '실행', '실행 뒤의 set 들 (forest)'], kf_rows, ['8%', '11%', '17%', '17%', '13%', '34%'])}
+ unit('코드로 예제 추적', f'''{table(['^step', 'e = (u, v)', 'find(u)', 'find(v)', '실행', '실행 뒤의 set 들 (forest)'], kf_rows, ['8%', '11%', '17%', '17%', '13%', '34%'])}
  <ul class="dot"><li>처음: u = h, v = g → 각각 {{h}}, {{g}} 에 속함 → union 해서 {{g, h}} (T.append)</li>
  <li>i − g: 둘 다 {setof(KS[5]['before'], 'g')} 에 속함 → 이미 tree 를 구성 → {hl('넣지 않음 (cycle)')}{fn('판서 정정', '필기의 두 번째 "i g 가 u v 가 되는데 … 다른 집합이기 때문에 union" 은 c, i 이다. 두 번째로 보는 edge 는 weight 2 인 (c, i) 이고, (i, g) 는 weight 6 이라 6번째에 보며 그때는 같은 set 이라 skip.')}</li>
  <li>결국 e 까지 추가되어 {{a ~ i}} 가 {hl('하나밖에 없는 forest')} → break → return T 하면 최종 답</li>
