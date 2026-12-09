@@ -88,13 +88,17 @@ function fitTables(root){
     t.style.tableLayout=''; t.style.width=''; const old=t.querySelector('colgroup.fit'); if(old) old.remove();
     $$('th,td',t).forEach(c=>{c.style.whiteSpace='';c.style.textAlign='';});
     // 칸마다 '한 줄 폭' (need) 과 '가장 긴 낱말 폭' (word) — 빈칸은 정답 길이 단계 (pref) 와 최소 폭 (min)
-    const need=rows.map(()=>Array(nc).fill(0)), word=Array(nc).fill(0), pref=Array(nc).fill(0), blank=Array(nc).fill(false), pad=Array(nc).fill(0);
+    const need=rows.map(()=>Array(nc).fill(0)), tok=rows.map(()=>Array(nc).fill(null)), word=Array(nc).fill(0), pref=Array(nc).fill(0), blank=Array(nc).fill(false), pad=Array(nc).fill(0);
     rows.forEach((r,ri)=>[...r.cells].forEach((c,j)=>{
       const cs=getComputedStyle(c), p=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+2; pad[j]=Math.max(pad[j],p);
       if(c.classList.contains('blank')){ blank[j]=true; pref[j]=Math.max(pref[j],blankW(c)+p); return; }
       if(!c.textContent.trim()&&!c.querySelector('svg,img')) return;
       need[ri][j]=measW(c.innerHTML,cs.font,cs.letterSpacing)+p;
-      c.textContent.split(/\s+|(?=\()/).forEach(x=>{ if(x) word[j]=Math.max(word[j],measW(x.replace(/&/g,'&amp;').replace(/</g,'&lt;'),cs.font,cs.letterSpacing)+p); });
+      // 낱말 목록 (폭 + 앞 띄어쓰기 폭) — 줄 수를 실제 줄바꿈처럼 낱말 단위로 셈
+      const sp=measW('&nbsp;',cs.font,cs.letterSpacing), tk=[];
+      c.textContent.trim().split(/(\s+)|(?=\()/).reduce((gap,x)=>{ if(x==null||x==='') return gap; if(/^\s+$/.test(x)) return sp;
+        const ww=measW(x.replace(/&/g,'&amp;').replace(/</g,'&lt;'),cs.font,cs.letterSpacing); tk.push({w:ww,g:tk.length?gap:0}); word[j]=Math.max(word[j],ww+p); return 0; },0);
+      tok[ri][j]={tk,p};
     }));
     const sum=a=>a.reduce((x,y)=>x+y,0), colNeed=j=>Math.max(pref[j],...need.map(r=>r[j]));
     const all=[...Array(nc).keys()];
@@ -103,15 +107,31 @@ function fitTables(root){
     // 최소 폭에서 시작해, 표 전체 높이 (행마다 가장 많은 줄 수의 합) 를 가장 많이 줄이는 열에 폭을 먼저 준다
     const w=all.map(j=>Math.max(word[j],blank[j]?(pref[j]<=64+pad[j]?32:44)+pad[j]:0,24));   // 짧은 답 (숫자 몇 자) 빈칸은 더 좁아도 됨
     let rem=W-sum(w); if(rem<0) return;                // 낱말 하나도 안 들어가면 브라우저 배치 그대로
-    const L=(ri,j,x)=>need[ri][j]?Math.max(1,Math.ceil((need[ri][j]-.5)/x)):1;
+    const memo=new Map();
+    const L=(ri,j,x)=>{ if(!need[ri][j]) return 1; if(need[ri][j]<=x+.5) return 1;   // 한 줄 폭 이하면 1줄
+      const key=ri*1e7+j*1e5+Math.round(x); if(memo.has(key)) return memo.get(key);
+      const {tk,p}=tok[ri][j], a=x-p; let n=1,cur=0;
+      tk.forEach(o=>{ const add=(cur?o.g:0)+o.w; if(cur&&cur+add>a+.5){ n++; cur=o.w; } else cur+=add; });
+      const r=tk.length?n:Math.ceil(need[ri][j]/x); /* 글 없는 칸 (그림만) 은 폭 비율로 */ memo.set(key,r); return r; };
+    const nextW=(ri,j,x,lines)=>{ let lo=Math.ceil(x)+1, hi=Math.ceil(need[ri][j]);   // x 보다 넓혀서 lines 줄 이하가 되는 가장 작은 폭
+      if(L(ri,j,hi)>lines) return Infinity; while(lo<hi){ const m=(lo+hi)>>1; if(L(ri,j,m)<=lines) hi=m; else lo=m+1; } return lo; };
     const H=x=>{let h=0,c=0;need.forEach((r,ri)=>{let m=1;all.forEach(j=>{const l=L(ri,j,x[j]);m=Math.max(m,l);c+=l;});h+=m;});return h*1000+c;};
     for(let guard=0;guard<200;guard++){
       const h0=H(w); let best=null;
       all.forEach(j=>{ let d=Infinity;                // j 열의 어느 칸이든 한 줄 줄어드는 최소 증가 폭
-        need.forEach((r,ri)=>{ const l=L(ri,j,w[j]); if(l>1) d=Math.min(d,Math.ceil(r[j]/(l-1))-w[j]); });
+        need.forEach((r,ri)=>{ const l=L(ri,j,w[j]); if(l>1) d=Math.min(d,nextW(ri,j,w[j],l-1)-w[j]); });
         if(d<=0||d>rem||!isFinite(d)) return;
         const x=w.slice(); x[j]+=d; const g=(h0-H(x))/d; if(g>0&&(!best||g>best.g)) best={j,d,g}; });
       if(!best) break; w[best.j]+=best.d; rem-=best.d;
+    }
+    // 다듬기: 한 열에서 떼어 다른 열에 주면 표가 더 낮아지는 경우 (앞의 욕심 방식이 한 열에 폭을 몰아준 경우를 바로잡음)
+    const mn=all.map(j=>Math.max(word[j],blank[j]?(pref[j]<=64+pad[j]?32:44)+pad[j]:0,24));
+    for(let guard=0;guard<60;guard++){
+      const h0=H(w); let best=null;
+      all.forEach(j=>{ const bp=new Set(); need.forEach((r,ri)=>{ const l=L(ri,j,w[j]); for(let k=1;k<l;k++){ const y=nextW(ri,j,w[j],k); if(isFinite(y)) bp.add(y-w[j]); } });
+        bp.forEach(d=>{ if(d<=0) return;
+          all.forEach(i=>{ if(i===j||w[i]-d<mn[i]) return; const x=w.slice(); x[j]+=d; x[i]-=d; const h=H(x); if(h<h0&&(!best||h<best.h)) best={x,h}; }); }); });
+      if(!best) break; w.splice(0,nc,...best.x);
     }
     all.forEach(j=>{ if(blank[j]&&rem>0){ const d=Math.min(rem,Math.max(0,pref[j]-w[j])); w[j]+=d; rem-=d; } });   // 남는 폭: 빈칸을 정답 길이만큼
     if(rem>0){ const T=all.filter(j=>blank[j]); const tg=T.length?T:all; const base=sum(tg.map(j=>w[j]));
