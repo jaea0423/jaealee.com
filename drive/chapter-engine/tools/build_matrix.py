@@ -250,43 +250,52 @@ CH.append(('4', 'Recurrence', '11/16 대체 영상', [
 
 # 5 ──────────────────────────────
 def mtable(head, groups, widths, merge):
-    """같은 step 의 행을 묶는 표 — merge 열은 첫 행에만 쓰고 rowspan 으로 병합. groups: [(sel 행 번호, [행, …]), …]"""
+    """같은 step 의 행을 묶는 표 — merge 열은 첫 행에만 쓰고 rowspan 으로 병합. groups: [(sel 행 번호, [행, …]), …]
+    step 경계 (그룹 마지막 행 · 병합 칸) 는 같은 선으로 그어 윤곽선이 어긋나지 않게, 마지막 그룹은 표 아래 굵은 선"""
     cg = ''.join(f'<col style="width:{w}">' for w in widths)
     th = ''.join(f'<th class="{"c" if h.startswith("^") else ""}">{h.lstrip("^")}</th>' for h in head)
     tr = ''
-    for sel, rows in groups:
+    for gi, (sel, rows) in enumerate(groups):
+        edge = '1pt solid var(--line)' if gi == len(groups) - 1 else '.5pt solid var(--line)'
         for ri, r in enumerate(rows):
             tr += f'<tr class="{"sel" if ri == sel and len(rows) > 1 else ""}">'
+            last = ri == len(rows) - 1
             for ci, cell in enumerate(r):
                 c = 'c' if head[ci].startswith('^') else ''
                 if ci in merge:
-                    if ri == 0: tr += f'<td class="{c}" rowspan="{len(rows)}" style="vertical-align:middle;background:#fff;border-bottom:.5pt solid var(--line)">{cell}</td>'
-                else: tr += f'<td class="{c}">{cell}</td>'
+                    if ri == 0: tr += f'<td class="{c}" rowspan="{len(rows)}" style="vertical-align:middle;background:#fff;border-bottom:{edge}">{cell}</td>'
+                else: tr += f'<td class="{c}" style="vertical-align:middle;white-space:nowrap' + (f';border-bottom:{edge}' if last else '') + f'">{cell}</td>'
             tr += '</tr>'
     return f'<table class="t"><colgroup>{cg}</colgroup><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>'
-g3 = []
-for (a, b), lab in (((1, 2), '(1)'), ((2, 3), '(2)'), ((1, 3), '(3)')):
-    c = C3[(a, b)]; m = min(c)
-    g3.append((c.index(m), [[lab, DP(a, b), f'{a} ≤ i &lt; {b}', str(i), f'{DP(a, i)} + {DP(i + 1, b)} + {p(a)}{p(i + 1)}{p(b + 1)}',
-               f'{D3[(a, i)]} + {D3[(i + 1, b)]} + {P3[a]}×{P3[i + 1]}×{P3[b + 1]} = {x}', str(m[0])] for x, i in c]))
+CY, CG, CB = '#FFD84D', '#86EFAC', '#93C5FD'      # 판서의 색 표시: a (노랑) · i+1 (초록) · b+1 (파랑)
+def mk(v, col):
+    return f'<span style="background:{col};border-radius:1.2mm;padding:0 .7mm">{v}</span>'
+def expr(a, i, b):
+    """DP[a][i] + DP[i+1][b] + P[a]P[i+1]P[b+1] — 판서처럼 같은 수끼리 같은 색 (P[b+1] = b 다음 칸)"""
+    return f'DP[{mk(a, CY)}][{i}] + DP[{mk(i + 1, CG)}][{mk(b, CB)}] + P[{mk(a, CY)}]P[{mk(i + 1, CG)}]P[{mk(b + 1, CB)}]'
+def groups(D, C, P, cells):
+    out = []
+    for step, (a, b) in enumerate(cells, 1):
+        c = C[(a, b)]; m = min(c)
+        out.append((c.index(m), [[f'({step})', DP(a, b), f'{a} ≤ i &lt; {b}', str(i), expr(a, i, b),
+                    f'{D[(a, i)]} + {D[(i + 1, b)]} + {P[a]}×{P[i + 1]}×{P[b + 1]} = {x}', str(m[0])] for x, i in c]))
+    return out
+MHEAD, MW, MM = ['^step', 'DP', '범위', '^i', '식', 'sum (cost)', '^DP 값 (min)'], ['6%', '10%', '9%', '4%', '39%', '20%', '12%'], {0, 1, 2, 6}
+g3 = groups(D3, C3, P3, [(1, 2), (2, 3), (1, 3)])
 CH.append(('5', 'DP table', '11/16 대체 영상', [
  unit('', f'''<figure>{FIG_L}<figcaption>(a, b) = {DP("a", "b")} · 같은 색 = 같은 i</figcaption></figure>
  <ul class="dot"><li>{DP("a", "b")} = {hl('같은 row 의 왼쪽 칸')} + {hl('같은 column 의 아래 칸')}<br>→ {hl('ㄱ 모양')}의 값을 모두 알아야 함</li></ul>'''),
  unit('step (3) — 채우는 order', f'''<figure>{FIG_ORDER}<figcaption>(1) → (2) → (3) order 로 채움 · (d) = b − a, 같은 색 = 같은 diagonal</figcaption></figure>'''),
  unit('example — matrix 3개', f'''{given(P3)}
- {mtable(['^step', 'DP', '범위', '^i', '식', 'sum (cost)', '^DP 값'], g3, ['7%', '11%', '11%', '5%', '30%', '25%', '11%'], {0, 1, 2, 6})}
+ {mtable(MHEAD, g3, MW, MM)}
  {figs3([(FIG_T3[1], '(1)'), (FIG_T3[2], '(2)'), (FIG_T3[3], '(3)')])}'''),
 ]))
 
 # 6 ──────────────────────────────
-g4, step = [], 0
-for d in (1, 2, 3):
-    for a in range(1, 5 - d):
-        b = a + d; step += 1; c = C4[(a, b)]; m = min(c)
-        g4.append((c.index(m), [[f'({step})', DP(a, b), str(i), f'{D4[(a, i)]} + {D4[(i + 1, b)]} + {P4[a]}×{P4[i + 1]}×{P4[b + 1]}', str(x), str(m[0])] for x, i in c]))
+g4 = groups(D4, C4, P4, [(1, 2), (2, 3), (3, 4), (1, 3), (2, 4), (1, 4)])
 CH.append(('6', 'Example — matrix 4개', '8주차 1차시 예제 값', [
  unit('', f'''{given(P4, fn('참고', '11/16 영상 마지막 판서 — "스스로 점화식 설계할 줄 아셔야!!", "행렬이 4개일 때 실제 표 채우기". 영상은 matrix 3개만 풀었으므로 8주차 1차시 예제 (matrix 6개) 의 앞 4개로 채웠다. 값은 8주차 table 과 같다.'))}
- {mtable(['^step', 'DP', '^i', f'{DP("a", "i")} + {DP("i+1", "b")} + {p("a")}{p("i+1")}{p("b+1")}', '^sum (cost)', '^DP 값'], g4, ['8%', '13%', '6%', '47%', '13%', '13%'], {0, 1, 5})}'''),
+ {mtable(MHEAD, g4, MW, MM)}'''),
  unit('완성된 table', f'''<div class="figrow"><figure>{FIG_T4}<figcaption>파랑 (1) → 초록 (2) → 노랑 (3) = 답</figcaption></figure>
  <div><ul class="dot"><li>{DP(1, 4)} = min(400, 240, 160) = {hl('160')}</li>
  <li>order : {paren(S4, 1, 4)}{fn('보충', '칸마다 minimum 이 된 i 를 기록해 두면 order 를 되찾을 수 있다 — DP[1][4] 는 i = 3 → (M₁ ~ M₃) × M₄, DP[1][3] 은 i = 2 → (M₁ × M₂) × M₃. 검산: 30 + 2×3×5 + 2×5×10 = 160. 수업에서 다루지 않음.')}</li></ul></div></div>'''),
