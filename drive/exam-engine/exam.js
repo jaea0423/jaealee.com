@@ -97,7 +97,10 @@ function fitTables(root){
       // 낱말 목록 (폭 + 앞 띄어쓰기 폭) — 줄 수를 실제 줄바꿈처럼 낱말 단위로 셈
       const sp=measW('&nbsp;',cs.font,cs.letterSpacing), tk=[];
       c.textContent.trim().split(/(\s+)|(?=\()/).reduce((gap,x)=>{ if(x==null||x==='') return gap; if(/^\s+$/.test(x)) return sp;
-        const ww=measW(x.replace(/&/g,'&amp;').replace(/</g,'&lt;'),cs.font,cs.letterSpacing); tk.push({w:ww,g:tk.length?gap:0}); word[j]=Math.max(word[j],ww+p); return 0; },0);
+        const ww=measW(x.replace(/&/g,'&amp;').replace(/</g,'&lt;'),cs.font,cs.letterSpacing); tk.push({w:ww,g:tk.length?gap:0}); return 0; },0);
+      // 굵은 글씨 · 아래 첨자처럼 칸 안 꾸밈 때문에 실제 폭이 다르므로, 낱말 폭을 실제 한 줄 폭에 맞춰 늘리고 줄임
+      const raw=tk.reduce((x,o)=>x+o.w+o.g,0), k=raw>0?(need[ri][j]-p)/raw:1;
+      tk.forEach(o=>{ o.w*=k; o.g*=k; word[j]=Math.max(word[j],o.w+p+1); });
       tok[ri][j]={tk,p};
     }));
     const sum=a=>a.reduce((x,y)=>x+y,0), colNeed=j=>Math.max(pref[j],...need.map(r=>r[j]));
