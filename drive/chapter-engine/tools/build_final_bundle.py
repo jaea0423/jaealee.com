@@ -4,7 +4,7 @@ import os, re, subprocess, html as H
 from pypdf import PdfReader, PdfWriter
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CH = os.path.join(ROOT, 'algorithm/lecture/chapter')
-UNITS = [('D', '행렬 곱셈 순서', 'Matrix chain (DP)', 'matrix', '8주차 1차시 · 11/16 영상'),
+UNITS = [('D', '행렬 곱셈 순서', 'Matrix chain multiplication', 'matrix', '8주차 1차시 · 11/16 영상'),
          ('E', '그리디', 'Greedy Method', 'greedy', '9주차 2차시 ~ 10주차 2차시'),
          ('F', '백트래킹', 'Backtracking', 'backtracking', '11주차 1차시 ~ 13주차 1차시'),
          ('G', '그래프', 'Graph', 'graph', '13주차 1차시 ~ 14주차 2차시')]
@@ -21,7 +21,7 @@ def toc(pdf):
 rows, start = [], 2                                    # 표지가 1쪽 → 첫 단원은 PDF 2쪽부터
 for key, ko, en, f, w in UNITS:
     n = len(PdfReader(os.path.join(CH, f + '.pdf')).pages); chs = toc(os.path.join(CH, f + '.pdf')); assert chs, f
-    rows.append(f'<tr class="u"><td>{key}. {ko} <span>{en}</span><small>{w}</small></td><td>{n}쪽</td><td>{start} ~ {start + n - 1}</td></tr>')
+    rows.append(f'<tr class="u"><td>{key}. {en}</td><td>{n} pages</td><td>{start} ~ {start + n - 1}</td></tr>')
     rows += [f'<tr><td>{H.escape(t)}</td><td>{p}</td><td>{start + p - 1}</td></tr>' for t, p in chs]
     start += n
 
@@ -40,11 +40,9 @@ th {{ text-align: left; font-size: 8pt; color: #555; font-weight: 600; border-bo
 th:nth-child(n+2), td:nth-child(n+2) {{ text-align: right; width: 30mm }}
 td {{ padding: .9mm 0 .9mm 5mm; color: #444 }}
 tr.u td {{ padding: 2.6mm 0 1.2mm; font-size: 10.5pt; font-weight: 700; color: #111; border-top: .25mm solid #111 }}
-tr.u td span {{ font-weight: 500; color: #666; font-size: 9pt; margin-left: 1.5mm }}
-tr.u td small {{ font-weight: 400; color: #888; font-size: 8pt; margin-left: 2.5mm }}
 .foot {{ margin-top: auto; display: flex; justify-content: space-between; font-size: 7.5pt; color: #555; border-top: .25mm solid #bbb; padding-top: 2.5mm }}
 </style></head><body><div class="sheet">
-<div class="top"><div class="kick">알고리즘 · 윤지현 교수님 · 2026학년도 2학기 기말고사 (12/17 16시 30분 ~ 18시 30분)<br>공학6호관 690호</div>
+<div class="top"><div class="kick">Algorithm · Prof. Jihyun Yoon<br>2026 Fall Semester · Final Exam<br>Date &amp; Time: Thu, Dec 17, 2026, 16:30 – 18:30<br>Location: Engineering Building 6, Room 690</div>
 <h1>Algorithm Final</h1></div>
 <table><thead><tr><th>Chapter</th><th>Chapter Page</th><th>Compilation Page</th></tr></thead><tbody>{"".join(rows)}</tbody></table>
 <div class="foot"><span>Kangwon National University, Dept. of CSE</span><span>이재아 202313564</span></div>
@@ -55,9 +53,9 @@ subprocess.run(['node', '-e', f'''const {{chromium}}=require('playwright');(asyn
 await p.goto('file://{cover_html}',{{waitUntil:'networkidle'}});await p.pdf({{path:'{cover_pdf}',preferCSSPageSize:true,printBackground:true}});await b.close()}})()'''], check=True)
 assert len(PdfReader(cover_pdf).pages) == 1, '표지가 1쪽을 넘침'
 
-w = PdfWriter(); w.append(PdfReader(cover_pdf)); w.add_outline_item('표지 · 목차', 0); s = 1
+w = PdfWriter(); w.append(PdfReader(cover_pdf)); w.add_outline_item('Cover · Contents', 0); s = 1
 for key, ko, en, f, _ in UNITS:
-    r = PdfReader(os.path.join(CH, f + '.pdf')); w.append(r); w.add_outline_item(f'{key}. {ko} ({len(r.pages)}쪽)', s); s += len(r.pages)
+    r = PdfReader(os.path.join(CH, f + '.pdf')); w.append(r); w.add_outline_item(f'{key}. {en} ({len(r.pages)} pages)', s); s += len(r.pages)
 w.add_metadata({'/Title': '알고리즘 기말 개념노트 합본'})
 w.write(os.path.join(CH, 'final-all.pdf'))
 os.remove(cover_pdf); os.remove(cover_html)            # 합본만 남김
