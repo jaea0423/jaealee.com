@@ -65,14 +65,20 @@ const blanksOf=it=>{const b=[];it.rows.forEach((r,ri)=>r.forEach((c,ci)=>{if(c&&
 /* ════════ 2-1. 표 열 너비 맞추기 ════════
    표는 열 너비를 브라우저가 자동으로 나누는데, 빈칸 입력칸이 폭을 많이 차지해 짧은 글((2 × 3) × (3 × 2) 같은)이
    좁은 열에서 두세 줄로 꺾이고 행이 세로로 길어졌다. 그래서 글 열마다 '한 줄로 쓸 때 폭' 을 재서
-   (1) 모두 한 줄에 들어가면 → 글 칸은 줄바꿈 금지, 남는 폭은 빈칸 열에 나눔
-   (2) 안 들어가면 → 가장 긴 열부터 줄바꿈을 허용해 가며 들어갈 때까지 (낱말 하나보다 좁게는 안 줄임)
+   열마다 최소 폭 (가장 긴 낱말, 빈칸은 32 ~ 44px) 에서 시작해 표 전체 높이를 가장 많이 줄이는 열에 폭을 먼저 주고,
+   모두 한 줄이 되면 남는 폭은 빈칸 열에 (정답 길이 단계까지) 나눈다. 한 줄에 들어가는 칸은 줄바꿈 금지.
    열 너비는 % 로 넣어 화면 폭이 바뀌어도 비율이 유지된다. */
 let _meas=null;
 function measW(html,font,ls){ if(!_meas){_meas=document.createElement('span');_meas.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;display:inline-block';document.body.appendChild(_meas);}
   _meas.style.font=font; _meas.style.letterSpacing=ls; _meas.innerHTML=html; return _meas.getBoundingClientRect().width; }
 function blankW(td){                                   // 빈칸 열 최소 폭 — 정답 길이를 몇 단계로 묶어서 (정확한 길이가 힌트가 되지 않게)
   const w=+td.dataset.aw||0; return [64,96,136,184,240].find(x=>x>=w)||Math.min(w,320); }
+function wbr(c){                                        // 꺾이는 칸: '낱말(영어)' 의 '(' 앞에서도 줄을 바꿀 수 있게
+  if(c.dataset.wbr) return; c.dataset.wbr='1';
+  const tw=document.createTreeWalker(c,NodeFilter.SHOW_TEXT), ns=[]; while(tw.nextNode()) if(/\S\(/.test(tw.currentNode.nodeValue)) ns.push(tw.currentNode);
+  ns.forEach(n=>{ const parts=n.nodeValue.split(/(?<=\S)(?=\()/); const f=document.createDocumentFragment();
+    parts.forEach((p,i)=>{ if(i) f.appendChild(document.createElement('wbr')); f.appendChild(document.createTextNode(p)); }); n.replaceWith(f); });
+}
 function fitTables(root){
   $$('.q table',root).forEach(t=>{
     if(t.classList.contains('ox')||t.querySelector('[colspan],[rowspan],table')) return;
@@ -80,35 +86,43 @@ function fitTables(root){
     const nc=rows[0].cells.length; if(nc<2||rows.some(r=>r.cells.length!==nc)) return;
     const box=t.closest('.tbl-wrap')||t.parentElement, W=box.clientWidth-2; if(W<=0) return;
     t.style.tableLayout=''; t.style.width=''; const old=t.querySelector('colgroup.fit'); if(old) old.remove();
-    $$('th,td',t).forEach(c=>c.style.whiteSpace='');
-    const need=Array(nc).fill(0), word=Array(nc).fill(0), text=Array(nc).fill(false), blank=Array(nc).fill(false);
-    rows.forEach(r=>[...r.cells].forEach((c,j)=>{
-      const cs=getComputedStyle(c), pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+2;
-      if(c.classList.contains('blank')){ blank[j]=true; need[j]=Math.max(need[j],blankW(c)+pad); return; }
+    $$('th,td',t).forEach(c=>{c.style.whiteSpace='';c.style.textAlign='';});
+    // 칸마다 '한 줄 폭' (need) 과 '가장 긴 낱말 폭' (word) — 빈칸은 정답 길이 단계 (pref) 와 최소 폭 (min)
+    const need=rows.map(()=>Array(nc).fill(0)), word=Array(nc).fill(0), pref=Array(nc).fill(0), blank=Array(nc).fill(false), pad=Array(nc).fill(0);
+    rows.forEach((r,ri)=>[...r.cells].forEach((c,j)=>{
+      const cs=getComputedStyle(c), p=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+2; pad[j]=Math.max(pad[j],p);
+      if(c.classList.contains('blank')){ blank[j]=true; pref[j]=Math.max(pref[j],blankW(c)+p); return; }
       if(!c.textContent.trim()&&!c.querySelector('svg,img')) return;
-      text[j]=true; need[j]=Math.max(need[j],measW(c.innerHTML,cs.font,cs.letterSpacing)+pad);
-      c.textContent.split(/\s+/).forEach(x=>{ if(x) word[j]=Math.max(word[j],measW(x.replace(/&/g,'&amp;').replace(/</g,'&lt;'),cs.font,cs.letterSpacing)+pad); });
+      need[ri][j]=measW(c.innerHTML,cs.font,cs.letterSpacing)+p;
+      c.textContent.split(/\s+|(?=\()/).forEach(x=>{ if(x) word[j]=Math.max(word[j],measW(x.replace(/&/g,'&amp;').replace(/</g,'&lt;'),cs.font,cs.letterSpacing)+p); });
     }));
-    const sum=a=>a.reduce((x,y)=>x+y,0);
-    let wid=need.slice(), wrap=new Set();
-    if(sum(need)<=W){
-      const tgt=need.map((_,j)=>j).filter(j=>blank[j]); const T=tgt.length?tgt:need.map((_,j)=>j);
-      const extra=W-sum(need), base=sum(T.map(j=>need[j]));
-      if(!t.classList.contains('tbl')&&!tgt.length){ rows.forEach(r=>[...r.cells].forEach(c=>c.style.whiteSpace='nowrap')); return; }  // 문제 속 작은 표: 한 줄로만
-      T.forEach(j=>wid[j]+=extra*need[j]/base);
-    } else {
-      const order=need.map((_,j)=>j).filter(j=>text[j]).sort((a,b)=>need[b]-need[a]);
-      let ok=false;
-      for(const j of order){ wrap.add(j);
-        const fixed=sum(need.filter((_,k)=>!wrap.has(k))), avail=W-fixed, min=sum([...wrap].map(k=>Math.max(word[k],72)));
-        if(avail>=min){ const base=sum([...wrap].map(k=>need[k]));
-          [...wrap].forEach(k=>wid[k]=Math.max(word[k],avail*need[k]/base)); ok=true; break; } }
-      if(!ok) return;                                   // 낱말 단위로도 안 들어가면 브라우저 배치 그대로
+    const sum=a=>a.reduce((x,y)=>x+y,0), colNeed=j=>Math.max(pref[j],...need.map(r=>r[j]));
+    const all=[...Array(nc).keys()];
+    if(!t.classList.contains('tbl')&&!blank.some(Boolean)&&sum(all.map(colNeed))<=W){   // 문제 속 작은 표: 한 줄로 다 들어가면 줄바꿈만 막음
+      rows.forEach(r=>[...r.cells].forEach(c=>c.style.whiteSpace='nowrap')); return; }
+    // 최소 폭에서 시작해, 표 전체 높이 (행마다 가장 많은 줄 수의 합) 를 가장 많이 줄이는 열에 폭을 먼저 준다
+    const w=all.map(j=>Math.max(word[j],blank[j]?(pref[j]<=64+pad[j]?32:44)+pad[j]:0,24));   // 짧은 답 (숫자 몇 자) 빈칸은 더 좁아도 됨
+    let rem=W-sum(w); if(rem<0) return;                // 낱말 하나도 안 들어가면 브라우저 배치 그대로
+    const L=(ri,j,x)=>need[ri][j]?Math.max(1,Math.ceil((need[ri][j]-.5)/x)):1;
+    const H=x=>{let h=0,c=0;need.forEach((r,ri)=>{let m=1;all.forEach(j=>{const l=L(ri,j,x[j]);m=Math.max(m,l);c+=l;});h+=m;});return h*1000+c;};
+    for(let guard=0;guard<200;guard++){
+      const h0=H(w); let best=null;
+      all.forEach(j=>{ let d=Infinity;                // j 열의 어느 칸이든 한 줄 줄어드는 최소 증가 폭
+        need.forEach((r,ri)=>{ const l=L(ri,j,w[j]); if(l>1) d=Math.min(d,Math.ceil(r[j]/(l-1))-w[j]); });
+        if(d<=0||d>rem||!isFinite(d)) return;
+        const x=w.slice(); x[j]+=d; const g=(h0-H(x))/d; if(g>0&&(!best||g>best.g)) best={j,d,g}; });
+      if(!best) break; w[best.j]+=best.d; rem-=best.d;
     }
-    const S=sum(wid);
-    t.insertAdjacentHTML('afterbegin','<colgroup class="fit">'+wid.map(w=>`<col style="width:${(w/S*100).toFixed(2)}%">`).join('')+'</colgroup>');
+    all.forEach(j=>{ if(blank[j]&&rem>0){ const d=Math.min(rem,Math.max(0,pref[j]-w[j])); w[j]+=d; rem-=d; } });   // 남는 폭: 빈칸을 정답 길이만큼
+    if(rem>0){ const T=all.filter(j=>blank[j]); const tg=T.length?T:all; const base=sum(tg.map(j=>w[j]));
+      tg.forEach(j=>w[j]+=rem*w[j]/base); }                                            // 그래도 남으면 빈칸 열 (없으면 모든 열) 에 비례
+    const S=sum(w);
+    t.insertAdjacentHTML('afterbegin','<colgroup class="fit">'+w.map(x=>`<col style="width:${(x/S*100).toFixed(2)}%">`).join('')+'</colgroup>');
     t.style.tableLayout='fixed'; t.style.width='100%';
-    rows.forEach(r=>[...r.cells].forEach((c,j)=>{ if(text[j]&&!wrap.has(j)) c.style.whiteSpace='nowrap'; }));
+    rows.forEach((r,ri)=>[...r.cells].forEach((c,j)=>{ if(!need[ri][j]) return;
+      if(need[ri][j]<=w[j]+.5) c.style.whiteSpace='nowrap';
+      else { wbr(c); if(c.tagName==='TD'&&need[ri][j]>w[j]*1.5) c.style.textAlign='left'; }   // 여러 줄로 꺾이는 긴 글은 왼쪽 정렬 (가운데 정렬은 줄마다 시작점이 달라 읽기 어려움)
+    }));
   });
 }
 
