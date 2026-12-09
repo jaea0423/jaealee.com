@@ -293,9 +293,7 @@ g4 = groups(D4, C4, P4, [(1, 2), (2, 3), (3, 4), (1, 3), (2, 4), (1, 4)])
 CH.append(('6', 'Example — matrix 4개', '8주차 1차시 예제 값', [
  unit('', f'''{given(P4, fn('참고', '11/16 영상 마지막 판서 — "스스로 점화식 설계할 줄 아셔야!!", "행렬이 4개일 때 실제 표 채우기". 영상은 matrix 3개만 풀었으므로 8주차 1차시 예제 (matrix 6개) 의 앞 4개로 채웠다. 값은 8주차 table 과 같다.'))}
  {mtable(MHEAD, g4, MW, MM)}'''),
- unit('완성된 table', f'''<div class="figrow"><figure>{FIG_T4}<figcaption>파랑 (1) → 초록 (2) → 노랑 (3) = 답</figcaption></figure>
- <div><ul class="dot"><li>{DP(1, 4)} = min(400, 240, 160) = {hl('160')}</li>
- <li>order : {paren(S4, 1, 4)}{fn('보충', '칸마다 minimum 이 된 i 를 기록해 두면 order 를 되찾을 수 있다 — DP[1][4] 는 i = 3 → (M₁ ~ M₃) × M₄, DP[1][3] 은 i = 2 → (M₁ × M₂) × M₃. 검산: 30 + 2×3×5 + 2×5×10 = 160. 수업에서 다루지 않음.')}</li></ul></div></div>'''),
+ unit('완성된 table', f'''<figure>{FIG_T4}<figcaption>파랑 (1) → 초록 (2) → 노랑 (3) = 답</figcaption></figure>'''),
 ]))
 
 # 7 ──────────────────────────────
