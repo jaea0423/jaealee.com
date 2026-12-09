@@ -135,11 +135,12 @@ def fig_lshape():
     o.append('</svg>'); return ''.join(o)
 FIG_L = fig_lshape()
 DCOL = {1: BLU, 2: GRN, 3: YEL}                 # diagonal (b − a) 별 색
-def fig_order():
-    """채우는 order — fig_lshape 와 같은 양식. 칸 글자 (d) = b − a, 같은 색 = 같은 diagonal"""
-    n, cw, ch, X0, Y0 = 4, 96, 44, 58, 34
+def fig_soft(n, txt, fill, target=None, title='DP table'):
+    """fig_lshape 와 같은 양식의 DP table — 칸 96 × 44, 옅은 선, a > b 칸은 흰 칸에 옅은 ×, 대각선 0
+    txt · fill: (a, b) → 칸 글자 · 색 (a < b 칸만), target: 빨강 테두리 칸"""
+    cw, ch, X0, Y0 = 96, 44, 58, 34
     W, Hh = X0 + n * cw + 8, Y0 + n * ch + 8
-    o = [f'<svg viewBox="0 0 {W} {Hh}" role="img" style="max-width:{128 * W / 546:.1f}mm;display:block;margin:0 auto"><title>채우는 order</title>']
+    o = [f'<svg viewBox="0 0 {W} {Hh}" role="img" style="max-width:{128 * W / 546:.1f}mm;display:block;margin:0 auto"><title>{title}</title>']
     o.append(f'<text x="{X0 - 26}" y="{Y0 - 12}" font-size="14" font-weight="700" text-anchor="middle" fill="#555">a \\ b</text>')
     for k in range(1, n + 1):
         o.append(f'<text x="{X0 + (k - .5) * cw}" y="{Y0 - 11}" font-size="16" font-weight="800" text-anchor="middle">{k}</text>')
@@ -147,19 +148,21 @@ def fig_order():
     for a in range(1, n + 1):
         for b in range(1, n + 1):
             x, y = X0 + (b - 1) * cw, Y0 + (a - 1) * ch
-            f = DCOL[b - a] if b > a else '#fff'
-            t = f'({b - a})' if b > a else ('0' if a == b else '×')
-            o.append(f'<rect x="{x}" y="{y}" width="{cw}" height="{ch}" fill="{f}" stroke="#bbb" stroke-width="1"/>')
+            t = txt.get((a, b), '') if b > a else ('0' if a == b else '×')
+            o.append(f'<rect x="{x}" y="{y}" width="{cw}" height="{ch}" fill="{fill.get((a, b), "#fff")}" stroke="#bbb" stroke-width="1"/>')
             o.append(f'<text x="{x + cw / 2}" y="{y + ch / 2 + 6}" font-size="17" font-weight="800" text-anchor="middle" fill="{"#bbb" if a > b else "#000"}">{t}</text>')
+    if target:
+        a, b = target; o.append(f'<rect x="{X0 + (b - 1) * cw + 1.5}" y="{Y0 + (a - 1) * ch + 1.5}" width="{cw - 3}" height="{ch - 3}" fill="none" stroke="{RED}" stroke-width="3"/>')
     o.append('</svg>'); return ''.join(o)
-FIG_ORDER = fig_order()
-# 영상 예제 — 칸이 채워지는 모습
+UP4 = [(a, b) for a in range(1, 5) for b in range(a + 1, 5)]
+FIG_ORDER = fig_soft(4, {c: f'({c[1] - c[0]})' for c in UP4}, {c: DCOL[c[1] - c[0]] for c in UP4}, title='채우는 order')
+# 영상 예제 — 칸이 채워지는 모습 (노랑 = 이번 step 에서 채운 칸, 빨강 테두리 = 답 칸)
 def t3(k):
     cells = [(1, 2), (2, 3), (1, 3)][:k]
-    return fig_tab(3, {c: str(D3[c]) for c in cells}, fill={cells[-1]: YEL} if cells else {}, target=(1, 3), cw=64, fs=18, title=f'matrix 3개 ({k})')
+    return fig_soft(3, {c: str(D3[c]) for c in cells}, {cells[-1]: YEL} if cells else {}, target=(1, 3), title=f'matrix 3개 ({k})')
 FIG_T3 = [t3(k) for k in range(4)]
-# matrix 4개 — 최종 table
-FIG_T4 = fig_tab(4, {k: str(v) for k, v in D4.items() if k[0] < k[1]}, fill={(a, b): DCOL[b - a] for a in range(1, 5) for b in range(a + 1, 5)}, target=(1, 4), maxw=78, title='matrix 4개')
+# matrix 4개 — 최종 table (색 = diagonal, 채우는 order 표와 같음)
+FIG_T4 = fig_soft(4, {c: str(D4[c]) for c in UP4}, {c: DCOL[c[1] - c[0]] for c in UP4}, title='matrix 4개')
 
 def figs2(items):
     return '<div class="figrow">' + ''.join(f'<figure>{f}<figcaption>{c}</figcaption></figure>' for f, c in items) + '</div>'
@@ -226,7 +229,8 @@ CH.append(('3', 'Matrix chain problem', '11/16 대체 영상', [
  {table(['order', '1st multiplication', '2nd multiplication', '^cost'], [
    ('sel', [f'({M(1)} × {M(2)}) × {M(3)}', '2 × 3 × 2 = 12 → 2 × 2', '2 × 2 × 5 = 20', '32']),
    [f'{M(1)} × ({M(2)} × {M(3)})', '3 × 2 × 5 = 30 → 3 × 5', '2 × 3 × 5 = 30', '60']], ['28%', '30%', '28%', '14%'])}
- <ul class="dot"><li>result 는 같지만 {hl('order 에 따라 cost 가 다름')}</li></ul>'''),
+ <ul class="dot"><li>result 는 같지만 {hl('order 에 따라 cost 가 다름')}</li>
+ <li>모든 order 를 다 계산하면 {hl('O(4<sup>n</sup>)')}, DP 로 하면 {hl('O(n<sup>3</sup>)')}{fn('참고', '8주차 1차시 내용 (11/16 영상에서는 다루지 않음).')}</li></ul>'''),
 ]))
 
 # 4 ──────────────────────────────
@@ -293,17 +297,7 @@ g4 = groups(D4, C4, P4, [(1, 2), (2, 3), (3, 4), (1, 3), (2, 4), (1, 4)])
 CH.append(('6', 'Example — matrix 4개', '8주차 1차시 예제 값', [
  unit('', f'''{given(P4, fn('참고', '11/16 영상 마지막 판서 — "스스로 점화식 설계할 줄 아셔야!!", "행렬이 4개일 때 실제 표 채우기". 영상은 matrix 3개만 풀었으므로 8주차 1차시 예제 (matrix 6개) 의 앞 4개로 채웠다. 값은 8주차 table 과 같다.'))}
  {mtable(MHEAD, g4, MW, MM)}'''),
- unit('완성된 table', f'''<figure>{FIG_T4}<figcaption>파랑 (1) → 초록 (2) → 노랑 (3) = 답</figcaption></figure>'''),
-]))
-
-# 7 ──────────────────────────────
-CH.append(('7', 'Running time', '8주차 1차시 (영상에서는 다루지 않음)', [
- unit('', f'''<p>order = 괄호 묶기 — ex) matrix 4개 → 5가지</p>
- <p style="font-family:inherit">((({M(1)}{M(2)}){M(3)}){M(4)}), (({M(1)}{M(2)})({M(3)}{M(4)})), (({M(1)}({M(2)}{M(3)})){M(4)}), ({M(1)}(({M(2)}{M(3)}){M(4)})), ({M(1)}({M(2)}({M(3)}{M(4)})))</p>
- {table(['matrix 개수 n', '^3', '^4', '^5', '^6', '^7', '^n'], [['괄호 묶기 경우의 수'] + [str(catalan(m)) for m in range(3, 8)] + ['C<sub>n−1</sub> ~ C · 4<sup>n</sup>' + fn('보충', '~ 는 등호가 아니라 "n 이 커질 때 대략 이 꼴로 자란다" 는 뜻 (8주차: 증명 없이 결과만 소개). 이 수열을 Catalan number 라 부른다.')]], ['30%', '9%', '9%', '9%', '9%', '9%', '25%'])}
- {table(['방법', '이유', '^수행시간'], [
-   ['모든 order 를 다 계산', '경우의 수 C<sub>n−1</sub> ~ C · 4<sup>n</sup>', 'O(4<sup>n</sup>)'],
-   ('tot', ['DP', '칸 약 n<sup>2</sup> 개 × 칸마다 i 후보 최대 n 개', hl('O(n<sup>3</sup>)')])], ['30%', '48%', '22%'])}'''),
+ unit('완성된 table', f'''<figure>{FIG_T4}</figure>'''),
 ]))
 
 build(OUT, title='Matrix chain (DP) 개념노트', run='알고리즘 - 개념노트 - Matrix chain (DP)',
@@ -311,7 +305,7 @@ build(OUT, title='Matrix chain (DP) 개념노트', run='알고리즘 - 개념노
       chapters=CH, pdf='matrix.pdf', pre_page=('용어 표기', glossary([
         ('DP', [('DP (Dynamic Programming)', '동적 계획법'), ('DC (Divide and Conquer)', '분할 정복'), ('subproblem', '부분 문제'), ('recurrence', '점화식'), ('recursive call', '재귀 호출'), ('DP table', 'DP 테이블'), ('base case', '바닥 조건'), ('correctness proof', '정확성 증명')]),
         ('matrix', [('matrix', '행렬'), ('row · column', '행 · 열'), ('element', '원소 · 요소'), ('matrix multiplication', '행렬 곱셈'), ('diagonal', '대각선')]),
-        ('문제', [('matrix chain multiplication', '행렬 곱셈 순서 (연쇄 행렬 곱셈)'), ('order', '순서'), ('cost', '비용 (연산 횟수)'), ('split', '분할'), ('minimum', '최소'), ('running time', '수행시간')]),
+        ('문제', [('matrix chain multiplication', '행렬 곱셈 순서 (연쇄 행렬 곱셈)'), ('order', '순서'), ('cost', '비용 (연산 횟수)'), ('split', '분할'), ('minimum', '최소')]),
         ('공통', [('problem · example', '문제 · 예제'), ('input · output', '입력 · 출력'), ('step', '단계'), ('list · index', '리스트 · 인덱스')])],
         note='')))
 print('ok', OUT, len(FN), 'notes')
