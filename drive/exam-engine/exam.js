@@ -285,14 +285,16 @@ const stamp=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const fileBase=()=>`${META.slug||'exam'}-${stamp()}`;
 function toast(t,ms){const e=$('#toast'); e.textContent=t; e.classList.add('on'); clearTimeout(e._t); if(ms) e._t=setTimeout(()=>e.classList.remove('on'),ms);}
 // 인쇄 직전: 각 쪽의 실제 높이를 재서 A4 한 장에 맞는 zoom 을 준다 (채점 후 해설로 길어진 쪽은 더 줄여서 한 장에)
-// Safari 는 @page margin:0 을 따르지 않고 자체 여백을 둬서, A4 를 꽉 채운 쪽은 아래 꼬리말 (쪽 번호) 만 다음 장으로 넘어갔다.
-// → 인쇄 여백 15mm 를 두고 그 안 (180 × 267mm) 에 맞춘다 — Safari 여백이 0.5in (12.7mm) 이어도 들어감. 여백을 따르는 Chrome 도 같은 결과, 1px 은 반올림 여유.
-const MM=96/25.4, A4W=(210-30)*MM-1, A4H=(297-30)*MM-1, PW=860;
+// Safari 에서 쪽마다 아래 꼬리말 (쪽 번호) 만 다음 장으로 넘어갔다. 원인 후보 두 가지를 모두 막는다.
+//  (1) 여백: Safari 는 자체 여백 · 머리말/꼬리말 칸을 둠 → 쪽을 180 × 255mm 로 작게 (A4 에서 위아래 21mm 이상 남김)
+//  (2) 인쇄 준비가 안 돌 수 있음: 인쇄 버튼은 window.print() 전에 직접 준비하고, 인쇄 화면 전환 (matchMedia) 에서도 준비.
+//      그래도 안 돌면 exam.css 의 인쇄용 기본 zoom · 높이 (같은 값) 가 적용됨
+const MM=96/25.4, A4W=(210-30)*MM-1, A4H=255*MM-1, PW=860;
 function preparePrint(){
   document.body.classList.add('printing');
   const pages=$$('#book .page').filter(p=>getComputedStyle(p).display!=='none');
   pages.forEach(p=>{p.style.zoom='';p.style.height='';p.classList.remove('lastprint');});
-  const base=A4W/PW, sheet=A4H/base;                  // 한 장 높이 (860px 기준) ≈ 1216px
+  const base=A4W/PW, sheet=A4H/base;                  // 한 장 높이 (860px 기준) ≈ 1219px
   pages.forEach(p=>{
     const h=p.scrollHeight;
     if(h<=sheet){ p.style.zoom=base; p.style.height=sheet+'px'; }
@@ -303,9 +305,10 @@ function preparePrint(){
 function afterPrint(){ document.body.classList.remove('printing'); $$('#book .page').forEach(p=>{p.style.zoom='';p.style.height='';p.classList.remove('lastprint');}); }
 window.addEventListener('beforeprint',preparePrint);
 window.addEventListener('afterprint',afterPrint);
+try{ matchMedia('print').addEventListener('change',e=>{ if(e.matches) preparePrint(); }); }catch(e){}
 window.__examPrint={prepare:preparePrint,done:afterPrint};   // 테스트용
 function savePDF(){                                   // 인쇄 창에서 'PDF로 저장' 을 고르면 파일 이름이 slug-날짜 로 잡힌다
-  const t=document.title; document.title=fileBase(); window.print(); setTimeout(()=>document.title=t,500);
+  const t=document.title; document.title=fileBase(); preparePrint(); window.print(); setTimeout(()=>document.title=t,500);
 }
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
 async function saveImage(){
