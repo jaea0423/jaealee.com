@@ -133,7 +133,11 @@ function fitTables(root){
       const h0=H(w); let best=null;
       all.forEach(j=>{ const bp=new Set(); need.forEach((r,ri)=>{ const l=L(ri,j,w[j]); for(let k=1;k<l;k++){ const y=nextW(ri,j,w[j],k); if(isFinite(y)) bp.add(y-w[j]); } });
         bp.forEach(d=>{ if(d<=0) return;
-          all.forEach(i=>{ if(i===j||w[i]-d<mn[i]) return; const x=w.slice(); x[j]+=d; x[i]-=d; const h=H(x); if(h<h0&&(!best||h<best.h)) best={x,h}; }); }); });
+          all.forEach(i=>{ if(i===j||w[i]-d<mn[i]) return; const x=w.slice(); x[j]+=d; x[i]-=d; const h=H(x); if(h<h0&&(!best||h<best.h)) best={x,h}; });
+          // 한 열의 여유로 모자라면 여러 열의 여유를 모아서 (여유가 큰 열부터)
+          const x=w.slice(); let need2=d; x[j]+=d;
+          all.filter(i=>i!==j).sort((p,q)=>(w[q]-mn[q])-(w[p]-mn[p])).forEach(i=>{ const t=Math.min(need2,Math.max(0,w[i]-mn[i])); x[i]-=t; need2-=t; });
+          if(need2<=0){ const h=H(x); if(h<h0&&(!best||h<best.h)) best={x,h}; } }); });
       if(!best) break; w.splice(0,nc,...best.x);
     }
     all.forEach(j=>{ if(blank[j]&&rem>0){ const d=Math.min(rem,Math.max(0,pref[j]-w[j])); w[j]+=d; rem-=d; } });   // 남는 폭: 빈칸을 정답 길이만큼
