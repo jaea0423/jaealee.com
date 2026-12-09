@@ -5,6 +5,8 @@ import re
 # (한글, 영어) — 긴 것부터 적용. 한 글자짜리나 뜻이 여럿인 말 (가지, 해, 행, 열) 은 넣지 않는다
 TERMS = [
     ('행렬 곱셈 순서', 'matrix chain multiplication'), ('행렬 곱셈', 'matrix multiplication'), ('부분 문제', 'subproblem'), ('바닥 조건', 'base case'), ('점화식', 'recurrence'),
+    ('최소 신장 트리', 'minimum spanning tree'), ('신장 트리', 'spanning tree'), ('사이클 특성', 'cycle property'), ('컷 특성', 'cut property'), ('인접 행렬', 'adjacency matrix'), ('인접 리스트', 'adjacency list'),
+    ('부분 그래프', 'subgraph'), ('가중치', 'weight'), ('간선', 'edge'), ('사이클', 'cycle'), ('차수', 'degree'), ('포레스트', 'forest'), ('비용', 'cost'),
     ('상태 공간 트리', 'state-space tree'), ('동적 계획법', 'dynamic programming'), ('분할 정복', 'divide and conquer'), ('리프 노드', 'leaf node'), ('최적성', 'optimality'), ('가변 길이 코드', 'variable-length code'), ('고정 길이 코드', 'fixed-length code'),
     ('그리디 방법', 'greedy method'), ('그리디 전략', 'greedy strategy'), ('귀납 가정', 'induction hypothesis'),
     ('보조 명제', 'lemma'), ('최적 해', 'optimal solution'), ('시간복잡도', 'time complexity'), ('수행시간', 'running time'),
