@@ -558,7 +558,7 @@ def subsetsum1(A, S):
         return True
     if S < 0 or len(A) == 0:      # 목표 합보다 넘쳤거나 더 가져올 element 가 없음
         return False
-    z = A[0]                      # 0번째와 나머지로 element 를 분할
+    z = A[0]                      # 0번째와 나머지로 element 를 split
     B = A[1:]
     with = subsetsum1(B, S - z)       # 포함 case: S 가 z 만큼 줄어듦
     without = subsetsum1(B, S)        # 제외 case: S 는 그대로
@@ -584,7 +584,7 @@ def subsetsum2(A, i, S):
  <ul class="dot"><li>A = [8, 6, 7], S = 15{fn('보충', 's − A[i] 가 음수면 포함 case 는 없음 (F). s = 0 은 아무것도 포함하지 않으면 되므로 항상 T.')}</li>
  <li>table size = row {n_} × column ({v('S')} + 1)<br>cell 하나 = O(1){fn('보충', 'cell 하나를 채울 때 or 연산 한 번 (기본 연산).')}</li>
  <li>∴ {hl(f'{v("T")}({n_}) = O({n_}{v("S")})')}</li></ul>'''),
- unit('O(nS) 의 문제점', f'''<p>수행시간에 input 의 {hl('크기가 아니라 값')} ({v('S')}) 이 들어가면 비정상적으로 크게 유추될 수 있다 → 바람직하지 않음.{fn('보충', '이런 수행시간을 의사 다항 시간 (pseudo-polynomial time) 이라고 한다. S 를 나타내는 bit 수 log S 로 보면 S 는 그 지수이다.')}</p>
+ unit('O(nS) 의 문제점', f'''<p>running time 에 input 의 {hl('크기가 아니라 값')} ({v('S')}) 이 들어가면 비정상적으로 크게 유추될 수 있다 → 바람직하지 않음.{fn('보충', '이런 running time 을 의사 다항 시간 (pseudo-polynomial time) 이라고 한다. S 를 나타내는 bit 수 log S 로 보면 S 는 그 지수이다.')}</p>
  <p>ex) {v('A')} = [1억, 5억, 1.5억, …, 7억] (10개), {v('S')} = 20억 → O({n_}{v('S')}) = O(10 × 20억)</p>'''),
  unit('subsetsum_sol(A, S) — solution 하나를 return', f'''{code('pseudocode', 'subsetsum_sol(A, S)', """
 # subsetsum1 과 같은 방식 — True / False 대신 solution subset 하나를 return (없으면 None)
@@ -593,7 +593,7 @@ def subsetsum_sol(A, S):
         return []                # 빈 list 를 return → 아래 return [z] + result 에서 [z] 와 합쳐짐
     if S < 0 or len(A) == 0:     # 목표 합보다 넘쳤거나 남은 element 가 없음
         return None
-    z = A[0]                     # 0번째와 나머지로 element 를 분할
+    z = A[0]                     # 0번째와 나머지로 element 를 split
     B = A[1:]
     result = subsetsum_sol(B, S - z)     # 포함 case 시도: z 를 포함하고 나머지로 S − z 를 만들어 봄
     if result is not None:               # 포함 case 성공이면
@@ -750,7 +750,7 @@ build(OUT, title='Backtracking 개념노트', run='알고리즘 - 개념노트 -
       chapters=CH, pdf='backtracking.pdf', pre_page=('용어 표기', glossary([
         ('기본', [('backtracking', '백트래킹'), ('backtrack', '되돌아가다'), ('method', '방법'), ('algorithm', '알고리즘'), ('approach · feature', '방식 · 특징'), ('choice', '선택'), ('rule', '규칙'), ('total', '합계')]),
         ('문제 · 답', [('problem', '문제'), ('example', '예시 · 예제'), ('input · output', '입력 · 출력'), ('solution', '해'), ('optimal', '최적'), ('optimality', '최적성'), ('candidate', '후보'), ('condition', '조건'), ('minimum · maximum', '최소 · 최대'), ('maximize', '최대화'), ('judgment', '판단')]),
-        ('진행', [('recursive call', '재귀 호출'), ('call · return', '호출 · 반환'), ('step', '단계'), ('sort', '정렬'), ('ascending order', '오름차순'), ('index', '인덱스'), ('pseudocode', '의사코드')]),
+        ('진행', [('recursive call', '재귀 호출'), ('call · return', '호출 · 반환'), ('step', '단계'), ('split', '분할'), ('running time', '수행시간'), ('sort', '정렬'), ('ascending order', '오름차순'), ('index', '인덱스'), ('pseudocode', '의사코드')]),
         ('자료구조', [('tree', '트리'), ('node', '노드'), ('root', '루트'), ('leaf', '리프'), ('branch', '가지'), ('child', '자식'), ('subtree', '서브트리'), ('set · subset', '집합 · 부분집합'), ('element', '원소'), ('list', '리스트'), ('table', '표 (DP 테이블)')]),
         ('예제', [('upper bound · lower bound', '상한 · 하한'), ('path', '경로'), ('row · column', '행 · 열'), ('diagonal', '대각선'), ('queen', '퀸'), ('knapsack', '배낭'), ('item', '물건'), ('size', '크기 (무게)'), ('profit', '가치'), ('fractional', '쪼갤 수 있는'), ('MP (maximum current profit)', '지금까지 찾은 최대 가치')]),
         ('다른 기법', [('Divide and Conquer (DC)', '분할 정복'), ('Dynamic Programming (DP)', '동적 계획법'), ('Greedy Method', '그리디 방법')])],

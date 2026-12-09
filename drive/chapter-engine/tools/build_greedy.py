@@ -203,7 +203,7 @@ CH.append(('5', 'example 4 : Huffman coding', '10주차 1, 2차시', [
  <p>problem 은 prefix-free code 를 찾으면서 전체 사용 bit 수를 어떻게 줄일지이다.</p>'''),
  unit('binary tree 로 나타내기', f'''<figure>{FIG_HT}<figcaption>frequency 가 가장 적은 두 개씩 묶는 strategy (다음 쪽) 로 만든 tree</figcaption></figure>
  <ul class="dot"><li>root 에서 character 까지 온 길을 따라가면 code (예: e = 1101)</li>
- <li>{hl('leaf node 만 character')}와 1 : 1 로 대응<br>→ binary tree 를 만족하면 prefix-free 가 자동으로 만족{fn("판서 정정", "판서 tree 는 d 가 한 단계 깊게, d 의 frequency 가 15 로 적혀 있었다. d = 111 (depth 3), frequency 16.")}</li></ul>'''),
+ <li>{hl('leaf node 만 character')}와 1 : 1 로 대응<br>→ binary tree 를 만족하면 prefix-free 가 자동으로 만족{fn("판서 정정", "판서 tree 는 d 가 depth 1 만큼 더 깊게, d 의 frequency 가 15 로 적혀 있었다. d = 111 (depth 3), frequency 16.")}</li></ul>'''),
  unit('cost(T)', f'''<p>tree {T}, character {v('x')}, frequency {f_('x')}, bit 수 {d_('T', 'x')}<br>({d_('T', 'x')} = tree {T} 에서 {v('x')} 의 depth)</p>
  <div class="eq">{cost(T)} = <span class="sumb"><span>Σ</span><span>{v('x')}</span></span> {f_('x')} · {d_('T', 'x')}</div>
  <p>이 값을 {hl('minimize 하는 tree T')}에 대응하는 code 가 우리가 찾는 variable-length code 이다.<br>example tree 의 cost = 230.</p>'''),
@@ -233,7 +233,7 @@ def Huffman(T):                 # tree T 는 min heap tree 로 가정
  <li>∴ {hl(f'{v("T")}({v("n")}) = O({v("n")} log {v("n")})')}</li></ul>'''),
  unit('증명하려는 것', f'''<p>Huffman coding 의 greedy strategy 가 optimal 인가<br>→ Huffman coding 의 결과 {T} (Huffman tree) 는 {hl('항상 optimal decode tree 이다')}<br>(정확히는 optimal decode tree 중 하나 — 여러 개일 수 있음)</p>'''),
  unit('귀납법의 틀', f'''<p>증명할 것: Huffman tree {T} 는 항상 optimal decode tree 이다 (character 개수 {v('n')} 에 대한 귀납법).</p>
- {table(['단계', '내용'], [['1. 바닥 조건', f'{v("n")} = 2: Huffman tree 는 optimal 이다 (자명)'], ['2. 귀납 가정', f'{v("n")} &lt; {v("k")} 일 때 Huffman tree {T} 는 optimal 이라고 가정'], ['3. 귀납 단계', f'{v("n")} = {v("k")} 일 때 Huffman tree {T} 가 optimal 임을 증명 → 증명 완료']], ['22%', '78%'])}'''),
+ {table(['step', '내용'], [['1. 바닥 조건', f'{v("n")} = 2: Huffman tree 는 optimal 이다 (자명)'], ['2. 귀납 가정', f'{v("n")} &lt; {v("k")} 일 때 Huffman tree {T} 는 optimal 이라고 가정'], ['3. 귀납 step', f'{v("n")} = {v("k")} 일 때 Huffman tree {T} 가 optimal 임을 증명 → 증명 완료']], ['22%', '78%'])}'''),
  unit('보조 명제 1', f'''<dl class="def"><dt>명제</dt><dd>frequency 가 가장 작은 두 character {v('x')}, {v('y')} 를 {hl('가장 깊은 곳에 sibling node 로 갖는 optimal decode tree 가 항상 존재')}한다.</dd></dl>
  <figure>{FIG_L1}</figure>
  {proof('보조 명제 1의 증명 (귀류법)', [
@@ -257,7 +257,7 @@ def Huffman(T):                 # tree T 는 min heap tree 로 가정
    ('', '(2)', f'= {f_("u")}{d_("B", "u")} + {f_("v")}{mk(d_("B", "u"), "g")} − {mk("(" + f_("u") + " + " + f_("v") + ")", "g")}{mk("(" + d_("B", "u") + " − 1)", "g")}{fn("판서 정정", "판서의 d<sub>B′</sub>(u) − 1 은 d<sub>B</sub>(u) − 1 (w 는 u 보다 한 칸 위).")}', f'sibling 이므로 {d_("B", "v")} = {d_("B", "u")}, parent 이므로 {d_("B′", "w")} = {d_("B", "u")} − 1, {f_("w")} = {f_("u")} + {f_("v")}'),
    ('', '(3)', f'= {mk("(" + f_("u") + " + " + f_("v") + ")" + d_("B", "u"), "p")} − {mk("(" + f_("u") + " + " + f_("v") + ")" + d_("B", "u"), "p")} + {mk("(" + f_("u") + " + " + f_("v") + ")", "b")}', '보라끼리 지워짐'),
    ('ok', '결과', f'= {f_("u")} + {f_("v")}', 'sibling 두 leaf 를 합치면 cost 가 두 frequency 의 합만큼 줄어든다')])}'''),
- unit('귀납 3단계: n = k 일 때 Huffman tree T 는 optimal', f'''<figure>{FIG_T}</figure>
+ unit('3. 귀납 step: n = k 일 때 Huffman tree T 는 optimal', f'''<figure>{FIG_T}</figure>
  <p style="font-size:8.5pt;color:var(--ink2)">※ 보조 명제의 T, T′, T″ 과는 별개 — 기호는 증명마다 새로 정함</p>
  <p>보조 명제 2 를 적용하면 {cost(T)} − {cost(T + "′")} = {f_("x")} + {f_("y")}, 즉 {hl(f'{cost(T + "′")} = {cost(T)} − {f_("x")} − {f_("y")}')}</p>
  {proof('귀류법', [
@@ -265,7 +265,7 @@ def Huffman(T):                 # tree T 는 min heap tree 로 가정
    ('', '(1)', f'보조 명제 1 에 의해 {T}″ 으로 {v("x")}, {v("y")} 가 가장 깊은 곳에 sibling 으로 있는 optimal tree 를 고를 수 있다{fn("판서 정정", "필기에는 \"임의의 x, y\" 로 적혀 있지만, 여기서 x, y 는 frequency 가 가장 작은 두 character 여야 한다. 교수님이 이 자리에서 보조 명제 1 을 썼다고 하셨다 (말하는 것을 깜빡하셨다고 함).")}', ''),
    ('', '(2)', f'{T}″ 에서 {v("x")}, {v("y")} 를 {v("z")} 로 합친 tree 를 {T}″ − {{{v("x")}, {v("y")}}} 라 하자 (character {v("k")} − 1 개){fn("보충", "T‴ 은 ′ 이 너무 많아 헷갈려서 T″ − {x, y} 로 이름 지었다고 하셨다.")}<br>→ 보조 명제 2: 합치면 cost 가 {f_("x")} + {f_("y")} 만큼 줄어듦<br>→ {cost(T + "″ − {x, y}")} = {cost(T + "″")} − {f_("x")} − {f_("y")}', f'{v("x")}, {v("y")} 가 가장 깊은 sibling 이므로 보조 명제 2 를 쓸 수 있음'),
    ('', '(3)', f'{cost(T + "″")} &lt; {cost(T)} 이므로 {cost(T + "″ − {x, y}")} &lt; {cost(T)} − {f_("x")} − {f_("y")} = {hl(cost(T + "′"))}', ''),
-   ('', '(4)', f'{T}′ 은 {v("k")} − 1 개의 character 를 Huffman algorithm 으로 찾은 결과<br>→ 귀납 가정 ({v("n")} &lt; {v("k")}) 에 의해 {T}′ 은 optimal', f'Huffman 은 첫 단계에서 가장 작은 {v("x")}, {v("y")} 를 {v("z")} 로 묶음 → 그 뒤는 {v("k")} − 1 개 (나머지 + {v("z")}) 에 Huffman 을 돌리는 것과 같음'),
+   ('', '(4)', f'{T}′ 은 {v("k")} − 1 개의 character 를 Huffman algorithm 으로 찾은 결과<br>→ 귀납 가정 ({v("n")} &lt; {v("k")}) 에 의해 {T}′ 은 optimal', f'Huffman 은 첫 step 에서 가장 작은 {v("x")}, {v("y")} 를 {v("z")} 로 묶음 → 그 뒤는 {v("k")} − 1 개 (나머지 + {v("z")}) 에 Huffman 을 돌리는 것과 같음'),
    ('x', '모순', f'{T}′ 은 {v("k")} − 1 개 character 의 optimal tree<br>↔ 똑같이 {v("k")} − 1 개인 {T}″ − {{{v("x")}, {v("y")}}} 가 {T}′ 보다 cost 가 더 작음 (더 optimal 한 tree 가 있음)', '(4) 와 (3)'),
    ('ok', '결론', f'{T} 는 optimal 이다<br>→ Huffman coding 의 결과는 항상 optimal decode tree 이다', '')])}'''),
 ]))
