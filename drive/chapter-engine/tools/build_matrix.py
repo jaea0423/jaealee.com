@@ -182,7 +182,7 @@ def MIN(lo, mark=False):
     """min 아래에 범위 (판서처럼) — mark: 형광펜 안에 들어갈 때 min 글자에도 형광펜이 이어지게"""
     m = '<mark>min</mark>' if mark else 'min'
     return f'<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;margin:0 .1em"><span>{m}</span><span style="font-size:.68em">{lo}</span></span>'
-REC = f'{DP("a", "b")} = {MIN("i = a, …, b−1", mark=True)} ( {DP("a", "i")} + {DP("i+1", "b")} + {p("a")}·{p("i+1")}·{p("b+1")} )'
+REC = f'{DP("a", "b")} = {MIN("i = a, …, b−1", mark=True)} ( {DP("a", "i")} + {DP("i+1", "b")} + {p("a")}{p("i+1")}{p("b+1")} )'
 def given(P, note=''):
     """input P 를 먼저 쓰고, 그로부터 알 수 있는 matrix 크기를 아래 표로 — M₁ × M₂ × … 아래에 P[i] × P[i+1]"""
     n = len(P) - 2; head, row, w = [], [], []
@@ -194,7 +194,7 @@ CH = []
 
 # 1 ──────────────────────────────
 CH.append(('1', 'Dynamic programming', '11/16 대체 영상', [
- unit('', f'''<dl class="def"><dt>DP</dt><dd>Dynamic Programming{fn('참고', '기말 범위 (11/16 영상): 중간고사 이후 배운 DP 예시 (LCS, matrix 곱) 중 ' + hl('matrix 곱 DP 에서 1문제는 무조건 출제') + ', 그다음은 greedy 부터 공부. 마지막 판서: "스스로 점화식 설계할 줄 아셔야!!" · "matrix 가 4개일 때 실제 표 채우기" (6장).') + fn('판서 정정', '"longest common sequence" → longest common subsequence (LCS).')}</dd>
+ unit('', f'''<dl class="def"><dt>DP</dt><dd>Dynamic Programming{fn('참고', '기말 범위 (11/16 영상): 중간고사 이후 배운 DP 예시 (LCS, matrix 곱) 중 ' + hl('matrix 곱 DP 에서 1문제는 무조건 출제') + ', 그다음은 greedy 부터 공부. 마지막 판서: "스스로 점화식 설계할 줄 아셔야!!" · "행렬이 4개일 때 실제 표 채우기" (6장).') + fn('판서 정정', '"longest common sequence" → longest common subsequence (LCS).')}</dd>
  <dt>DC</dt><dd>Divide and Conquer<br>큰 문제를 바로 풀지 않고 작은 문제로 split → 작은 문제를 recursive call 로 풂<br>단점: {hl('같은 input 을 가진 recursive call 을 여러 번')} → 매우 비효율적</dd>
  <dt>DP table</dt><dd>한 번 구한 값을 input 별로 DP table 에 저장 → 같은 input 이 다시 나오면 {hl('table 의 값을 불러와서 사용')}</dd></dl>'''),
  unit('DP 의 step', f'''{table(['^step', '하는 일'], [
@@ -244,11 +244,11 @@ CH.append(('4', 'Recurrence', '11/16 대체 영상', [
  <dt>base case</dt><dd>{DP("i", "i")} = 0{fn('보충', 'matrix 1개 → multiplication 없음.')}<br>a &gt; b = None (table 의 × 칸){fn('보충', 'M<sub>a</sub> × ⋯ × M<sub>b</sub> 에서 a &gt; b 인 구간은 존재하지 않음 (판서: 존재 X). recurrence 는 a ≤ i, i + 1 ≤ b 인 칸만 쓰므로 이 칸을 읽을 일이 없음.')}</dd>
  <dt>답</dt><dd>{DP(1, "n")}</dd></dl>'''),
  unit('i 에 따라 필요한 칸', f'''{table(['^i', 'M′ cost', 'M″ cost', '마지막 multiplication cost'], [
-   ['a', DP('a', 'a'), DP('a+1', 'b'), f'{p("a")}·{p("a+1")}·{p("b+1")}'],
-   ['a + 1', DP('a', 'a+1'), DP('a+2', 'b'), f'{p("a")}·{p("a+2")}·{p("b+1")}'],
-   ['a + 2', DP('a', 'a+2'), DP('a+3', 'b'), f'{p("a")}·{p("a+3")}·{p("b+1")}'],
+   ['a', DP('a', 'a'), DP('a+1', 'b'), f'{p("a")}{p("a+1")}{p("b+1")}'],
+   ['a + 1', DP('a', 'a+1'), DP('a+2', 'b'), f'{p("a")}{p("a+2")}{p("b+1")}'],
+   ['a + 2', DP('a', 'a+2'), DP('a+3', 'b'), f'{p("a")}{p("a+3")}{p("b+1")}'],
    ['⋮', '⋮', '⋮', '⋮'],
-   ['b − 1', DP('a', 'b−1'), DP('b', 'b'), f'{p("a")}·{p("b")}·{p("b+1")}']], ['14%', '26%', '26%', '34%'])}
+   ['b − 1', DP('a', 'b−1'), DP('b', 'b'), f'{p("a")}{p("b")}{p("b+1")}']], ['14%', '26%', '26%', '34%'])}
  <ul class="dot"><li>{hl('sum (cost) 가 minimum 이 되는 i 를 선택')}</li></ul>'''),
 ]))
 
@@ -295,7 +295,7 @@ CH.append(('5', 'DP table', '11/16 대체 영상', [
 # 6 ──────────────────────────────
 g4 = groups(D4, C4, P4, [(1, 2), (2, 3), (3, 4), (1, 3), (2, 4), (1, 4)])
 CH.append(('6', 'Example — matrix 4개', '8주차 1차시 예제 값', [
- unit('', f'''{given(P4, fn('참고', '11/16 영상 마지막 판서 — "스스로 점화식 설계할 줄 아셔야!!", "행렬이 4개일 때 실제 표 채우기". 영상은 matrix 3개만 풀었으므로 8주차 1차시 예제 (matrix 6개) 의 앞 4개로 채웠다. 값은 8주차 table 과 같다.'))}
+ unit('', f'''{given(P4, fn('참고', '영상은 matrix 3개만 풀었으므로 8주차 1차시 예제 (matrix 6개) 의 앞 4개로 채웠다. 값은 8주차 table 과 같다.'))}
  {mtable(MHEAD, g4, MW, MM)}'''),
  unit('완성된 table', f'''<figure>{FIG_T4}</figure>'''),
 ]))
