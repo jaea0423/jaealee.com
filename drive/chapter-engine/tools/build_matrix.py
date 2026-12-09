@@ -294,7 +294,7 @@ CH.append(('5', 'DP table', '11/16 대체 영상', [
 
 # 6 ──────────────────────────────
 g4 = groups(D4, C4, P4, [(1, 2), (2, 3), (3, 4), (1, 3), (2, 4), (1, 4)])
-CH.append(('6', 'Example — matrix 4개', '8주차 1차시 예제 값', [
+CH.append(('6', 'example : matrix 4개', '8주차 1차시 예제 값', [
  unit('', f'''{given(P4, fn('참고', '영상은 matrix 3개만 풀었으므로 8주차 1차시 예제 (matrix 6개) 의 앞 4개로 채웠다. 값은 8주차 table 과 같다.'))}
  {mtable(MHEAD, g4, MW, MM)}'''),
  unit('완성된 table', f'''<figure>{FIG_T4}</figure>'''),
@@ -303,8 +303,8 @@ CH.append(('6', 'Example — matrix 4개', '8주차 1차시 예제 값', [
 build(OUT, title='Matrix chain (DP) 개념노트', run='알고리즘 - 개념노트 - Matrix chain (DP)',
       kick='알고리즘 · 윤지현 교수님 · 8주차 1차시 · 11/16 대체 영상', h1='Matrix chain multiplication', h1_en='행렬 곱셈 순서 (동적 계획법)',
       chapters=CH, pdf='matrix.pdf', pre_page=('용어 표기', glossary([
-        ('DP', [('DP (Dynamic Programming)', '동적 계획법'), ('DC (Divide and Conquer)', '분할 정복'), ('subproblem', '부분 문제'), ('recurrence', '점화식'), ('recursive call', '재귀 호출'), ('DP table', 'DP 테이블'), ('base case', '바닥 조건'), ('correctness proof', '정확성 증명')]),
-        ('matrix', [('matrix', '행렬'), ('row · column', '행 · 열'), ('element', '원소 · 요소'), ('matrix multiplication', '행렬 곱셈'), ('diagonal', '대각선')]),
+        ('DP', [('Dynamic Programming (DP)', '동적 계획법'), ('Divide and Conquer (DC)', '분할 정복'), ('subproblem', '부분 문제'), ('recurrence', '점화식'), ('recursive call', '재귀 호출'), ('DP table', 'DP 테이블'), ('base case', '바닥 조건'), ('correctness proof', '정확성 증명')]),
+        ('matrix', [('matrix', '행렬'), ('row · column', '행 · 열'), ('element', '원소'), ('matrix multiplication', '행렬 곱셈'), ('diagonal', '대각선')]),
         ('문제', [('matrix chain multiplication', '행렬 곱셈 순서 (연쇄 행렬 곱셈)'), ('order', '순서'), ('cost', '비용 (연산 횟수)'), ('split', '분할'), ('minimum', '최소'), ('running time', '수행시간')]),
         ('공통', [('problem · example', '문제 · 예제'), ('input · output', '입력 · 출력'), ('step', '단계'), ('list · index', '리스트 · 인덱스')])],
         note='')))

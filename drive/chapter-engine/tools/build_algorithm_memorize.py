@@ -263,5 +263,5 @@ if {K('profit + B')} &gt; MP:
 
 
 build_memorize(OUT, title='알고리즘 기말 암기노트', subject='알고리즘 기말', h1='알고리즘 암기노트', h1_en='기말',
-               ranges=[('그리디 Greedy', '9-2 ~ 10-2', '2 ~ 15', GREEDY), ('백트래킹 Backtracking', '11-1 ~ 13-1', '2 ~ 17', BT)], pdf='final.pdf')
+               ranges=[('그리디 Greedy', '9-2 ~ 10-2', '2 ~ 17', GREEDY), ('백트래킹 Backtracking', '11-1 ~ 13-1', '2 ~ 27', BT)], pdf='final.pdf')
 print('ok', OUT)

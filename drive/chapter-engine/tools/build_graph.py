@@ -473,7 +473,7 @@ CH.append(('5', 'Prim algorithm', '13주차 2차시 ~ 14주차 1차시', [
 # 6 ──────────────────────────────
 KR_BIG = """
 # Kruskal (G = (V, E)) — 큰 그림
-# 1. MST 에 포함될 edge 를 선별하여 삽입할 set
+# 1. MST 에 포함될 edge 를 선별하여 insert 할 set
 MST = {}
 # 2. E 의 edge 를 cost 의 ascending order 로 sort
 # 3.
