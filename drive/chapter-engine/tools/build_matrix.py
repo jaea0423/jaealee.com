@@ -135,8 +135,24 @@ def fig_lshape():
     o.append('</svg>'); return ''.join(o)
 FIG_L = fig_lshape()
 DCOL = {1: BLU, 2: GRN, 3: YEL}                 # diagonal (b − a) 별 색
-FIG_ORDER = fig_tab(4, fill={(a, b): DCOL[b - a] for a in range(1, 5) for b in range(a + 1, 5)},
-                    txt={(a, b): f'({b - a})' for a in range(1, 5) for b in range(a + 1, 5)}, maxw=78, title='채우는 order')
+def fig_order():
+    """채우는 order — fig_lshape 와 같은 양식. 칸 글자 (d) = b − a, 같은 색 = 같은 diagonal"""
+    n, cw, ch, X0, Y0 = 4, 96, 44, 58, 34
+    W, Hh = X0 + n * cw + 8, Y0 + n * ch + 8
+    o = [f'<svg viewBox="0 0 {W} {Hh}" role="img" style="max-width:{128 * W / 546:.1f}mm;display:block;margin:0 auto"><title>채우는 order</title>']
+    o.append(f'<text x="{X0 - 26}" y="{Y0 - 12}" font-size="14" font-weight="700" text-anchor="middle" fill="#555">a \\ b</text>')
+    for k in range(1, n + 1):
+        o.append(f'<text x="{X0 + (k - .5) * cw}" y="{Y0 - 11}" font-size="16" font-weight="800" text-anchor="middle">{k}</text>')
+        o.append(f'<text x="{X0 - 20}" y="{Y0 + (k - .5) * ch + 6}" font-size="16" font-weight="800" text-anchor="middle">{k}</text>')
+    for a in range(1, n + 1):
+        for b in range(1, n + 1):
+            x, y = X0 + (b - 1) * cw, Y0 + (a - 1) * ch
+            f = DCOL[b - a] if b > a else '#fff'
+            t = f'({b - a})' if b > a else ('0' if a == b else '×')
+            o.append(f'<rect x="{x}" y="{y}" width="{cw}" height="{ch}" fill="{f}" stroke="#bbb" stroke-width="1"/>')
+            o.append(f'<text x="{x + cw / 2}" y="{y + ch / 2 + 6}" font-size="17" font-weight="800" text-anchor="middle" fill="{"#bbb" if a > b else "#000"}">{t}</text>')
+    o.append('</svg>'); return ''.join(o)
+FIG_ORDER = fig_order()
 # 영상 예제 — 칸이 채워지는 모습
 def t3(k):
     cells = [(1, 2), (2, 3), (1, 3)][:k]
@@ -236,13 +252,9 @@ for (a, b), lab in (((1, 2), '(1)'), ((2, 3), '(2)'), ((1, 3), '(3)')):
         r3.append(row3(x, i, m, c, [lab if i == a else '', DP(a, b) if i == a else '', f'{a} ≤ i &lt; {b}' if i == a else '', str(i),
                    f'{DP(a, i)} + {DP(i + 1, b)} + {p(a)}{p(i + 1)}{p(b + 1)}', f'{D3[(a, i)]} + {D3[(i + 1, b)]} + {P3[a]}×{P3[i + 1]}×{P3[b + 1]} = {x}']))
 CH.append(('5', 'DP table', '11/16 대체 영상', [
- unit('', f'''<figure>{FIG_L}<figcaption>(a, b) = {DP("a", "b")} · 같은 색 = 같은 i (4장 표의 한 행)</figcaption></figure>
- <ul class="dot"><li>{DP("a", "b")} 를 구하려면 {hl('같은 row 의 왼쪽 칸 (a, a) ~ (a, b−1)')} + {hl('같은 column 의 아래 칸 (a+1, b) ~ (b, b)')} → {hl('ㄱ 모양')}의 값을 모두 알아야 함</li>
- <li>i = a → (a, a) + (a+1, b), i = a+1 → (a, a+1) + (a+2, b), …, i = b−1 → (a, b−1) + (b, b)</li></ul>'''),
- unit('step (3) — 채우는 order', f'''<div class="figrow"><figure>{FIG_ORDER}<figcaption>(d) = b − a, 같은 색 = 같은 diagonal</figcaption></figure>
- <div><ul class="dot"><li>row = a, column = b, 답 = 오른쪽 위 {DP(1, "n")}</li><li>diagonal = base case 0, a &gt; b 칸 = × (존재 X)</li><li>ㄱ 모양이 이미 채워진 칸부터 채움</li>
- <li>base case 0 바로 위 diagonal (1) → (2) → (3) … → {DP(1, "n")}</li>
- <li>= {hl('짧은 구간 (작은 문제) 부터')}{fn('보충', '8주차 1차시: 같은 diagonal 의 칸들은 서로를 쓰지 않으므로 diagonal 하나를 한 번에 채운다. ㄱ 모양의 칸은 모두 더 짧은 구간이라 이미 채워져 있음.')}</li></ul></div></div>'''),
+ unit('', f'''<figure>{FIG_L}<figcaption>(a, b) = {DP("a", "b")} · 같은 색 = 같은 i</figcaption></figure>
+ <ul class="dot"><li>{DP("a", "b")} = {hl('같은 row 의 왼쪽 칸')} + {hl('같은 column 의 아래 칸')}<br>→ {hl('ㄱ 모양')}의 값을 모두 알아야 함</li></ul>'''),
+ unit('step (3) — 채우는 order', f'''<figure>{FIG_ORDER}<figcaption>(1) → (2) → (3) order 로 채움 · (d) = b − a, 같은 색 = 같은 diagonal</figcaption></figure>'''),
  unit('example — matrix 3개', f'''<p>P = [None, 2, 3, 2, 5] ({M(1)} 2 × 3, {M(2)} 3 × 2, {M(3)} 2 × 5)</p>
  {table(['^step', 'DP', '범위', '^i', '식', '값'], r3, ['8%', '11%', '12%', '6%', '30%', '33%'])}
  {figs3([(FIG_T3[1], '(1)'), (FIG_T3[2], '(2)'), (FIG_T3[3], '(3)')])}
