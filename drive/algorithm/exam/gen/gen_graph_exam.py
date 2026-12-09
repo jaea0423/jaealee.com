@@ -1,4 +1,4 @@
-# 그래프 · MST 문제지 6개 — graph-0 (기초 OX) / graph-1a·1b·1c (기본 1·2·3회) / graph-2 (응용) / graph-3 (심화)
+# 그래프 문제지 6개 — graph-0 (기초 OX) / graph-1a·1b·1c (기본 1·2·3회) / graph-2 (응용) / graph-3 (심화)
 # 교수님 기말 안내 (12/07): 그래프가 주어졌을 때 Prim · Kruskal 을 적용할 수 있는지 — 과정 따라가기 · 빈칸 채우기 중심
 # 계산 값은 graph_common 으로 구하고 assert 로 확인
 import os, sys
@@ -174,7 +174,7 @@ OX('Kruskal', 15, 'Kruskal 알고리즘과 union-find 코드에 대한 설명이
  ('Kruskal 의 수행시간은 정렬이 지배하여 O(m log m) 이다.', True, 'union · find 는 O(log n), n ≪ m.'),
 ], src('kr', 'kps', 'forest', 'ktr', 'ktime')),
 ]
-P_('graph-0', 'G. 그래프 · MST — 기초 OX', '기초', '13주차 1차시 후반 ~ 14주차 2차시 — 그래프 기본 · 표현 · 신장 트리 · MST 성질 · Prim · Kruskal', G0)
+P_('graph-0', 'G. 그래프 — 기초 OX', '기초', '13주차 1차시 후반 ~ 14주차 2차시 — 그래프 기본 · 표현 · 신장 트리 · MST 성질 · Prim · Kruskal', G0)
 
 # ════════════════ graph-1a 기본 1회 — 수업 값 · 수업 기호 ════════════════
 A1 = adj(G1)
@@ -232,7 +232,7 @@ dict(type='table', lv='하', unit='수행시간', pts=10,
        ['Kruskal 의 make-set 전체', Bk('O(n)')], ['Kruskal 전체', Bk('O(m log m)', 'O(mlogm)')]],
  exp='Prim: delete_min n 번 + decrease_key 최대 m 번, 각 O(log n). Kruskal: make-set O(1) × n, 정렬 O(m log m), find · union O(log n) — n ≪ m 이라 정렬이 지배.', src=src('ptime', 'ktime')),
 ]
-P_('graph-1a', 'G. 그래프 · MST — 기본 1회', '기본', '<b>그래프 · MST · 기본 1회</b> (13주차 1차시 ~ 14주차 2차시)<br>수업 예시 값과 수업 기호 그대로 — 인접 · 차수 · 컷 · 사이클 특성 · Prim (컷 · 코드) · Kruskal · 수행시간', G1A)
+P_('graph-1a', 'G. 그래프 — 기본 1회', '기본', '<b>그래프 · 기본 1회</b> (13주차 1차시 ~ 14주차 2차시)<br>수업 예시 값과 수업 기호 그대로 — 인접 · 차수 · 컷 · 사이클 특성 · Prim (컷 · 코드) · Kruskal · 수행시간', G1A)
 
 # ════════════════ graph-1b 기본 2회 — 새 값 (graph B) ════════════════
 AB = adj(GB); NB_ = nodes_of(GB)
@@ -272,7 +272,7 @@ dict(type='table', lv='중', unit='Kruskal 추적', pts=18,
 dict(type='short', lv='하', unit='MST', pts=8, q='<p>그래프 B 의 MST 비용의 합을 쓰시오.</p>', show=str(CB_), alt=[],
  exp=f'Prim, Kruskal 모두 {CB_} (MST 가 하나뿐: ' + ', '.join(es(e) for e in MB_[0]) + ').', src=src('mstp')),
 ]
-P_('graph-1b', 'G. 그래프 · MST — 기본 2회', '기본', '<b>그래프 · MST · 기본 2회</b> (13주차 1차시 ~ 14주차 2차시)<br>새 그래프 — 차수 · 가중치 인접 행렬 · 컷 · 사이클 특성 · Prim (컷 · 코드 추적) · Kruskal (집합 추적)', G1B)
+P_('graph-1b', 'G. 그래프 — 기본 2회', '기본', '<b>그래프 · 기본 2회</b> (13주차 1차시 ~ 14주차 2차시)<br>새 그래프 — 차수 · 가중치 인접 행렬 · 컷 · 사이클 특성 · Prim (컷 · 코드 추적) · Kruskal (집합 추적)', G1B)
 
 # ════════════════ graph-1c 기본 3회 — 새 값 + 기호 바꿈 ════════════════
 PRIM_C = '''for each node x:
@@ -338,7 +338,7 @@ dict(type='table', lv='하', unit='수행시간', pts=12,
  rows=[['pq.delete_min() 한 번', Bk('O(log N)', 'O(logN)')], ['Prim 전체', Bk('O((M + N) log N)', 'O((M+N)log N)', 'O((M+N) log N)')], ['sort E', Bk('O(M log M)', 'O(MlogM)')], ['Kruskal 전체', Bk('O(M log M)', 'O(MlogM)')]],
  exp='수업의 n, m 이 N, M 으로 바뀐 것뿐.', src=src('ptime', 'ktime')),
 ]
-P_('graph-1c', 'G. 그래프 · MST — 기본 3회', '기본', '<b>그래프 · MST · 기본 3회</b> (13주차 1차시 ~ 14주차 2차시)<br>새 그래프 + <b>기호를 바꾼</b> 코드 — 역할로 읽기 · Prim · Kruskal 추적 · 컷 특성 증명 빈칸', G1C)
+P_('graph-1c', 'G. 그래프 — 기본 3회', '기본', '<b>그래프 · 기본 3회</b> (13주차 1차시 ~ 14주차 2차시)<br>새 그래프 + <b>기호를 바꾼</b> 코드 — 역할로 읽기 · Prim · Kruskal 추적 · 컷 특성 증명 빈칸', G1C)
 
 # ════════════════ graph-2 응용 ════════════════
 G2 = [
@@ -375,7 +375,7 @@ dict(type='table', lv='중', unit='Kruskal 검사 수', pts=12,
  head=['항목', '답'], rows=[['검사한 간선', NB(len(KS_W))], ['건너뛴 간선', NB(sum(not s['add'] for s in KS_W))], ['보지 않은 간선', NB(len(GW) - len(KS_W))]],
  exp='d − e 에서 8개가 되어 멈춤 → 11개 검사 (8개 추가, g − i · h − i · a − h 3개 건너뜀). e − f, b − h, d − f 3개는 보지 않음.', src=src('ktr')),
 ]
-P_('graph-2', 'G. 그래프 · MST — 응용', '응용', '<b>그래프 · MST · 응용</b> (13주차 1차시 ~ 14주차 2차시)<br>MST 가 여러 개인 그래프 · 다른 시작 노드 · 버그 찾기 · 포레스트 · 가중치 변경 · MST 판정', G2)
+P_('graph-2', 'G. 그래프 — 응용', '응용', '<b>그래프 · 응용</b> (13주차 1차시 ~ 14주차 2차시)<br>MST 가 여러 개인 그래프 · 다른 시작 노드 · 버그 찾기 · 포레스트 · 가중치 변경 · MST 판정', G2)
 
 # ════════════════ graph-3 심화 ════════════════
 PCD = prim_code(GB, 'D')
@@ -411,4 +411,4 @@ dict(type='table', lv='상', unit='수행시간 비교', pts=10,
  rows=[['n − 1 (트리)', Bk('O(n log n)', 'O(nlogn)'), Bk('O(n log n)', 'O(nlogn)')], ['n² 에 가까움', Bk('O(n² log n)', 'O(n^2 log n)', 'O(n²logn)'), Bk('O(n² log n)', 'O(n^2 log n)', 'O(n²logn)')]],
  exp='m = n − 1: (2n − 1) log n → O(n log n), (n − 1) log (n − 1) → O(n log n). m ≈ n²: (n² + n) log n → O(n² log n), n² log n² = 2 n² log n → O(n² log n). 차수가 같다.', src=src('ptime', 'ktime')),
 ]
-P_('graph-3', 'G. 그래프 · MST — 심화', '심화', '<b>그래프 · MST · 심화</b> (13주차 1차시 ~ 14주차 2차시)<br>컷 · 사이클 특성 증명 서술 · Prim · Kruskal 정당성 · 다른 시작의 전체 추적 · 동점 · 수행시간 비교', G3)
+P_('graph-3', 'G. 그래프 — 심화', '심화', '<b>그래프 · 심화</b> (13주차 1차시 ~ 14주차 2차시)<br>컷 · 사이클 특성 증명 서술 · Prim · Kruskal 정당성 · 다른 시작의 전체 추적 · 동점 · 수행시간 비교', G3)

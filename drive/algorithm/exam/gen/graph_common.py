@@ -1,4 +1,4 @@
-# 그래프 · MST 문제지 — 계산 · 그림 도우미 (모든 정답 값은 여기서 계산하고 assert 로 확인)
+# 그래프 문제지 — 계산 · 그림 도우미 (모든 정답 값은 여기서 계산하고 assert 로 확인)
 from itertools import combinations
 YEL, RED = '#FFD84D', '#C0341D'
 

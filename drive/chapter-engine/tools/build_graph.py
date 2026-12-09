@@ -1,4 +1,4 @@
-# 그래프 · MST 개념노트 — A4 인쇄판 (build_greedy.py · build_backtracking.py 와 같은 표현법 · 구조: 영문 용어 + 용어 표기 쪽, problem / input / output / example)
+# 그래프 개념노트 — A4 인쇄판 (build_greedy.py · build_backtracking.py 와 같은 표현법 · 구조: 영문 용어 + 용어 표기 쪽, problem / input / output / example)
 # 범위: 13주차 1차시 후반 ~ 14주차 2차시 (그래프 기본 · 표현 · spanning tree · MST property 3가지 · Prim · Kruskal) — 기말 범위 끝
 import html as H, json, sys, os, heapq
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -542,8 +542,8 @@ CH.append(('6', 'Kruskal algorithm', '13주차 2차시 · 14주차 2차시', [
    ['running time' + fn('보충', '두 식은 같은 차수 — 단순 graph 는 m &lt; n<sup>2</sup> 이라 O(m log m) = O(m log n), 연결 graph 는 m ≥ n − 1 이라 O((m + n) log n) = O(m log n). 상황별로는: edge 가 아주 많은 graph (m 이 n<sup>2</sup> 에 가까움) → Prim 유리 (인접 행렬 구현 O(n<sup>2</sup>), 피보나치 힙 O(m + n log n); Kruskal 은 edge 전체 sort 가 손해). edge 가 적은 graph → Kruskal 유리 (sort 할 edge 가 적고 구현이 단순). edge 가 이미 sort 되어 있으면 Kruskal 은 sort step 이 빠져 거의 O(m). graph 가 끊어져 있으면 Kruskal 은 조각마다 MST (forest) 를 주고, Prim 은 시작 node 가 속한 조각만. (수업에서 다루지 않은 내용)'), f'O(({m_} + {n_}) log {n_})', f'O({m_} log {m_})']], ['20%', '40%', '40%'])}'''),
 ]))
 
-build(OUT, title='Graph · MST 개념노트', run='알고리즘 - 개념노트 - Graph · MST',
-      kick='알고리즘 · 윤지현 교수님 · 13주차 1차시 ~ 14주차 2차시', h1='Graph · MST', h1_en='그래프 · 최소 신장 트리',
+build(OUT, title='Graph 개념노트', run='알고리즘 - 개념노트 - Graph',
+      kick='알고리즘 · 윤지현 교수님 · 13주차 1차시 ~ 14주차 2차시', h1='Graph', h1_en='그래프',
       chapters=CH, pdf='graph.pdf', pre_page=('용어 표기', glossary([
         ('graph', [('graph', '그래프'), ('vertex · node', '정점 · 노드'), ('edge · link', '간선 · 링크'), ('adjacent', '인접'), ('incident', '부속 · 붙어 있는'), ('cycle', '사이클'), ('connected', '연결된'), ('subgraph', '부그래프')]),
         ('tree', [('tree', '트리'), ('subtree', '서브트리 · 부트리'), ('forest', '포레스트 (트리의 집합)'), ('leaf · root', '리프 · 루트'), ('spanning tree', '신장 트리'), ('MST (Minimum Spanning Tree)', '최소 신장 트리')]),

@@ -184,7 +184,7 @@ MATRIX = [
  ]),
 ]
 
-# ── 그래프 · MST (13-1 ~ 14-2) — 그래프가 주어졌을 때 Prim · Kruskal 적용 ──
+# ── 그래프 (13-1 ~ 14-2) — 그래프가 주어졌을 때 Prim · Kruskal 적용 ──
 sys.path.insert(0, os.path.join(ROOT, 'algorithm/exam/gen'))
 from graph_common import GW, msts, prim_cut, kruskal
 _c, _m = msts(GW); assert _c == 37 and len(_m) == 2
@@ -253,5 +253,5 @@ for each e = (u, v) in E:
 
 build_memorize(OUT, title='알고리즘 기말 암기노트', subject='알고리즘 기말', h1='알고리즘 암기노트', h1_en='기말',
                ranges=[('행렬 곱셈 순서 Matrix chain', '8-1 · 11/16 영상', '2 ~ 9', MATRIX), ('그리디 Greedy', '9-2 ~ 10-2', '2 ~ 17', GREEDY),
-                       ('백트래킹 Backtracking', '11-1 ~ 13-1', '2 ~ 27', BT), ('그래프 Graph · MST', '13-1 ~ 14-2', '2 ~ 24', GRAPH)], pdf='final.pdf')
+                       ('백트래킹 Backtracking', '11-1 ~ 13-1', '2 ~ 27', BT), ('그래프 Graph', '13-1 ~ 14-2', '2 ~ 24', GRAPH)], pdf='final.pdf')
 print('ok', OUT)

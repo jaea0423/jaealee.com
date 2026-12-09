@@ -1,4 +1,4 @@
-# 정리노트 — 그래프 · MST (개념노트 graph.html 의 압축본)
+# 정리노트 — 그래프 (개념노트 graph.html 의 압축본)
 # 시험 안내 (14-2): 수업 내용만, 그래프가 주어졌을 때 Prim · Kruskal 을 적용할 수 있는지 (따라가기 · 빈칸은 필기자 예상)
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -134,5 +134,5 @@ return T""")}''', 22),
         trap(['|T| == n − 1 (판서 {T} == n−1)', 'union-find 는 알고리즘이 아니라 <b>자료구조</b> (disjoint set)'])),
 ]))
 
-build_summary(OUT, title='그래프 · MST 정리노트', unit='그래프 Graph · MST', kick='', h1='그래프 · MST', h1_en='Graph · Minimum Spanning Tree', lead='', chapters=CH, pdf='graph.pdf')
+build_summary(OUT, title='그래프 정리노트', unit='그래프 Graph', kick='', h1='그래프', h1_en='Graph', lead='', chapters=CH, pdf='graph.pdf')
 print('ok', OUT)
