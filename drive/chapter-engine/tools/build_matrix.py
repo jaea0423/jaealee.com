@@ -180,6 +180,13 @@ def MIN(lo, mark=False):
     m = '<mark>min</mark>' if mark else 'min'
     return f'<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;margin:0 .1em"><span>{m}</span><span style="font-size:.68em">{lo}</span></span>'
 REC = f'{DP("a", "b")} = {MIN("i = a, …, b−1", mark=True)} ( {DP("a", "i")} + {DP("i+1", "b")} + {p("a")}·{p("i+1")}·{p("b+1")} )'
+def given(P):
+    """input P 를 먼저 쓰고, 그로부터 알 수 있는 matrix 크기를 아래 표로 — M₁ × M₂ × … 아래에 P[i] × P[i+1]"""
+    n = len(P) - 2; head, row, w = [], [], []
+    for k in range(1, n + 1):
+        if k > 1: head.append('^×'); row.append(''); w.append('4%')
+        head.append(f'^{M(k)}'); row.append(f'{P[k]} × {P[k + 1]}'); w.append('12%')
+    return f'<p>input: P = [None, {", ".join(map(str, P[1:]))}]</p>' + table(head, [row], w)
 CH = []
 
 # 1 ──────────────────────────────
@@ -215,7 +222,7 @@ CH.append(('3', 'Matrix chain problem', '11/16 대체 영상', [
  <dt>input</dt><dd>list P = [None, {p(1)}, {p(2)}, …, {p("n+1")}]<br>({M("i")} 의 크기 = {p("i")} × {p("i+1")}){fn('보충', 'list 의 index 는 0 부터 → 0 번 칸을 None 으로 비워 P[1] 이 M₁ 의 row 수가 되게 맞춘 것. 이웃한 matrix 는 크기 하나를 공유하므로 matrix n 개 → P 는 n + 1 개.')}</dd>
  <dt>output</dt><dd>minimum cost (= {DP(1, "n")})</dd>
  <dt>example</dt><dd>input: P = [None, 2, 3, 2, 5] (= {M(1)} × {M(2)} × {M(3)})</dd></dl>'''),
- unit('example — matrix 3개', f'''<p>{M(1)} (2 × 3), {M(2)} (3 × 2), {M(3)} (2 × 5) → P = [None, 2, 3, 2, 5]</p>
+ unit('example — matrix 3개', f'''{given(P3)}
  {table(['order', '1st multiplication', '2nd multiplication', '^cost'], [
    ('sel', [f'({M(1)} × {M(2)}) × {M(3)}', '2 × 3 × 2 = 12 → 2 × 2', '2 × 2 × 5 = 20', '32']),
    [f'{M(1)} × ({M(2)} × {M(3)})', '3 × 2 × 5 = 30 → 3 × 5', '2 × 3 × 5 = 30', '60']], ['28%', '30%', '28%', '14%'])}
@@ -250,13 +257,13 @@ for (a, b), lab in (((1, 2), '(1)'), ((2, 3), '(2)'), ((1, 3), '(3)')):
     c = C3[(a, b)]; m = min(c)
     for x, i in c:
         r3.append(row3(x, i, m, c, [lab if i == a else '', DP(a, b) if i == a else '', f'{a} ≤ i &lt; {b}' if i == a else '', str(i),
-                   f'{DP(a, i)} + {DP(i + 1, b)} + {p(a)}{p(i + 1)}{p(b + 1)}', f'{D3[(a, i)]} + {D3[(i + 1, b)]} + {P3[a]}×{P3[i + 1]}×{P3[b + 1]} = {x}']))
+                   f'{DP(a, i)} + {DP(i + 1, b)} + {p(a)}{p(i + 1)}{p(b + 1)}', f'{D3[(a, i)]} + {D3[(i + 1, b)]} + {P3[a]}×{P3[i + 1]}×{P3[b + 1]} = {x}', str(x) if (x, i) == m else '']))
 CH.append(('5', 'DP table', '11/16 대체 영상', [
  unit('', f'''<figure>{FIG_L}<figcaption>(a, b) = {DP("a", "b")} · 같은 색 = 같은 i</figcaption></figure>
  <ul class="dot"><li>{DP("a", "b")} = {hl('같은 row 의 왼쪽 칸')} + {hl('같은 column 의 아래 칸')}<br>→ {hl('ㄱ 모양')}의 값을 모두 알아야 함</li></ul>'''),
  unit('step (3) — 채우는 order', f'''<figure>{FIG_ORDER}<figcaption>(1) → (2) → (3) order 로 채움 · (d) = b − a, 같은 색 = 같은 diagonal</figcaption></figure>'''),
- unit('example — matrix 3개', f'''<p>P = [None, 2, 3, 2, 5] ({M(1)} 2 × 3, {M(2)} 3 × 2, {M(3)} 2 × 5)</p>
- {table(['^step', 'DP', '범위', '^i', '식', '값'], r3, ['8%', '11%', '12%', '6%', '30%', '33%'])}
+ unit('example — matrix 3개', f'''{given(P3)}
+ {table(['^step', 'DP', '범위', '^i', '식', 'sum (cost)', '^DP 값'], r3, ['7%', '11%', '11%', '5%', '30%', '25%', '11%'])}
  {figs3([(FIG_T3[1], '(1)'), (FIG_T3[2], '(2)'), (FIG_T3[3], '(3)')])}
  <ul class="dot"><li>{DP(1, 3)} = min(60, 32) = {hl('32')} (i = 2 → ({M(1)} × {M(2)}) × {M(3)}, 3장의 order 와 같음)</li></ul>'''),
 ]))
@@ -269,11 +276,11 @@ for d in (1, 2, 3):
         b = a + d; step += 1; c = C4[(a, b)]; m = min(c)
         for x, i in c:
             r4.append(row3(x, i, m, c, [f'({step})' if i == a else '', DP(a, b) if i == a else '', str(i),
-                       f'{D4[(a, i)]} + {D4[(i + 1, b)]} + {P4[a]}×{P4[i + 1]}×{P4[b + 1]}', str(x)]))
+                       f'{D4[(a, i)]} + {D4[(i + 1, b)]} + {P4[a]}×{P4[i + 1]}×{P4[b + 1]}', str(x), str(x) if (x, i) == m else '']))
 CH.append(('6', 'Example — matrix 4개', '8주차 1차시 예제 값', [
  unit('', f'''<p>{hl('스스로 recurrence 를 세우고, matrix 4개일 때 실제 table 을 채울 수 있어야 함')}{fn('참고', '11/16 영상 마지막 판서 — "스스로 점화식 설계할 줄 아셔야!!", "행렬이 4개일 때 실제 표 채우기". 영상은 matrix 3개만 풀었으므로 8주차 1차시 예제 (matrix 6개) 의 앞 4개로 채웠다. 값은 8주차 table 과 같다.')}</p>
- <p>P = [None, 2, 5, 3, 5, 10] ({M(1)} 2 × 5, {M(2)} 5 × 3, {M(3)} 3 × 5, {M(4)} 5 × 10)</p>
- {table(['^step', 'DP', '^i', f'{DP("a", "i")} + {DP("i+1", "b")} + {p("a")}{p("i+1")}{p("b+1")}', '^값'], r4, ['9%', '14%', '7%', '54%', '16%'])}'''),
+ {given(P4)}
+ {table(['^step', 'DP', '^i', f'{DP("a", "i")} + {DP("i+1", "b")} + {p("a")}{p("i+1")}{p("b+1")}', '^sum (cost)', '^DP 값'], r4, ['8%', '13%', '6%', '47%', '13%', '13%'])}'''),
  unit('완성된 table', f'''<div class="figrow"><figure>{FIG_T4}<figcaption>파랑 (1) → 초록 (2) → 노랑 (3) = 답</figcaption></figure>
  <div><ul class="dot"><li>{DP(1, 4)} = min(400, 240, 160) = {hl('160')}</li>
  <li>order : {paren(S4, 1, 4)}{fn('보충', '칸마다 minimum 이 된 i 를 기록해 두면 order 를 되찾을 수 있다 — DP[1][4] 는 i = 3 → (M₁ ~ M₃) × M₄, DP[1][3] 은 i = 2 → (M₁ × M₂) × M₃. 검산: 30 + 2×3×5 + 2×5×10 = 160. 수업에서 다루지 않음.')}</li></ul></div></div>'''),
