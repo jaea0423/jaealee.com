@@ -267,12 +267,9 @@ def mtable(head, groups, widths, merge):
                 else: tr += f'<td class="{c}" style="vertical-align:middle;white-space:nowrap' + (f';border-bottom:{edge}' if last else '') + f'">{cell}</td>'
             tr += '</tr>'
     return f'<table class="t"><colgroup>{cg}</colgroup><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>'
-CY, CG, CB = '#FFD84D', '#86EFAC', '#93C5FD'      # 판서의 색 표시: a (노랑) · i+1 (초록) · b+1 (파랑)
-def mk(v, col):
-    return f'<span style="background:{col};border-radius:1.2mm;padding:0 .7mm">{v}</span>'
 def expr(a, i, b):
-    """DP[a][i] + DP[i+1][b] + P[a]P[i+1]P[b+1] — 판서처럼 같은 수끼리 같은 색 (P[b+1] = b 다음 칸)"""
-    return f'DP[{mk(a, CY)}][{i}] + DP[{mk(i + 1, CG)}][{mk(b, CB)}] + P[{mk(a, CY)}]P[{mk(i + 1, CG)}]P[{mk(b + 1, CB)}]'
+    """DP[a][i] + DP[i+1][b] + P[a]P[i+1]P[b+1] 에 값을 넣은 식"""
+    return f'{DP(a, i)} + {DP(i + 1, b)} + {p(a)}{p(i + 1)}{p(b + 1)}'
 def groups(D, C, P, cells):
     out = []
     for step, (a, b) in enumerate(cells, 1):
