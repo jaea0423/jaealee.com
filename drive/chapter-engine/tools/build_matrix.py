@@ -112,11 +112,28 @@ def fig_tab(n, val=None, *, fill=None, txt=None, target=None, cw=58, fs=17, maxw
     o.append('</svg>'); return ''.join(o)
 
 # ㄱ 모양 — DP[1][5] 를 구할 때 필요한 칸 (같은 색 = 같은 i 에서 더하는 두 칸)
-PAIR = [BLU, GRN, ORG, PUR]
-G_FILL, G_TXT = {}, {(1, 5): '?'}
-for i in range(1, 5):
-    G_FILL[(1, i)] = G_FILL[(i + 1, 5)] = PAIR[i - 1]; G_TXT[(1, i)] = G_TXT[(i + 1, 5)] = f'i={i}'
-FIG_L = fig_tab(5, fill=G_FILL, txt=G_TXT, target=(1, 5), cw=64, maxw=96, title='ㄱ 모양')
+def fig_lshape():
+    """영상 판서 그대로의 일반형 — (a, b) 에 필요한 칸 = row a 의 왼쪽 + column b 의 아래 (ㄱ 모양). 같은 색 = 같은 i"""
+    cols, rows = ['a', 'a+1', '⋯', 'b−1', 'b'], ['a', 'a+1', 'a+2', '⋮', 'b']
+    cw, ch, X0, Y0, fs = 96, 44, 58, 34, 17
+    cell = {(0, 0): ('(a, a)', BLU), (0, 1): ('(a, a+1)', GRN), (0, 2): ('⋯', None), (0, 3): ('(a, b−1)', PUR), (0, 4): ('(a, b)', YEL),
+            (1, 4): ('(a+1, b)', BLU), (2, 4): ('(a+2, b)', GRN), (3, 4): ('⋮', None), (4, 4): ('(b, b)', PUR)}
+    W, Hh = X0 + 5 * cw + 8, Y0 + 5 * ch + 8
+    o = [f'<svg viewBox="0 0 {W} {Hh}" role="img" style="max-width:128mm;display:block;margin:0 auto"><title>ㄱ 모양</title>']
+    o.append(f'<text x="{X0 - 26}" y="{Y0 - 12}" font-size="14" font-weight="700" text-anchor="middle" fill="#555">a \\ b</text>')
+    for k in range(5):
+        o.append(f'<text x="{X0 + (k + .5) * cw}" y="{Y0 - 11}" font-size="16" font-weight="800" text-anchor="middle">{cols[k]}</text>')
+        o.append(f'<text x="{X0 - 20}" y="{Y0 + (k + .5) * ch + 6}" font-size="16" font-weight="800" text-anchor="middle">{rows[k]}</text>')
+    for r in range(5):
+        for c in range(5):
+            t, f = cell.get((r, c), ('', None))
+            o.append(f'<rect x="{X0 + c * cw}" y="{Y0 + r * ch}" width="{cw}" height="{ch}" fill="{f or "#fff"}" stroke="#bbb" stroke-width="1"/>')
+            if t: o.append(f'<text x="{X0 + (c + .5) * cw}" y="{Y0 + (r + .5) * ch + 6}" font-size="{fs}" font-weight="800" text-anchor="middle">{t}</text>')
+    x1, x2, y1, y2 = X0, X0 + 5 * cw, Y0, Y0 + 5 * ch              # ㄱ 모양 테두리 (판서의 파란 선)
+    o.append(f'<path d="M{x1} {y1} H{x2} V{y2} H{x2 - cw} V{y1 + ch} H{x1} Z" fill="none" stroke="#0EA5E9" stroke-width="3.5"/>')
+    o.append(f'<rect x="{x2 - cw + 2}" y="{y1 + 2}" width="{cw - 4}" height="{ch - 4}" fill="none" stroke="{RED}" stroke-width="3"/>')
+    o.append('</svg>'); return ''.join(o)
+FIG_L = fig_lshape()
 DCOL = {1: BLU, 2: GRN, 3: YEL}                 # diagonal (b − a) 별 색
 FIG_ORDER = fig_tab(4, fill={(a, b): DCOL[b - a] for a in range(1, 5) for b in range(a + 1, 5)},
                     txt={(a, b): f'({b - a})' for a in range(1, 5) for b in range(a + 1, 5)}, maxw=78, title='채우는 order')
@@ -142,7 +159,11 @@ def SIG(lo, hi):
     """Σ 아래 = 시작, 위 = 끝 (수식처럼 범위를 Σ 위아래에)"""
     return (f'<span style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .15em">'
             f'<span style="font-size:.8em">{hi}</span><span style="font-size:2em;line-height:.95">Σ</span><span style="font-size:.8em">{lo}</span></span>')
-REC = f'{DP("a", "b")} = min<sub>i = a, …, b−1</sub> ( {DP("a", "i")} + {DP("i+1", "b")} + {p("a")}·{p("i+1")}·{p("b+1")} )'
+def MIN(lo, mark=False):
+    """min 아래에 범위 (판서처럼) — mark: 형광펜 안에 들어갈 때 min 글자에도 형광펜이 이어지게"""
+    m = '<mark>min</mark>' if mark else 'min'
+    return f'<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;margin:0 .1em"><span>{m}</span><span style="font-size:.68em">{lo}</span></span>'
+REC = f'{DP("a", "b")} = {MIN("i = a, …, b−1", mark=True)} ( {DP("a", "i")} + {DP("i+1", "b")} + {p("a")}·{p("i+1")}·{p("b+1")} )'
 CH = []
 
 # 1 ──────────────────────────────
@@ -190,20 +211,18 @@ CH.append(('4', 'Recurrence', '11/16 대체 영상', [
  unit('step (1) — subproblem 으로 split', f'''<figure>{fig_split()}</figure>
  <ul class="dot"><li>cost = M′ cost + M″ cost + {hl('p₁ × pᵢ₊₁ × pₙ₊₁')}</li>
  <li>전체가 minimum → M′, M″ 도 각각 minimum cost{fn('보충', '8주차 1차시: 작은 문제의 최적 해로 큰 문제의 최적 해를 만듦. M′ 을 더 싸게 계산하는 order 가 있다면 그것으로 바꿔 전체 cost 를 줄일 수 있기 때문.')}</li></ul>
- <p>cost({M(1)} × ⋯ × {M("n")}) = min<sub>i</sub> ( cost({M(1)} × ⋯ × {M("i")}) + cost({M("i+1")} × ⋯ × {M("n")}) + p₁ pᵢ₊₁ pₙ₊₁ ){fn('보충', 'i 의 범위는 판서에 없음 → i = 1, …, n − 1 (M′, M″ 모두 matrix 가 최소 1개).')}</p>'''),
- unit('step (2) — recurrence', f'''<p>{M(1)} ~ {M("n")} 만이 아니라 중간 구간도 필요 → a, b 로 일반화</p>
- <dl class="def"><dt>{DP("a", "b")}</dt><dd>{M("a")} × ⋯ × {M("b")} 를 계산하는 minimum cost (a ≤ b)</dd>
+ <p>cost({M(1)} × ⋯ × {M("n")}) = {MIN("i")} ( cost({M(1)} × ⋯ × {M("i")}) + cost({M("i+1")} × ⋯ × {M("n")}) + p₁ pᵢ₊₁ pₙ₊₁ ){fn('보충', 'i 의 범위는 판서에 없음 → i = 1, …, n − 1 (M′, M″ 모두 matrix 가 최소 1개).')}</p>'''),
+ unit('step (2) — recurrence', f'''<dl class="def"><dt>{DP("a", "b")}</dt><dd>{M("a")} × ⋯ × {M("b")} minimum cost (단, a ≤ b)</dd>
  <dt>recurrence</dt><dd>{hl(REC)}{fn('주의', 'M″ = M<sub>i+1</sub> ~ M<sub>b</sub> 의 column 수는 M<sub>b</sub> 의 column = P[b+1] (P[b] 가 아님). 첫 인수도 M′ 의 row 수 P[a] (P[i] 가 아님).') + fn('참고', '8주차 1차시는 같은 식을 DP[i][j] = min<sub>k = i … j−1</sub> (DP[i][k] + DP[k+1][j] + P[i]·P[k+1]·P[j+1]) 로 썼다 (a → i, b → j, i → k). 8주차에 확인 필요로 남긴 첫 인수는 영상 판서로 확인 — P[i] (= 영상의 P[a]) 가 맞다.')}</dd>
- <dt>base case</dt><dd>{DP("i", "i")} = 0 (matrix 1개 → multiplication 없음)</dd>
- <dt>a &gt; b</dt><dd>존재 X</dd>
+ <dt>base case</dt><dd>{DP("i", "i")} = 0{fn('보충', 'matrix 1개 → multiplication 없음.')}</dd>
  <dt>답</dt><dd>{DP(1, "n")}</dd></dl>'''),
- unit('i 에 따라 필요한 칸', f'''{table(['^i', 'M′ 쪽', 'M″ 쪽', '마지막 multiplication'], [
+ unit('i 에 따라 필요한 칸', f'''{table(['^i', 'M′ cost', 'M″ cost', '마지막 multiplication cost'], [
    ['a', DP('a', 'a'), DP('a+1', 'b'), f'{p("a")}·{p("a+1")}·{p("b+1")}'],
    ['a + 1', DP('a', 'a+1'), DP('a+2', 'b'), f'{p("a")}·{p("a+2")}·{p("b+1")}'],
    ['a + 2', DP('a', 'a+2'), DP('a+3', 'b'), f'{p("a")}·{p("a+3")}·{p("b+1")}'],
    ['⋮', '⋮', '⋮', '⋮'],
    ['b − 1', DP('a', 'b−1'), DP('b', 'b'), f'{p("a")}·{p("b")}·{p("b+1")}']], ['14%', '26%', '26%', '34%'])}
- <ul class="dot"><li>i 를 바꿔 가며 괄호 안의 값을 모두 비교 → {hl('minimum 이 되는 i 를 선택')}</li></ul>'''),
+ <ul class="dot"><li>{hl('sum (cost) 가 minimum 이 되는 i 를 선택')}</li></ul>'''),
 ]))
 
 # 5 ──────────────────────────────
@@ -217,11 +236,11 @@ for (a, b), lab in (((1, 2), '(1)'), ((2, 3), '(2)'), ((1, 3), '(3)')):
         r3.append(row3(x, i, m, c, [lab if i == a else '', DP(a, b) if i == a else '', f'{a} ≤ i &lt; {b}' if i == a else '', str(i),
                    f'{DP(a, i)} + {DP(i + 1, b)} + {p(a)}{p(i + 1)}{p(b + 1)}', f'{D3[(a, i)]} + {D3[(i + 1, b)]} + {P3[a]}×{P3[i + 1]}×{P3[b + 1]} = {x}']))
 CH.append(('5', 'DP table', '11/16 대체 영상', [
- unit('', f'''<div class="figrow"><figure>{FIG_L}<figcaption>{DP(1, 5)} 에 필요한 칸 — 같은 색 = 같은 i</figcaption></figure>
- <div><ul class="dot"><li>row = a, column = b</li><li>diagonal = base case 0</li><li>a &gt; b 칸 = × (존재 X)</li><li>답 = 오른쪽 위 {DP(1, "n")}</li>
- <li>{DP("a", "b")} 는 {hl('같은 row 의 왼쪽 칸 + 같은 column 의 아래 칸')} → {hl('ㄱ 모양')}의 값을 모두 알아야 함</li></ul></div></div>'''),
+ unit('', f'''<figure>{FIG_L}<figcaption>(a, b) = {DP("a", "b")} · 같은 색 = 같은 i (4장 표의 한 행)</figcaption></figure>
+ <ul class="dot"><li>{DP("a", "b")} 를 구하려면 {hl('같은 row 의 왼쪽 칸 (a, a) ~ (a, b−1)')} + {hl('같은 column 의 아래 칸 (a+1, b) ~ (b, b)')} → {hl('ㄱ 모양')}의 값을 모두 알아야 함</li>
+ <li>i = a → (a, a) + (a+1, b), i = a+1 → (a, a+1) + (a+2, b), …, i = b−1 → (a, b−1) + (b, b)</li></ul>'''),
  unit('step (3) — 채우는 order', f'''<div class="figrow"><figure>{FIG_ORDER}<figcaption>(d) = b − a, 같은 색 = 같은 diagonal</figcaption></figure>
- <div><ul class="dot"><li>ㄱ 모양이 이미 채워진 칸부터 채움</li>
+ <div><ul class="dot"><li>row = a, column = b, 답 = 오른쪽 위 {DP(1, "n")}</li><li>diagonal = base case 0, a &gt; b 칸 = × (존재 X)</li><li>ㄱ 모양이 이미 채워진 칸부터 채움</li>
  <li>base case 0 바로 위 diagonal (1) → (2) → (3) … → {DP(1, "n")}</li>
  <li>= {hl('짧은 구간 (작은 문제) 부터')}{fn('보충', '8주차 1차시: 같은 diagonal 의 칸들은 서로를 쓰지 않으므로 diagonal 하나를 한 번에 채운다. ㄱ 모양의 칸은 모두 더 짧은 구간이라 이미 채워져 있음.')}</li></ul></div></div>'''),
  unit('example — matrix 3개', f'''<p>P = [None, 2, 3, 2, 5] ({M(1)} 2 × 3, {M(2)} 3 × 2, {M(3)} 2 × 5)</p>
