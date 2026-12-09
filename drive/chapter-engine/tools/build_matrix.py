@@ -224,7 +224,7 @@ CH.append(('3', 'Matrix chain problem', '11/16 대체 영상', [
  {table([f'^{M(1)}', '^×', f'^{M(2)}', '^× ⋯ ×', f'^{M("i")}', '^×', f'^{M("i+1")}', '^× ⋯ ×', f'^{M("n")}', '^result'], [[f'{ps(1)} × {ps(2)}', '', f'{ps(2)} × {ps(3)}', '', f'{ps("i")} × {ps("i+1")}', '', f'{ps("i+1")} × {ps("i+2")}', '', f'{ps("n")} × {ps("n+1")}', f'{ps(1)} × {ps("n+1")}']], ['12%', '3%', '12%', '8%', '12%', '3%', '14%', '8%', '13%', '15%'])}</dd>
  <dt>input</dt><dd>list P = [None, {p(1)}, {p(2)}, …, {p("n+1")}]<br>({M("i")} 의 크기 = {p("i")} × {p("i+1")}){fn('보충', 'list 의 index 는 0 부터 → 0 번 칸을 None 으로 비워 P[1] 이 M₁ 의 row 수가 되게 맞춘 것. 이웃한 matrix 는 크기 하나를 공유하므로 matrix n 개 → P 는 n + 1 개.')}</dd>
  <dt>output</dt><dd>minimum cost (= {DP(1, "n")})</dd>
- <dt>running time</dt><dd>모든 order 를 다 계산하면 {hl('O(4<sup>n</sup>)')}, DP 로 하면 {hl('O(n<sup>3</sup>)')}{fn('참고', '8주차 1차시 내용 (11/16 영상에서는 다루지 않음).')}</dd>
+ <dt>running time</dt><dd>{hl('O(n<sup>3</sup>)')}<br>(모든 order 다 계산 → O(4<sup>n</sup>)){fn('참고', '8주차 1차시 내용 (11/16 영상에서는 다루지 않음).')}</dd>
  <dt>example</dt><dd>input: P = [None, 2, 3, 2, 5] (= {M(1)} × {M(2)} × {M(3)})</dd></dl>'''),
  unit('example — matrix 3개', f'''{given(P3)}
  {table(['order', '1st multiplication', '2nd multiplication', '^cost'], [
