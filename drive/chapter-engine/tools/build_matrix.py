@@ -224,13 +224,13 @@ CH.append(('3', 'Matrix chain problem', '11/16 대체 영상', [
  {table([f'^{M(1)}', '^×', f'^{M(2)}', '^× ⋯ ×', f'^{M("i")}', '^×', f'^{M("i+1")}', '^× ⋯ ×', f'^{M("n")}', '^result'], [[f'{ps(1)} × {ps(2)}', '', f'{ps(2)} × {ps(3)}', '', f'{ps("i")} × {ps("i+1")}', '', f'{ps("i+1")} × {ps("i+2")}', '', f'{ps("n")} × {ps("n+1")}', f'{ps(1)} × {ps("n+1")}']], ['12%', '3%', '12%', '8%', '12%', '3%', '14%', '8%', '13%', '15%'])}</dd>
  <dt>input</dt><dd>list P = [None, {p(1)}, {p(2)}, …, {p("n+1")}]<br>({M("i")} 의 크기 = {p("i")} × {p("i+1")}){fn('보충', 'list 의 index 는 0 부터 → 0 번 칸을 None 으로 비워 P[1] 이 M₁ 의 row 수가 되게 맞춘 것. 이웃한 matrix 는 크기 하나를 공유하므로 matrix n 개 → P 는 n + 1 개.')}</dd>
  <dt>output</dt><dd>minimum cost (= {DP(1, "n")})</dd>
+ <dt>running time</dt><dd>모든 order 를 다 계산하면 {hl('O(4<sup>n</sup>)')}, DP 로 하면 {hl('O(n<sup>3</sup>)')}{fn('참고', '8주차 1차시 내용 (11/16 영상에서는 다루지 않음).')}</dd>
  <dt>example</dt><dd>input: P = [None, 2, 3, 2, 5] (= {M(1)} × {M(2)} × {M(3)})</dd></dl>'''),
  unit('example — matrix 3개', f'''{given(P3)}
  {table(['order', '1st multiplication', '2nd multiplication', '^cost'], [
    ('sel', [f'({M(1)} × {M(2)}) × {M(3)}', '2 × 3 × 2 = 12 → 2 × 2', '2 × 2 × 5 = 20', '32']),
    [f'{M(1)} × ({M(2)} × {M(3)})', '3 × 2 × 5 = 30 → 3 × 5', '2 × 3 × 5 = 30', '60']], ['28%', '30%', '28%', '14%'])}
- <ul class="dot"><li>result 는 같지만 {hl('order 에 따라 cost 가 다름')}</li>
- <li>모든 order 를 다 계산하면 {hl('O(4<sup>n</sup>)')}, DP 로 하면 {hl('O(n<sup>3</sup>)')}{fn('참고', '8주차 1차시 내용 (11/16 영상에서는 다루지 않음).')}</li></ul>'''),
+ <ul class="dot"><li>result 는 같지만 {hl('order 에 따라 cost 가 다름')}</li></ul>'''),
 ]))
 
 # 4 ──────────────────────────────
@@ -305,7 +305,7 @@ build(OUT, title='Matrix chain (DP) 개념노트', run='알고리즘 - 개념노
       chapters=CH, pdf='matrix.pdf', pre_page=('용어 표기', glossary([
         ('DP', [('DP (Dynamic Programming)', '동적 계획법'), ('DC (Divide and Conquer)', '분할 정복'), ('subproblem', '부분 문제'), ('recurrence', '점화식'), ('recursive call', '재귀 호출'), ('DP table', 'DP 테이블'), ('base case', '바닥 조건'), ('correctness proof', '정확성 증명')]),
         ('matrix', [('matrix', '행렬'), ('row · column', '행 · 열'), ('element', '원소 · 요소'), ('matrix multiplication', '행렬 곱셈'), ('diagonal', '대각선')]),
-        ('문제', [('matrix chain multiplication', '행렬 곱셈 순서 (연쇄 행렬 곱셈)'), ('order', '순서'), ('cost', '비용 (연산 횟수)'), ('split', '분할'), ('minimum', '최소')]),
+        ('문제', [('matrix chain multiplication', '행렬 곱셈 순서 (연쇄 행렬 곱셈)'), ('order', '순서'), ('cost', '비용 (연산 횟수)'), ('split', '분할'), ('minimum', '최소'), ('running time', '수행시간')]),
         ('공통', [('problem · example', '문제 · 예제'), ('input · output', '입력 · 출력'), ('step', '단계'), ('list · index', '리스트 · 인덱스')])],
         note='')))
 print('ok', OUT, len(FN), 'notes')
