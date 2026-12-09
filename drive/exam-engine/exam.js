@@ -49,7 +49,7 @@ function field(it){
   if(it.type==='table'){
     let h=`<div class="tbl-wrap"><table class="tbl"><tr>${it.head.map(c=>`<th>${c}</th>`).join('')}</tr>`;
     it.rows.forEach((r,ri)=>{ h+='<tr>'+r.map((c,ci)=>{
-      if(c&&typeof c==='object') return `<td class="blank" data-r="${ri}" data-c="${ci}"><input name="a${n}_${ri}_${ci}" autocomplete="off" aria-label="${n}번 표 ${ri+1}행 ${ci+1}열"><span class="fix"></span></td>`;
+      if(c&&typeof c==='object') return `<td class="blank" data-r="${ri}" data-c="${ci}" data-aw="${Math.round(measW(String(c.a),'20px "Nanum Pen Script"','normal'))}"><input name="a${n}_${ri}_${ci}" autocomplete="off" aria-label="${n}번 표 ${ri+1}행 ${ci+1}열"><span class="fix"></span></td>`;
       return ci===0?`<th>${c}</th>`:`<td class="given">${c}</td>`;
     }).join('')+'</tr>'; });
     return h+'</table></div>';
@@ -61,6 +61,56 @@ function field(it){
   return `<div class="essay ${it.pts>=12?'tall':''}"><div class="eh">답안 (풀이 과정)</div><textarea name="a${n}" aria-label="${n}번 답안"></textarea></div>`;
 }
 const blanksOf=it=>{const b=[];it.rows.forEach((r,ri)=>r.forEach((c,ci)=>{if(c&&typeof c==='object')b.push({ri,ci,a:c.a,alt:c.alt||[]});}));return b;};
+
+/* ════════ 2-1. 표 열 너비 맞추기 ════════
+   표는 열 너비를 브라우저가 자동으로 나누는데, 빈칸 입력칸이 폭을 많이 차지해 짧은 글((2 × 3) × (3 × 2) 같은)이
+   좁은 열에서 두세 줄로 꺾이고 행이 세로로 길어졌다. 그래서 글 열마다 '한 줄로 쓸 때 폭' 을 재서
+   (1) 모두 한 줄에 들어가면 → 글 칸은 줄바꿈 금지, 남는 폭은 빈칸 열에 나눔
+   (2) 안 들어가면 → 가장 긴 열부터 줄바꿈을 허용해 가며 들어갈 때까지 (낱말 하나보다 좁게는 안 줄임)
+   열 너비는 % 로 넣어 화면 폭이 바뀌어도 비율이 유지된다. */
+let _meas=null;
+function measW(html,font,ls){ if(!_meas){_meas=document.createElement('span');_meas.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;display:inline-block';document.body.appendChild(_meas);}
+  _meas.style.font=font; _meas.style.letterSpacing=ls; _meas.innerHTML=html; return _meas.getBoundingClientRect().width; }
+function blankW(td){                                   // 빈칸 열 최소 폭 — 정답 길이를 몇 단계로 묶어서 (정확한 길이가 힌트가 되지 않게)
+  const w=+td.dataset.aw||0; return [64,96,136,184,240].find(x=>x>=w)||Math.min(w,320); }
+function fitTables(root){
+  $$('.q table',root).forEach(t=>{
+    if(t.classList.contains('ox')||t.querySelector('[colspan],[rowspan],table')) return;
+    const rows=[...t.rows]; if(!rows.length) return;
+    const nc=rows[0].cells.length; if(nc<2||rows.some(r=>r.cells.length!==nc)) return;
+    const box=t.closest('.tbl-wrap')||t.parentElement, W=box.clientWidth-2; if(W<=0) return;
+    t.style.tableLayout=''; t.style.width=''; const old=t.querySelector('colgroup.fit'); if(old) old.remove();
+    $$('th,td',t).forEach(c=>c.style.whiteSpace='');
+    const need=Array(nc).fill(0), word=Array(nc).fill(0), text=Array(nc).fill(false), blank=Array(nc).fill(false);
+    rows.forEach(r=>[...r.cells].forEach((c,j)=>{
+      const cs=getComputedStyle(c), pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+2;
+      if(c.classList.contains('blank')){ blank[j]=true; need[j]=Math.max(need[j],blankW(c)+pad); return; }
+      if(!c.textContent.trim()&&!c.querySelector('svg,img')) return;
+      text[j]=true; need[j]=Math.max(need[j],measW(c.innerHTML,cs.font,cs.letterSpacing)+pad);
+      c.textContent.split(/\s+/).forEach(x=>{ if(x) word[j]=Math.max(word[j],measW(x.replace(/&/g,'&amp;').replace(/</g,'&lt;'),cs.font,cs.letterSpacing)+pad); });
+    }));
+    const sum=a=>a.reduce((x,y)=>x+y,0);
+    let wid=need.slice(), wrap=new Set();
+    if(sum(need)<=W){
+      const tgt=need.map((_,j)=>j).filter(j=>blank[j]); const T=tgt.length?tgt:need.map((_,j)=>j);
+      const extra=W-sum(need), base=sum(T.map(j=>need[j]));
+      if(!t.classList.contains('tbl')&&!tgt.length){ rows.forEach(r=>[...r.cells].forEach(c=>c.style.whiteSpace='nowrap')); return; }  // 문제 속 작은 표: 한 줄로만
+      T.forEach(j=>wid[j]+=extra*need[j]/base);
+    } else {
+      const order=need.map((_,j)=>j).filter(j=>text[j]).sort((a,b)=>need[b]-need[a]);
+      let ok=false;
+      for(const j of order){ wrap.add(j);
+        const fixed=sum(need.filter((_,k)=>!wrap.has(k))), avail=W-fixed, min=sum([...wrap].map(k=>Math.max(word[k],72)));
+        if(avail>=min){ const base=sum([...wrap].map(k=>need[k]));
+          [...wrap].forEach(k=>wid[k]=Math.max(word[k],avail*need[k]/base)); ok=true; break; } }
+      if(!ok) return;                                   // 낱말 단위로도 안 들어가면 브라우저 배치 그대로
+    }
+    const S=sum(wid);
+    t.insertAdjacentHTML('afterbegin','<colgroup class="fit">'+wid.map(w=>`<col style="width:${(w/S*100).toFixed(2)}%">`).join('')+'</colgroup>');
+    t.style.tableLayout='fixed'; t.style.width='100%';
+    rows.forEach(r=>[...r.cells].forEach((c,j)=>{ if(text[j]&&!wrap.has(j)) c.style.whiteSpace='nowrap'; }));
+  });
+}
 
 /* ════════ 2. 쪽 만들기 (높이를 재서 2단에 자동 배치) ════════ */
 const running=()=>`<div class="running"><span>${META.title}</span><span><b>${META.subject}</b></span></div>`;
@@ -79,6 +129,7 @@ function paginate(){
   const capFirst=PAGE_H-PAD-m.querySelector('.masthead').offsetHeight-18-4;
   m.innerHTML=running()+`<div class="cols"><div class="col" id="mcol">${qs.map(qHTML).join('')}</div><div class="col"></div></div>`;
   const capRest=PAGE_H-PAD-m.querySelector('.running').offsetHeight-18-4;
+  fitTables(m);
   const hs=$$('#mcol .q',m).map(e=>e.offsetHeight);
   m.remove();
   const pages=[]; let p=null, side='R', used=0;
@@ -113,6 +164,7 @@ function render(){
       <div class="cols"><div class="col">${nos.L.map(n=>qHTML(qs[n-1])).join('')}</div><div class="col">${nos.R.map(n=>qHTML(qs[n-1])).join('')}</div></div>${pno(i+1)}</section>`;
   });
   $('#book').innerHTML=h;
+  fitTables($('#book'));
   // 코드 블록(pre)을 줄마다 span 으로 감싼다 — 긴 줄이 줄바꿈될 때 이어진 줄만 깊게 들여써서 실제 들여쓰기와 구분 (가로 스크롤은 인쇄 때 잘림)
   $$('#book .q pre').forEach(p=>{ if(p.querySelector('.pl')) return; p.innerHTML=p.innerHTML.replace(/^\n/,'').split('\n').map(l=>`<span class="pl">${l||' '}</span>`).join(''); });
   // 이어진 줄의 들여쓰기 = 그 줄 자신의 들여쓰기 + 4칸 (줄마다 다르므로 여기서 계산)
@@ -168,6 +220,7 @@ function paint(it){
     }
     const keep=e.querySelector('.self input'); const v=keep?keep.value:null;
     e.querySelector('.exp').innerHTML=x+rubHTML(it)+srcHTML(it)+selfHTML(it);
+    fitTables(e.querySelector('.exp'));
     if(v!=null) e.querySelector('.self input').value=v;
 }
 function reveal(it,on){

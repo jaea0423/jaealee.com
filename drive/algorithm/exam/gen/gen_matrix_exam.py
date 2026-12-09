@@ -63,9 +63,11 @@ def final_tab(D, n, Dn='DP'):
 
 def rec(lhs, lo, body, base=''):
     """점화식 상자 — min 아래에 범위 (판서처럼). <pre> 는 좁은 칸에서 줄이 꺾여 min 과 범위가 어긋나므로 HTML 로"""
-    mn = f'<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;margin:0 .3em"><span>min</span><span style="font-size:.78em">{lo}</span></span>'
+    mn = f'<span style="flex:none;display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;margin:0 .3em"><span>min</span><span style="font-size:.78em">{lo}</span></span>'
     return (f'<div style="border:1px solid #999;padding:8px 10px;margin:6px 0;font-family:\'Nanum Gothic Coding\',monospace;font-size:.92em;line-height:1.7">'
-            f'{lhs} ={mn}( ' + ' + '.join(f'<span style="white-space:nowrap">{t}</span>' for t in body.split(' + ')) + ' )' + (f'<br>{base}' if base else '') + '</div>')
+            f'<div style="display:flex;align-items:baseline"><span style="flex:none;white-space:nowrap">{lhs} =</span>{mn}'
+            f'<span style="flex:1;min-width:0">( ' + ' + '.join(f'<span style="white-space:nowrap">{t}</span>' for t in body.split(' + ')) + ' )</span></div>'
+            + (f'{base}' if base else '') + '</div>')   # 괄호 안이 길면 괄호 안쪽에서만 줄이 꺾여 '(' 아래로 정렬
 REC_Q = rec('DP[a][b]', 'i = (가) … (나)', 'DP[a][(다)] + DP[(라)][b] + P[(마)] P[(바)] P[(사)]', 'DP[i][i] = (아)')
 
 # ════════════════ mat-1a 기본 1회 — 수업 값 · 수업 기호 ════════════════
