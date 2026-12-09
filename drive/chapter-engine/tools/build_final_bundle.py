@@ -34,7 +34,7 @@ body {{ margin: 0; font-family: 'Pretendard Variable', Pretendard, sans-serif; c
 .sheet {{ width: 210mm; height: 297mm; padding: 16mm 15mm 12mm; display: flex; flex-direction: column }}
 .top {{ border-top: 1.6mm solid #111; padding-top: 7mm }}
 .kick {{ font-size: 9pt; color: #555; line-height: 1.6 }}
-h1 {{ font-size: 30pt; font-weight: 800; letter-spacing: -.02em; margin: 3mm 0 0 }}
+h1 {{ font-size: 30pt; font-weight: 800; letter-spacing: -.02em; margin: 0 0 3mm }}
 table {{ width: 100%; border-collapse: collapse; margin-top: 7mm; font-size: 8.5pt }}
 th {{ text-align: left; font-size: 8pt; color: #555; font-weight: 600; border-bottom: .5mm solid #111; padding: 1.4mm 0 }}
 th:nth-child(n+2), td:nth-child(n+2) {{ text-align: right; width: 30mm }}
@@ -42,8 +42,8 @@ td {{ padding: .9mm 0 .9mm 5mm; color: #444 }}
 tr.u td {{ padding: 2.6mm 0 1.2mm; font-size: 10.5pt; font-weight: 700; color: #111; border-top: .25mm solid #111 }}
 .foot {{ margin-top: auto; display: flex; justify-content: space-between; font-size: 7.5pt; color: #555; border-top: .25mm solid #bbb; padding-top: 2.5mm }}
 </style></head><body><div class="sheet">
-<div class="top"><div class="kick">Algorithm · Prof. Jihyun Yoon<br>2026 Fall Semester · Final Exam<br>Date &amp; Time: Thu, Dec 17, 2026, 16:30 – 18:30<br>Location: Engineering Building 6, Room 690</div>
-<h1>Algorithm Final</h1></div>
+<div class="top"><h1>Algorithm Final</h1>
+<div class="kick">Algorithm · Prof. Jihyun Yoon<br>2026 Fall Semester · Final Exam<br>Thu, Dec 17, 2026, 16:30 – 18:30<br>Engineering Building 6, Room 690</div></div>
 <table><thead><tr><th>Chapter</th><th>Chapter Page</th><th>Compilation Page</th></tr></thead><tbody>{"".join(rows)}</tbody></table>
 <div class="foot"><span>Kangwon National University, Dept. of CSE</span><span>이재아 202313564</span></div>
 </div></body></html>'''
