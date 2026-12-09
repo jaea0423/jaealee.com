@@ -4,6 +4,7 @@ import re
 
 # (한글, 영어) — 긴 것부터 적용. 한 글자짜리나 뜻이 여럿인 말 (가지, 해, 행, 열) 은 넣지 않는다
 TERMS = [
+    ('행렬 곱셈 순서', 'matrix chain multiplication'), ('행렬 곱셈', 'matrix multiplication'), ('부분 문제', 'subproblem'), ('바닥 조건', 'base case'), ('점화식', 'recurrence'),
     ('상태 공간 트리', 'state-space tree'), ('동적 계획법', 'dynamic programming'), ('분할 정복', 'divide and conquer'), ('리프 노드', 'leaf node'), ('최적성', 'optimality'), ('가변 길이 코드', 'variable-length code'), ('고정 길이 코드', 'fixed-length code'),
     ('그리디 방법', 'greedy method'), ('그리디 전략', 'greedy strategy'), ('귀납 가정', 'induction hypothesis'),
     ('보조 명제', 'lemma'), ('최적 해', 'optimal solution'), ('시간복잡도', 'time complexity'), ('수행시간', 'running time'),

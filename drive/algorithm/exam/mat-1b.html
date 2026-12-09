@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>알고리즘 D-2. 행렬 곱셈 순서 — 기본 2회</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Gothic:wght@400;700;800&family=Nanum+Gothic+Coding&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../exam-engine/exam.css">
+<style>:root{ --subject:#4F46E5; }  /* 과목 색 — 이 한 줄만 과목마다 다르다 */</style>
+<script src="../../exam-engine/exam.js"></script>
+</head>
+<body>
+<div id="engineMissing" style="max-width:560px;margin:60px auto;padding:18px 20px;border:1.5px solid #141414;background:#fff;font:14px/1.7 sans-serif">
+시험지 엔진을 불러오지 못했습니다.<br>이 파일은 <b>drive/exam-engine/exam.css · exam.js</b> 와 함께 있어야 열립니다.
+(<code>drive/algorithm/exam/mat-1b.html</code> 위치에서 열어 주세요.)</div>
+<script>
+/* ════════ 시험지 정보 ════════ */
+const META = {
+  "org": "Kangwon National University CSE",
+  "subject": "알고리즘",
+  "title": "D-2. 행렬 곱셈 순서 — 기본 2회",
+  "written": "2026년 12월 9일 작성",
+  "slug": "algorithm-mat-1b",
+  "lectureBase": "../lecture",
+  "level": "기본",
+  "mcMax": 1,
+  "scope": "<b>행렬 곱셈 순서 (DP) · 기본 2회</b> (8주차 1차시 · 11/16 대체 영상)<br>새 값 + <b>기호를 바꾼</b> 점화식 (C[s][e], k, d) · ㄱ 모양 · 채우는 순서 · 행렬 4개 표"
+};
+
+/* ════════ 문항 ════════
+   type  : mc 객관식 · ox O/X · short 단답 · table 표 빈칸 · line 코드 줄 고르기 · essay 서술
+   생성  : exam/gen/gen_bt_exam.py — 계산 값은 bt_common.py 에서 assert 로 검증
+   채점  : 엔진은 채점하지 않음. 문항마다 「정답 · 해설」을 펼쳐 스스로 확인 — rubric 은 [기준, 점수] (부분 점수) */
+const EXAM = [
+{"type": "table", "lv": "중", "unit": "점화식 (기호 바꿈)", "pts": 20, "q": "<p>A<sub>s</sub> × ⋯ × A<sub>e</sub> 를 계산하는 최소 비용을 C[s][e], A<sub>j</sub> 의 크기를 d[j] × d[j + 1] 이라 한다. 마지막 곱셈의 위치를 k 라 할 때 점화식(recurrence)의 빈칸을 채우시오.</p><div style=\"border:1px solid #999;padding:8px 10px;margin:6px 0;font-family:'Nanum Gothic Coding',monospace;font-size:.92em;line-height:1.7\">C[s][e] =<span style=\"display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;margin:0 .3em\"><span>min</span><span style=\"font-size:.78em\">k = (가) … (나)</span></span>( <span style=\"white-space:nowrap\">C[s][(다)]</span> + <span style=\"white-space:nowrap\">C[(라)][e]</span> + <span style=\"white-space:nowrap\">d[(마)] d[(바)] d[(사)]</span> )<br>C[j][j] = (아)</div>", "head": ["빈칸", "답"], "rows": [["(가)", {"a": "s"}], ["(나)", {"a": "e − 1", "alt": ["e-1", "e - 1"]}], ["(다)", {"a": "k"}], ["(라)", {"a": "k + 1", "alt": ["k+1"]}], ["(마)", {"a": "s"}], ["(바)", {"a": "k + 1", "alt": ["k+1"]}], ["(사)", {"a": "e + 1", "alt": ["e+1"]}], ["(아)", {"a": "0"}]], "exp": "수업의 DP[a][b], i, P 를 C[s][e], k, d 로 바꾼 것뿐이다. 왼쪽 부분 A_s ~ A_k (d[s] × d[k + 1]), 오른쪽 A_(k+1) ~ A_e (d[k + 1] × d[e + 1]) → 마지막 곱셈 d[s] d[k + 1] d[e + 1].", "src": [["08-1", "s4", "점화식 (11/16 영상)"]]},
+
+{"type": "table", "lv": "중", "unit": "ㄱ 모양", "pts": 15, "q": "<p>행렬 5개 (A₁ ~ A₅) 에서 C[2][5] 를 구한다. k 마다 더하는 두 칸과 마지막 곱셈을 쓰시오. (위 문제의 기호)</p>", "head": ["k", "왼쪽 칸", "오른쪽 칸", "마지막 곱셈"], "rows": [["2", {"a": "C[2][2]"}, {"a": "C[3][5]"}, {"a": "d[2]d[3]d[6]", "alt": ["d[2] d[3] d[6]", "d[2]×d[3]×d[6]"]}], ["3", {"a": "C[2][3]"}, {"a": "C[4][5]"}, {"a": "d[2]d[4]d[6]", "alt": ["d[2] d[4] d[6]", "d[2]×d[4]×d[6]"]}], ["4", {"a": "C[2][4]"}, {"a": "C[5][5]"}, {"a": "d[2]d[5]d[6]", "alt": ["d[2] d[5] d[6]", "d[2]×d[5]×d[6]"]}]], "exp": "k = 2, 3, 4 (s … e − 1). 왼쪽 칸 C[2][2], C[2][3], C[2][4] = 같은 행의 왼쪽, 오른쪽 칸 C[3][5], C[4][5], C[5][5] = 같은 열의 아래 → ㄱ 모양.", "src": [["08-1", "s5", "DP 테이블 채우기 (11/16 영상)"]]},
+
+{"type": "table", "lv": "중", "unit": "채우는 순서", "pts": 10, "q": "<p>행렬 4개의 테이블 C 를 채운다. 각 단계에서 채우는 칸을 모두 쓰시오.</p>", "head": ["단계", "칸"], "rows": [["1", {"a": "C[1][2], C[2][3], C[3][4]", "alt": ["C[1][2],C[2][3],C[3][4]"]}], ["2", {"a": "C[1][3], C[2][4]", "alt": ["C[1][3],C[2][4]"]}], ["3", {"a": "C[1][4]"}]], "exp": "대각선(diagonal) 순서 — e − s = 1 → 2 → 3 (짧은 구간부터). 각 칸에 필요한 ㄱ 모양의 칸은 모두 더 짧은 구간이라 이미 채워져 있다.", "src": [["08-1", "s5", "DP 테이블 채우기 (11/16 영상)"]]},
+
+{"type": "table", "lv": "중", "unit": "행렬 4개 표", "pts": 45, "q": "<p>d = [None, 4, 3, 1, 5, 2] 이다.</p><table class=\"given\" style=\"border-collapse:collapse;margin:6px 0;font-size:inherit\"><tr><th style=\"border:1px solid #999;padding:2px 7px\">행렬</th><th style=\"border:1px solid #999;padding:2px 7px\">A<sub>1</sub></th><th style=\"border:1px solid #999;padding:2px 7px\">A<sub>2</sub></th><th style=\"border:1px solid #999;padding:2px 7px\">A<sub>3</sub></th><th style=\"border:1px solid #999;padding:2px 7px\">A<sub>4</sub></th></tr><tr><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">크기</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">4 × 3</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">3 × 1</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">1 × 5</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">5 × 2</td></tr></table><p>테이블 C 를 채우시오. 각 칸의 후보(candidate) 값 (k 별 합) 과 최솟값을 쓰시오.</p>", "head": ["칸", "k", "값"], "rows": [["C[1][2]", "k = 1", {"a": "12"}], ["C[2][3]", "k = 2", {"a": "15"}], ["C[3][4]", "k = 3", {"a": "10"}], ["C[1][3]", "k = 1", {"a": "75"}], ["C[1][3]", "k = 2", {"a": "32"}], ["<b>C[1][3]</b>", "<b>min</b>", {"a": "32"}], ["C[2][4]", "k = 2", {"a": "16"}], ["C[2][4]", "k = 3", {"a": "45"}], ["<b>C[2][4]</b>", "<b>min</b>", {"a": "16"}], ["C[1][4]", "k = 1", {"a": "40"}], ["C[1][4]", "k = 2", {"a": "30"}], ["C[1][4]", "k = 3", {"a": "72"}], ["<b>C[1][4]</b>", "<b>min</b>", {"a": "30"}]], "exp": "<b>C[1][2]</b> — k = 1: C[1][1] + C[2][2] + d[1]d[2]d[3] = 0 + 0 + 4×3×1 = 12<br><b>C[2][3]</b> — k = 2: C[2][2] + C[3][3] + d[2]d[3]d[4] = 0 + 0 + 3×1×5 = 15<br><b>C[3][4]</b> — k = 3: C[3][3] + C[4][4] + d[3]d[4]d[5] = 0 + 0 + 1×5×2 = 10<br><b>C[1][3]</b> — k = 1: C[1][1] + C[2][3] + d[1]d[2]d[4] = 0 + 15 + 4×3×5 = 75 / k = 2: C[1][2] + C[3][3] + d[1]d[3]d[4] = 12 + 0 + 4×1×5 = 32 → <b>32</b><br><b>C[2][4]</b> — k = 2: C[2][2] + C[3][4] + d[2]d[3]d[5] = 0 + 10 + 3×1×2 = 16 / k = 3: C[2][3] + C[4][4] + d[2]d[4]d[5] = 15 + 0 + 3×5×2 = 45 → <b>16</b><br><b>C[1][4]</b> — k = 1: C[1][1] + C[2][4] + d[1]d[2]d[5] = 0 + 16 + 4×3×2 = 40 / k = 2: C[1][2] + C[3][4] + d[1]d[3]d[5] = 12 + 10 + 4×1×2 = 30 / k = 3: C[1][3] + C[4][4] + d[1]d[4]d[5] = 32 + 0 + 4×5×2 = 72 → <b>30</b><br>답 C[1][4] = 30 (k = 2 → (A₁ × A₂) × (A₃ × A₄)). 수업 예제와 달리 가운데에서 split 된다.<table class=\"given\" style=\"border-collapse:collapse;margin:6px 0;font-size:inherit\"><tr><th style=\"border:1px solid #999;padding:2px 7px\">a \\ b</th><th style=\"border:1px solid #999;padding:2px 7px\">1</th><th style=\"border:1px solid #999;padding:2px 7px\">2</th><th style=\"border:1px solid #999;padding:2px 7px\">3</th><th style=\"border:1px solid #999;padding:2px 7px\">4</th></tr><tr><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">1</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">0</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">12</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">32</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">30</td></tr><tr><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">2</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">×</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">0</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">15</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">16</td></tr><tr><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">3</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">×</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">×</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">0</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">10</td></tr><tr><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">4</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">×</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">×</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">×</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">0</td></tr></table>", "src": [["08-1", "s5", "DP 테이블 채우기 (11/16 영상)"]]},
+
+{"type": "ox", "lv": "하", "unit": "개념", "pts": 10, "q": "<p>위 기호 (C, k, d) 로 쓴 행렬 곱셈 순서(matrix chain multiplication) DP 에 대한 설명이다. 각 문장이 맞으면 O, 틀리면 X 를 고르시오.</p>", "items": [["k 는 s 부터 e 까지 바꿔 가며 비교한다.", false], ["A₁ ~ A₄ 의 답은 C[1][4] 칸에 있다.", true], ["C[2][4] 를 구할 때 C[1][4] 가 필요하다.", false], ["행렬이 n 개이면 d 에는 None 을 빼고 n + 1 개의 값이 있다.", true], ["모든 순서를 다 계산하는 방법보다 DP 가 빠르다.", true]], "exp": "<b>ㄱ (X)</b> k = s … e − 1. k = e 이면 오른쪽 부분 C[e + 1][e] 가 존재하지 않는다.<br><b>ㄴ (O)</b> 테이블의 오른쪽 위 칸.<br><b>ㄷ (X)</b> C[1][4] 는 더 긴 구간 — C[2][4] 를 쓰는 쪽이다.<br><b>ㄹ (O)</b> 이웃한 행렬이 크기 하나를 공유한다.<br><b>ㅁ (O)</b> 모든 순서 O(4ⁿ), DP O(n³).", "src": [["08-1", "s4", "점화식 (11/16 영상)"], ["08-1", "s3", "모든 순서 O(4ⁿ)"]]}
+];
+</script>
+</body>
+</html>
