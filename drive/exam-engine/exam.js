@@ -285,7 +285,9 @@ const stamp=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const fileBase=()=>`${META.slug||'exam'}-${stamp()}`;
 function toast(t,ms){const e=$('#toast'); e.textContent=t; e.classList.add('on'); clearTimeout(e._t); if(ms) e._t=setTimeout(()=>e.classList.remove('on'),ms);}
 // 인쇄 직전: 각 쪽의 실제 높이를 재서 A4 한 장에 맞는 zoom 을 준다 (채점 후 해설로 길어진 쪽은 더 줄여서 한 장에)
-const A4W=793.7, A4H=1122.5, PW=860;
+// Safari 는 @page margin:0 을 따르지 않고 자체 여백을 둬서, A4 를 꽉 채운 쪽은 아래 꼬리말 (쪽 번호) 만 다음 장으로 넘어갔다.
+// → 인쇄 여백 15mm 를 두고 그 안 (180 × 267mm) 에 맞춘다 — Safari 여백이 0.5in (12.7mm) 이어도 들어감. 여백을 따르는 Chrome 도 같은 결과, 1px 은 반올림 여유.
+const MM=96/25.4, A4W=(210-30)*MM-1, A4H=(297-30)*MM-1, PW=860;
 function preparePrint(){
   document.body.classList.add('printing');
   const pages=$$('#book .page').filter(p=>getComputedStyle(p).display!=='none');
