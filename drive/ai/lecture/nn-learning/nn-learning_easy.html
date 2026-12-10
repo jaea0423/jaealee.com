@@ -1,0 +1,1741 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>신경망의 학습 — 쉬운 슬라이드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --desk:#D9DDE5;      /* 슬라이드 뒤 바탕 */
+  --paper:#FFFFFF;     /* 슬라이드 */
+  --ink:#1C2033;       /* 본문 */
+  --mute:#646A7B;      /* 보조 글자 */
+  --rule:#E3E6EC;      /* 선 */
+  --soft:#F4F5F8;      /* 옅은 칸 */
+  --violet:#5B3CF5;    /* 과목색: 번호·기호 */
+  --hl:#DCD2FF;        /* 보라 형광펜 */
+  --T:#14795A;         /* 참 */
+  --F:#C2410C;         /* 거짓 */
+  --sans:'IBM Plex Sans KR',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --latin:'Inter',system-ui,sans-serif;
+  /* 예전 화면에서 가져온 그림(SVG)이 쓰는 색 이름 */
+  --accent:var(--violet); --accent-soft:#EEEAFE; --surface:#FFFFFF; --ink-2:#4A5063; --ink-3:#8A90A2; --line:var(--rule); --font:var(--sans);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--desk);color:var(--ink);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+a{color:var(--violet)}
+
+/* 위 막대 */
+.bar{position:fixed;inset:0 0 auto 0;height:50px;display:flex;align-items:center;gap:10px;padding:0 16px;z-index:20}
+.bar .home{font-weight:600;font-size:15px;color:var(--ink);text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px}
+.bar .home::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--violet)}
+.bar button,.bar a.btn{font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:rgba(255,255,255,.75);border:1px solid rgba(28,32,51,.12);border-radius:8px;height:34px;padding:0 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.bar button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#pdfBtn{gap:7px;max-width:46vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#pdfBtn::before{content:"PDF";font-size:10.5px;font-weight:700;color:#fff;background:var(--violet);border-radius:4px;padding:1px 5px;flex:none}
+#pdfBtn[hidden]{display:none}
+#noteBtn{color:#fff;background:var(--violet);border-color:var(--violet)}
+#noteBtn:hover{background:#4A2EE0}
+#pdfBtn.missing{color:var(--mute);cursor:default}
+#pdfBtn.missing::before{background:var(--mute)}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+
+/* 무대: 1280×720 슬라이드를 화면 크기에 맞춰 확대·축소 */
+.view{position:fixed;top:50px;bottom:46px;left:0;right:0;overflow:hidden}
+.stage{width:1280px;height:720px;position:absolute;left:50%;top:50%;transform-origin:center center}
+.slide{position:absolute;inset:0;background:var(--paper);border-radius:6px;box-shadow:0 1px 0 rgba(28,32,51,.06),0 30px 60px -30px rgba(28,32,51,.35);
+  padding:78px 88px 58px;display:none;flex-direction:column;overflow:hidden;font-size:24px;cursor:pointer}
+.slide.on{display:flex}
+.slide .where{position:absolute;left:88px;top:30px;font-size:16px;color:var(--mute);font-weight:500}
+.slide .where b{color:var(--violet);font-weight:700;margin-right:10px;font-variant-numeric:tabular-nums}
+.slide .pno{position:absolute;right:36px;bottom:22px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.slide a,.slide table{cursor:auto}
+
+/* 글자 — 슬라이드 기준 크기(24px)의 배수. 넘치면 스크립트가 기준 크기를 줄인다 */
+h1{font-size:2.6em;line-height:1.16;font-weight:700;letter-spacing:-.03em;margin:0}
+h2{font-size:1.66em;line-height:1.25;font-weight:700;letter-spacing:-.025em;margin:0 0 .9em}
+p{font-size:1em;line-height:1.7;margin:0 0 .6em}
+li{font-size:1em;line-height:1.6;margin:0 0 .35em}
+ul,ol{margin:0 0 .6em;padding-left:1.2em}
+li::marker{color:var(--violet)}
+b{font-weight:600}
+mark{background:linear-gradient(transparent 52%,var(--hl) 52%);color:inherit;padding:0 .08em}
+.small{font-size:.8em;color:var(--mute);line-height:1.6}
+.mono{font-family:var(--mono);font-weight:600}
+.t{color:var(--T);font-family:var(--mono);font-weight:600}
+.f{color:var(--F);font-family:var(--mono);font-weight:600}
+.v{color:var(--violet)}
+.body{flex:1;min-height:0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.cols.wide-l{grid-template-columns:1.25fr 1fr}
+.cols.wide-r{grid-template-columns:1fr 1.2fr}
+.box{background:var(--soft);border-radius:8px;padding:.8em 1em}
+.box .h{font-size:.75em;font-weight:700;color:var(--violet);margin-bottom:.35em}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+figure{margin:0}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:.7em;color:var(--mute);margin-top:.4em;line-height:1.5}
+
+/* 영어 병기: 핵심 키워드만, 다른 글꼴로 작고 흐리게 */
+.en{font-family:var(--latin);font-weight:400;font-size:.7em;color:#8A90A2;letter-spacing:0;margin-left:.15em;white-space:nowrap}
+h1 .en,h2 .en{font-size:.5em;font-weight:400}
+.divider .en{color:#8F95AE}
+/* 그림 */
+figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--rule);border-radius:6px}
+figure.img{display:flex;flex-direction:column;align-items:center}
+.sv-acc{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.sv-ah{fill:var(--ink-2)}
+.sv-axis{stroke:var(--ink-3);stroke-width:1.2;fill:none}
+.sv-box{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.3}
+.sv-dash{stroke-dasharray:5 4}
+.sv-line{stroke:var(--ink-2);stroke-width:1.5;fill:none}
+.sv-s{fill:var(--ink-2);font-size:11px;font-family:var(--font)}
+.sv-t{fill:var(--ink);font-size:12.5px;font-weight:700;font-family:var(--font)}
+.sv-x{fill:var(--ink-3);font-size:10.5px;font-family:var(--font)}
+.code{font-family:var(--mono);font-size:.78em;line-height:1.6;background:#1C2033;color:#E6E8F0;border-radius:8px;padding:.8em 1em;white-space:pre;margin:0 0 .6em}
+.code .c{color:#8F95AE}
+.code .k{color:#C4B5FD}
+.tag2{display:inline-block;font-size:.62em;font-weight:700;color:var(--violet);border:1px solid #DDD5FF;background:#F3F0FF;border-radius:4px;padding:.05em .45em;vertical-align:.2em;margin-left:.4em}
+.warn{background:#FFF4E5;border-radius:8px;padding:.7em 1em}
+.warn .h{color:#B45309}
+
+/* 수식 */
+.fx{font-family:var(--sans);font-size:1.3em;text-align:center;background:var(--soft);border-radius:8px;padding:.45em .8em;margin:0 0 .7em;line-height:1.5}
+.fx.l{text-align:left}
+.fx .note{display:block;font-family:var(--sans);font-size:.6em;color:var(--mute);margin-top:.2em}
+.m{font-family:var(--sans);font-style:normal;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.25}
+.frac>span:last-child{border-top:1.5px solid currentColor;padding-top:.05em}
+.frac>span{padding:0 .2em}
+.big-sum{font-size:1.35em;vertical-align:-.12em}
+sub,sup{font-size:.68em;line-height:0}
+
+.swap{position:relative;cursor:zoom-in;display:block;width:100%;outline-offset:3px}
+.swap .rd svg,.plain-fig svg{display:block;height:var(--mh,360px);width:auto;max-width:100%;margin:0 auto}
+.plain-fig{display:block;width:100%}
+.swap .orig{display:none;max-height:var(--mh,360px)}
+.swap.show-orig .orig{display:block}
+.swap.show-orig .rd{display:none}
+.swap-tag{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:4px;font-size:12px;line-height:1.2;color:var(--mute)}
+.swap-tag .zoom{font:inherit;font-size:12px;color:var(--violet);background:#fff;border:1px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:zoom-in}
+.swap-tag .zoom:hover{border-color:var(--violet)}
+/* 크게 보기: 그림 하나를 화면 가득 */
+#zoomer{position:fixed;inset:0;z-index:60;background:rgba(244,245,248,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px}
+#zoomer[hidden]{display:none}
+#zoomer .swap{width:auto;max-width:96vw;background:#fff;padding:12px;border-radius:8px;box-shadow:0 10px 40px -20px rgba(28,32,51,.4)}
+#zoomer .swap .rd svg{height:auto;width:min(94vw,calc(84vh * var(--ar,1.5)));max-height:84vh}
+#zoomer .swap .orig{max-height:84vh;max-width:94vw}
+#zoomer .swap-tag{display:none}
+#zoomer .zhint{font-size:14px;color:var(--mute)}
+.swap-tag b{color:var(--violet);font-weight:600}
+.swap.show-orig .swap-tag b{color:var(--F)}
+figure.img .swap + figcaption{text-align:center}
+
+/* 표지 */
+.cover{justify-content:flex-end;padding-bottom:84px}
+.cover .course{font-size:.9em;color:var(--mute);margin-bottom:1em}
+.cover .meta{font-size:.85em;color:var(--mute);margin-top:1.2em;display:flex;gap:1.4em;flex-wrap:wrap}
+.cover .big{position:absolute;right:72px;top:40px;font-size:220px;font-weight:700;letter-spacing:-.05em;color:#EEEAFE;line-height:1}
+.cover .how{position:absolute;left:88px;top:40px;font-size:.75em;color:var(--mute)}
+.cover .how .k{font-family:var(--mono);font-size:.9em;border:1px solid var(--rule);border-radius:5px;padding:.05em .4em;margin:0 .15em;background:var(--soft)}
+
+/* Part 구분 */
+.divider{justify-content:center;background:var(--ink);color:#fff}
+.divider .where{color:#9AA0B8}
+.divider .part{font-size:1em;color:#B9AEFF;margin-bottom:.8em;font-weight:600}
+.divider h1{font-size:2.9em}
+.divider .road{display:flex;margin-top:1.6em;font-size:.95em;color:#C8CCDA;flex-wrap:wrap;row-gap:.4em}
+.divider .road span{padding:0 1.1em;border-left:1px solid #3A3F57}
+.divider .road span:first-child{padding-left:0;border-left:0}
+.divider .road b{color:#fff;font-weight:600}
+.divider .pno{color:#9AA0B8}
+
+/* 섹션 첫 장 */
+.opener .num{font-size:6em;font-weight:700;color:var(--violet);line-height:.9;letter-spacing:-.05em;margin-bottom:.22em;font-variant-numeric:tabular-nums}
+.opener h1{font-size:2.5em;margin-bottom:.75em}
+
+/* 비교 칸 */
+.pane{border-top:4px solid var(--ink);padding-top:.8em}
+.pane.yes{border-color:var(--T)}.pane.no{border-color:var(--F)}
+.pane .tag{font-size:.8em;font-weight:700;margin-bottom:.4em}
+.pane.yes .tag{color:var(--T)}.pane.no .tag{color:var(--F)}
+.pane .say{font-size:1.35em;font-weight:600;line-height:1.35;margin-bottom:.45em}
+
+/* 흐름 */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:1.2em}
+.flow .st{padding:.2em 1em .4em;border-left:1px solid var(--rule)}
+.flow .st:first-child{border-left:0;padding-left:0}
+.flow .n{font-size:.75em;color:var(--violet);font-weight:700;font-variant-numeric:tabular-nums}
+.flow .k{font-size:1.3em;font-weight:700;margin:.15em 0 .25em}
+.flow .d{font-size:.8em;color:var(--mute);line-height:1.5}
+
+/* 규칙·식 */
+.rules{font-family:var(--mono);font-size:1em;line-height:1.75;background:var(--soft);border-radius:8px;padding:.7em 1em;margin:0 0 .8em;white-space:pre}
+.rules .kw{color:var(--violet)}
+.eqn{display:flex;align-items:center;gap:.6em;margin:0 0 1em;flex-wrap:wrap}
+.eqn .bx{border:2px solid var(--ink);border-radius:6px;padding:.4em .7em;font-size:.9em;font-weight:600;white-space:nowrap}
+.eqn .bx.out{background:var(--ink);color:#fff}
+.eqn .op{font-size:1.3em;color:var(--mute)}
+
+/* 표 */
+table{border-collapse:collapse;width:100%}
+.ops td{font-size:1em;padding:.5em .4em;border-bottom:1px solid var(--rule);vertical-align:baseline}
+.ops td:first-child{font-family:var(--mono);font-weight:600;width:6.2em;color:var(--violet)}
+.ops td:nth-child(2){width:7.6em;color:var(--mute);font-size:.85em}
+.ops tr:last-child td{border-bottom:0}
+.truth th,.truth td{font-family:var(--mono);font-size:1.15em;padding:.32em .7em;text-align:center}
+.truth th{font-size:1em;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink)}
+.truth td{border-bottom:1px solid var(--rule)}
+.truth .sep{border-left:2px solid var(--rule)}
+.truth .x{background:var(--hl);border-radius:4px}
+.mini td,.mini th{font-size:.85em;padding:.35em .4em;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.mini th{color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink)}
+.mini tr:last-child td{border-bottom:0}
+.mini td.mono{white-space:nowrap}
+.nw{white-space:nowrap}
+
+/* 단계 풀이 */
+.steps{list-style:none;padding:0;margin:0 0 .6em;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.1em 1fr;margin:0 0 .55em;align-items:baseline}
+.steps li::before{content:counter(s);font-size:.8em;font-weight:700;color:#fff;background:var(--violet);width:1.7em;height:1.7em;border-radius:50%;display:grid;place-items:center;font-variant-numeric:tabular-nums;transform:translateY(.15em)}
+.quote{font-size:1.35em;font-weight:600;line-height:1.4;margin:0 0 .7em}
+.answer{font-size:1.3em;font-weight:700}
+
+/* 교수님 말씀 */
+.prof{justify-content:center}
+.prof .who{font-size:.85em;color:var(--violet);font-weight:700;margin-bottom:.8em}
+.prof blockquote{margin:0 0 1em;font-size:1.6em;font-weight:600;line-height:1.4}
+
+/* 술어 그림 */
+.pred{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-bottom:1em}
+.pred .ex{font-family:var(--mono);font-size:1.6em;font-weight:600;margin-bottom:.25em}
+.pred .ex .p{color:var(--violet)}
+
+/* 정리 */
+.recap li{font-size:1.05em;margin:0 0 .65em}
+.recap .h2sub{font-size:.85em;color:var(--mute);margin:-.5em 0 1.1em}
+
+/* 문제 */
+.quiz .qn{font-size:.8em;font-weight:700;color:var(--violet);margin-bottom:.5em}
+.quiz .q{font-size:1.3em;font-weight:600;line-height:1.45;margin-bottom:.8em}
+.quiz ol.ch{padding-left:1.4em;margin-bottom:.8em}
+.quiz .ans{background:var(--soft);border-radius:8px;padding:.7em 1em;cursor:pointer}
+.quiz .ans .lab{font-weight:700;color:var(--violet);margin-right:.5em}
+.quiz .ans .in{display:none}
+.quiz .ans.open .in{display:inline}
+.quiz .ans:not(.open)::after{content:"눌러서 정답 보기";color:var(--mute);font-size:.85em}
+
+
+/* 아래 이동 막대 */
+.nav{position:fixed;left:0;right:0;bottom:0;height:46px;display:flex;align-items:center;gap:12px;padding:0 16px;z-index:20}
+.nav button{font:inherit;font-size:16px;border:0;background:transparent;color:var(--ink);width:40px;height:34px;border-radius:8px;cursor:pointer}
+.nav button:hover{background:rgba(255,255,255,.6)}
+.nav .track{flex:1;height:4px;background:rgba(28,32,51,.12);border-radius:4px;overflow:hidden}
+.nav .track i{display:block;height:100%;background:var(--violet);width:0}
+.nav .cnt{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px}
+.nav .cnt input{font:inherit;font-size:14px;font-weight:600;color:var(--ink);width:52px;height:28px;text-align:center;border:1px solid rgba(28,32,51,.18);border-radius:6px;background:rgba(255,255,255,.85);font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.nav .cnt input::-webkit-inner-spin-button,.nav .cnt input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.nav .cnt input:focus{outline:2px solid var(--violet);outline-offset:1px;background:#fff}
+
+/* 왼쪽 목차 (기본 접힘) */
+.toc{position:fixed;top:0;left:0;bottom:0;width:340px;background:var(--paper);border-right:1px solid var(--rule);z-index:30;padding:60px 0 24px;overflow-y:auto;transform:translateX(-100%);transition:transform .2s}
+body.toc-on .toc{transform:none;box-shadow:20px 0 60px -30px rgba(28,32,51,.4)}
+.toc a{display:grid;grid-template-columns:44px 1fr;padding:8px 22px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.45}
+.toc a span{color:var(--mute);font-variant-numeric:tabular-nums}
+.toc a.sec{font-weight:700;margin-top:10px}
+.toc a.sec span{color:var(--violet)}
+.toc .tochead{padding:0 22px 14px;border-bottom:1px solid var(--rule);margin-bottom:6px;font-size:14px;line-height:1.5}
+.toc .tochead b{display:block;font-size:15.5px;margin-bottom:8px}
+.toc .tochead span{display:block;font-size:12.5px;color:var(--mute);margin-bottom:2px}
+.toc .tochead a.doc{display:block;padding:2px 0;color:var(--violet);font-size:14px}
+.toc a em{grid-column:2;font-style:normal;font-weight:500;font-size:12.5px;color:var(--mute);margin-top:2px}
+.toc a:hover{background:var(--soft)}
+.toc a.on{background:#EEEAFE}
+.scrim{position:fixed;inset:0;background:rgba(28,32,51,.25);z-index:25;display:none}
+body.toc-on .scrim{display:block}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 인쇄: 슬라이드를 한 장씩 */
+@media print{
+  @page{size:1280px 720px;margin:0}
+  body{overflow:visible;background:#fff}
+  .bar,.nav,.toc,.scrim{display:none!important}
+  html,body{height:auto}
+  .view{position:static;overflow:visible}
+  .stage{position:static;transform:none!important;width:auto;height:auto}
+  .slide{position:relative;display:flex!important;width:1280px;height:720px;box-shadow:none;border-radius:0;page-break-after:always}
+  .quiz .ans .in{display:inline}
+  .quiz .ans::after{display:none!important}
+  /* 다시 그린 그림만 인쇄 (원본·전환 안내·크게 보기 단추는 빼기) */
+  .swap-tag,#zoomer{display:none!important}
+  .swap .orig{display:none!important}
+  .swap .rd{display:block!important}
+}
+.swap.noorig .orig{display:none!important}.swap.noorig.show-orig .rd{display:block!important}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="home" href="../">인공지능 · 신경망의 학습 쉬운 슬라이드</a>
+  <a class="btn" id="pdfBtn" target="_blank" rel="noopener" hidden></a>
+  <a class="btn" id="pdfDl" href="nn-learning_easy-deck.pdf" target="_blank" rel="noopener" title="슬라이드 전체를 PDF로 — 아이패드 필기용">PDF 저장</a>
+  <button type="button" id="tocBtn" aria-pressed="false">목차</button>
+  <a class="btn" href="nn-learning.html">예전 화면</a>
+</header>
+
+<nav class="toc" id="toc" aria-label="목차"></nav>
+<div class="scrim" id="scrim"></div>
+
+<main class="view" id="view">
+<div class="stage" id="stage">
+<script type="application/json" id="docs">{"nn":{"name":"Learning in NN","file":"nn-learning-slides.pdf","offset":1}}</script>
+<style>
+.exam-mark:empty{display:none}
+.step{display:inline-block;align-self:flex-start;font-size:.68em;font-weight:700;color:var(--violet);background:#F3F0FF;border:1px solid #DDD5FF;border-radius:999px;padding:.12em .75em;margin:0 0 .55em}
+.step.key{color:#fff;background:var(--violet);border-color:var(--violet)}
+.step.flip{color:#fff;background:var(--F);border-color:var(--F)}
+.step.fig{color:var(--ink);background:var(--soft);border-color:var(--rule)}
+.step.more{color:var(--mute);background:#fff;border-color:var(--rule)}
+.step.warn2{color:#B45309;background:#FFF4E5;border-color:#FCD9A8}
+.lead{font-size:1.1em;line-height:1.7;margin:0 0 .65em}
+.lead:last-child{margin-bottom:0}
+.e-list{margin:0;padding-left:1.2em}
+.e-list li{font-size:1.06em;line-height:1.6;margin:0 0 .45em}
+.e-key{background:#F3F0FF;border-left:6px solid var(--violet);border-radius:8px;padding:.9em 1.2em}
+.e-key p{font-size:1.15em;font-weight:600;line-height:1.55;margin:0 0 .7em}
+.e-key p:last-child{margin-bottom:0}
+.e-flip{list-style:none;padding:0;margin:0}
+.e-flip li{margin:0 0 1em;font-size:1.02em;line-height:1.5}
+.e-flip li:last-child{margin-bottom:0}
+.e-flip .x,.e-flip .o{display:block;position:relative;padding-left:1.5em}
+.e-flip .x::before,.e-flip .o::before{position:absolute;left:0;top:0}
+.e-flip .x{color:var(--F)}
+.e-flip .o{color:var(--T);margin-top:.2em}
+.e-flip .x::before{content:"✗";font-weight:700}
+.e-flip .o::before{content:"✓";font-weight:700}
+.e-flip .o{font-weight:600}
+.e-fig{display:flex;flex-direction:column;align-items:center}
+.e-fig a{display:block}
+.e-fig img{display:block;width:auto;max-width:100%;margin:0 auto;border:1px solid var(--rule);border-radius:6px}
+.e-fig figcaption{text-align:center}
+.e-read{font-size:1em}
+.e-read li{font-size:1em;line-height:1.55;margin:0 0 .45em}
+.pt{display:inline-block;font-size:.66em;font-weight:700;color:#B45309;background:#FFF4E5;border:1px solid #FCD9A8;border-radius:4px;padding:.05em .45em;vertical-align:.18em;margin-left:.3em;white-space:nowrap}
+.gs{display:inline-block;font-size:.62em;font-weight:600;color:var(--mute);border:1px solid var(--rule);border-radius:4px;padding:.02em .4em;vertical-align:.2em;margin-left:.3em;white-space:nowrap}
+.e-tbl td,.e-tbl th{font-size:.98em;padding:.42em .5em;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;line-height:1.45}
+.e-tbl th{color:var(--mute);font-weight:600;font-size:.82em;border-bottom:2px solid var(--ink)}
+.e-tbl tr:last-child td{border-bottom:0}
+.e-fx{font-size:1.3em;text-align:center;background:var(--soft);border-radius:8px;padding:.45em .8em;margin:0 0 .6em;line-height:1.55}
+.e-say{font-size:1.02em;line-height:1.65}
+.e-legend{display:grid;grid-template-columns:auto 1fr;gap:.55em 1em;align-items:baseline;font-size:1.02em;line-height:1.5}
+.e-legend .k{font-weight:700;white-space:nowrap}
+.e-legend .k.x{color:var(--F)}.e-legend .k.o{color:var(--T)}
+.e-links{display:flex;flex-wrap:wrap;gap:.5em .8em;margin-top:.2em}
+.e-links a{font-size:.85em;font-weight:600;text-decoration:none;border:1px solid #DDD5FF;background:#F3F0FF;border-radius:8px;padding:.3em .7em}
+.slide.prof .pt{font-size:.5em}
+.ss{display:inline-flex;flex-direction:column;vertical-align:.42em;line-height:1;margin-left:.04em}
+.ss sup,.ss sub{font-size:.62em;line-height:1.15;vertical-align:baseline;position:static}
+.e-fig figcaption{font-size:.78em}
+.quiz ol.ch{list-style:none;padding-left:.2em}
+.quiz ol.ch li{padding-left:1.6em;text-indent:-1.6em}
+</style>
+
+<!-- ===================== 표지 ===================== -->
+<section class="slide cover" data-name="표지">
+  <div class="how">넘기기 <span class="k">←</span><span class="k">→</span> · <span class="k">Space</span> 다음 장 · 화면 클릭 (왼쪽 3분의 1은 이전) · <span class="k">M</span> 목차</div>
+  <div class="big" aria-hidden="true">P·2</div>
+  <div class="course">인공지능 · 기말 범위 2장 · 쉬운 슬라이드</div>
+  <h1>신경망의 학습</h1>
+  <div class="meta"><span>교안 Learning in Artificial Neural Networks 1–23쪽</span><span>2026.11.9 (월) 게시</span><span>강은송 교수님</span></div>
+</section>
+
+<section class="slide" data-name="시작">
+  <div class="step">시작</div>
+  <h2>이 교안에서 배우는 것</h2>
+  <div class="body">
+    <ol class="e-list">
+      <li>학습이란 무엇인가 — 가중치를 데이터로부터 자동으로 찾는 것</li>
+      <li>손실 함수(오차제곱합·교차 엔트로피)로 "얼마나 틀렸는지"를 재는 법</li>
+      <li>배치·확률적·미니배치 경사 하강법의 차이(1 에폭에 몇 번 갱신하나)</li>
+      <li>미분·편미분·기울기의 뜻, 경사 하강법과 학습률</li>
+      <li>학습 4단계(미니배치 → 기울기 → 갱신 → 반복)와 교안 코드의 흐름</li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide" data-name="시작">
+  <div class="step">시작</div>
+  <h2>이 슬라이드 읽는 법</h2>
+  <div class="body">
+    <p class="lead" style="margin-bottom:.8em">개념마다 <b>무엇인가 → 왜 필요한가 → 교안 그림 → 꼭 기억할 문장 → 반대로 바꾸면 틀리는 문장</b> 순서로 넘어갑니다.</p>
+    <div class="e-legend">
+      <span class="k x">✗ 빨간 줄</span><span>시험 보기처럼 말을 반대로 바꾼 <b>틀린 문장</b>입니다.</span>
+      <span class="k o">✓ 초록 줄</span><span>그 문장을 바르게 고친 것입니다.</span>
+      <span class="k"><span class="pt" style="margin:0">교수님 언급</span></span><span>수업 기록에 남은 교수님 말씀입니다.</span>
+      <span class="k"><span class="gs" style="margin:0">보충</span></span><span>교안에 없는 설명을 덧붙인 것입니다.</span>
+    </div>
+    <p style="font-size:.85em;margin:.9em 0 .3em">오른쪽 위 <b>PDF</b> 버튼은 지금 장의 교안 쪽을 엽니다. 그림을 누르면 원본이 크게 열립니다.</p>
+    <div class="e-links"><a href="nn-learning-slides.pdf" target="_blank" rel="noopener">교안 PDF</a><a href="nn-learning.html">자세한 정리 슬라이드 (계산 예·코드 한 줄씩)</a></div>
+  </div>
+</section>
+
+<!-- ===================== Part 1 ===================== -->
+<section class="slide divider" data-name="Part 1" data-doc="nn" data-pg="1–10">
+  <div class="part">Part 1 · 교안 1–10쪽</div>
+  <h1>손실 함수와 미니배치</h1>
+  <div class="road"><span><b>01</b> 학습이란</span><span><b>02</b> 손실 함수</span><span><b>03</b> 원-핫 · 로그</span><span><b>04</b> 미니배치 학습</span><span><b>05</b> 배치 vs 미니배치</span><span><b>06</b> 경사 하강법 세 가지</span><span><b>07</b> 왜 손실 함수인가</span><span><b>08</b> 계단 vs 시그모이드</span></div>
+</section>
+
+<!-- 01 -->
+<section class="slide" data-sec="01" data-name="학습이란" data-doc="nn" data-pg="1">
+  <div class="step">무엇인가</div>
+  <h2>학습 = 가중치를 데이터로 자동으로 찾기 <span class="exam-mark" data-sec="s01"></span></h2>
+  <div class="body">
+    <p class="lead"><b>학습</b><span class="en">learning</span>은 훈련 데이터로부터 <mark>최적의 가중치 매개변수를 자동으로</mark> 얻는 과정입니다.</p>
+    <p class="lead"><b>손실 함수</b><span class="en">loss function</span>는 신경망이 얼마나 잘 동작하는지를 숫자 하나로 잽니다. 값이 클수록 많이 틀린 것입니다.</p>
+    <p class="lead">학습의 목표는 손실 값을 <mark>최소화</mark>하는 가중치·편향을 찾는 것입니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="01" data-name="학습이란" data-doc="nn" data-pg="1">
+  <div class="step">왜 필요한가</div>
+  <h2>가중치가 수만 개면 사람이 정할 수 없습니다</h2>
+  <div class="body">
+    <p class="lead">P1에서는 AND 게이트의 가중치와 임계값을 <b>사람이</b> 골랐습니다. 매개변수가 세 개뿐이라 가능했습니다.</p>
+    <p class="lead">이 교안 21쪽의 신경망은 매개변수가 약 4만 개입니다 <span class="gs">보충</span>. 사람이 하나씩 정할 수 없으므로 <mark>데이터로부터 자동으로</mark> 찾습니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="01" data-name="학습이란" data-doc="nn" data-pg="1">
+  <div class="step">어떻게 — 이 교안 전체의 흐름</div>
+  <h2>재고, 방향을 구하고, 반대로 옮기고, 반복</h2>
+  <div class="body">
+    <ol class="steps" style="font-size:1.08em">
+      <li><span><b>손실을 잽니다.</b> 출력과 정답이 얼마나 다른지 숫자 하나로 (Part 1)</span></li>
+      <li><span><b>기울기를 구합니다.</b> 각 매개변수를 조금 바꾸면 손실이 어느 쪽으로 변하는지 (Part 2)</span></li>
+      <li><span><b>기울기의 반대쪽으로 조금 옮깁니다.</b> 이 방법이 <b>경사 하강법</b><span class="en">gradient descent</span>입니다.</span></li>
+      <li><span><b>반복합니다.</b> 손실이 충분히 작아질 때까지 (Part 3)</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide" data-sec="01" data-name="학습이란" data-doc="nn" data-pg="1">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>01 · 학습이란</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>학습은 훈련 데이터로부터 최적의 가중치를 자동으로 얻는 과정입니다.</p>
+      <p>학습의 목표는 손실 함수 값을 최소화하는 가중치·편향을 찾는 것입니다.</p>
+      <p>방법은 손실이 가장 가파르게 내려가는 방향으로 가중치를 조정하는 경사 하강법입니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="01" data-name="학습이란" data-doc="nn" data-pg="1">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>01 · 이렇게 나오면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">학습의 목표는 손실 함수 값을 최대화하는 매개변수를 찾는 것이다.</span><span class="o">최소화하는 매개변수를 찾습니다.</span></li>
+      <li><span class="x">신경망 학습에서 가중치는 사람이 직접 정한다.</span><span class="o">훈련 데이터로부터 자동으로 얻습니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="slide" data-sec="02" data-name="손실 함수" data-doc="nn" data-pg="2">
+  <div class="step">무엇인가 ①</div>
+  <h2>오차제곱합 — 차이를 제곱해 모두 더합니다 <span class="exam-mark" data-sec="s02"></span></h2>
+  <div class="body">
+    <p class="lead"><b>오차제곱합</b><span class="en">sum of squares for error, SSE</span>은 신경망의 출력과 정답을 <b>칸마다</b> 비교합니다.</p>
+    <p class="lead">칸마다 (출력 − 정답)을 제곱하고, 모두 더한 뒤 반으로 나눕니다.</p>
+    <p class="lead">출력이 정답과 똑같으면 0입니다. 많이 다를수록 커집니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="02" data-name="손실 함수" data-doc="nn" data-pg="2">
+  <div class="step">무엇인가 ②</div>
+  <h2>교차 엔트로피 — 정답 칸의 확률만 봅니다</h2>
+  <div class="body">
+    <p class="lead"><b>교차 엔트로피 오차</b><span class="en">cross entropy error, CEE</span>에서 정답은 <b>원-핫</b>(정답 칸만 1, 나머지 0)으로 씁니다.</p>
+    <p class="lead">그래서 정답이 아닌 칸은 0이 곱해져 사라지고, <mark>정답 칸의 −log(출력 확률)</mark> 하나만 남습니다.</p>
+    <p class="lead">확률은 1보다 작아 log 값이 음수입니다. 앞에 <b>−</b>를 붙여 손실을 <b>양수</b>로 만듭니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="02" data-name="손실 함수" data-doc="nn" data-pg="2">
+  <div class="step">두 손실의 공통점</div>
+  <h2>정답에 가까울수록 손실이 작습니다</h2>
+  <div class="body">
+    <p class="lead">정답 칸의 출력 확률이 <b>클수록</b>(잘 맞힐수록) 두 손실 모두 <mark>작아집니다</mark>.</p>
+    <p class="lead">차이: 오차제곱합은 <b>모든 칸</b>의 차이를 보고, 교차 엔트로피는 <b>정답 칸 하나</b>의 확률만 봅니다.</p>
+    <p class="lead" style="color:var(--mute);font-size:.95em">출력 확률은 P1의 소프트맥스가 낸 값(0과 1 사이, 합 1)입니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="02" data-name="손실 함수" data-doc="nn" data-pg="2">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>02 · 손실 함수</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>손실 함수는 신경망 성능을 수치로 나타냅니다. 작을수록 정답에 가깝습니다.</p>
+      <p>정답이 원-핫이면 교차 엔트로피에는 정답 클래스의 항만 남습니다.</p>
+      <p>교차 엔트로피 앞의 음수 부호는 손실을 양수로 만들기 위한 것입니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="02" data-name="손실 함수" data-doc="nn" data-pg="2">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>02 · 이렇게 나오면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">교차 엔트로피 오차는 정답 클래스의 확률이 클수록 커진다.</span><span class="o">정답 확률이 클수록 작아집니다.</span></li>
+      <li><span class="x">교차 엔트로피 앞의 음수 부호는 손실을 음수로 만들기 위해 붙인다.</span><span class="o">손실을 양수로 만들기 위해 붙입니다.</span></li>
+      <li><span class="x">원-핫 정답에서 교차 엔트로피는 모든 클래스의 log를 더한다.</span><span class="o">정답 클래스의 항 하나만 남습니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="slide" data-sec="03" data-name="원-핫 · 로그" data-doc="nn" data-pg="3">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>원-핫 인코딩: 값마다 칸 하나, 자기 칸만 1 <span class="exam-mark" data-sec="s03"></span></h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.6em"><a href="nn-learning-img/p03-onehot.png" target="_blank" rel="noopener"><img src="nn-learning-img/p03-onehot.png" alt="Color 열을 Red, Blue, Green 세 열로 바꾸는 원-핫 인코딩" style="max-height:250px"></a></figure>
+    <ul class="e-read">
+      <li>왼쪽 열 하나(Color)가 오른쪽에서 Red·Blue·Green 세 열로 나뉩니다.</li>
+      <li>각 행은 자기 색의 칸만 <b>1</b>, 나머지는 <b>0</b>입니다. 신경망의 정답도 이렇게 씁니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="03" data-name="원-핫 · 로그" data-doc="nn" data-pg="3">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>로그 함수: 1에서 0, 0에 가까우면 한없이 내려감</h2>
+  <div class="body cols" style="grid-template-columns:1.45fr 1fr;gap:32px;align-items:center">
+    <figure class="e-fig"><a href="nn-learning-img/p03-log.png" target="_blank" rel="noopener"><img src="nn-learning-img/p03-log.png" alt="밑이 1보다 클 때와 작을 때의 로그 함수 그래프" style="max-height:440px"></a></figure>
+    <ul class="e-read">
+      <li>교차 엔트로피의 log는 <b>왼쪽</b> 그래프(밑 a &gt; 1)입니다.</li>
+      <li>곡선은 x = 1에서 0을 지나고, x가 0에 가까워지면 아래로 한없이 내려갑니다.</li>
+      <li class="small">교안 원본은 축의 눈금 이름 r과 a<sup>r</sup>이 서로 바뀌어 적힌 것으로 보입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="03" data-name="원-핫 · 로그" data-doc="nn" data-pg="3">
+  <div class="step">왜 필요한가</div>
+  <h2>−log를 붙이면 "틀릴수록 큰 손실"이 됩니다</h2>
+  <div class="body">
+    <p class="lead">정답 칸의 확률이 <b>1</b>(완전히 맞힘)이면 −log 값은 <b>0</b>, 손실이 없습니다.</p>
+    <p class="lead">정답 칸의 확률이 <b>0에 가까울수록</b>(크게 틀림) −log 값은 <mark>한없이 커집니다</mark>.</p>
+    <p class="lead">그래서 −log(정답 확률)이 손실로 쓰입니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="03" data-name="원-핫 · 로그" data-doc="nn" data-pg="3">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>03 · 원-핫과 로그</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>원-핫 인코딩은 정답 클래스만 1, 나머지는 0인 벡터입니다.</p>
+      <p>정답 확률이 1이면 −log 값은 0, 0에 가까우면 한없이 커집니다.</p>
+    </div>
+    <div style="height:1.2em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">원-핫 인코딩에서는 정답 클래스만 0이고 나머지는 1이다.</span><span class="o">정답 클래스만 1, 나머지는 0입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 04 -->
+<section class="slide" data-sec="04" data-name="미니배치 학습" data-doc="nn" data-pg="4">
+  <div class="step">무엇인가</div>
+  <h2>전체 손실은 샘플 하나당 평균입니다 <span class="exam-mark" data-sec="s04"></span></h2>
+  <div class="body">
+    <p class="lead">원래 손실은 훈련 샘플 <b>N개 전부</b>로 계산합니다. 샘플마다 교차 엔트로피를 구해 모두 더하고 <b>N으로 나눈 평균</b>입니다.</p>
+    <p class="lead">그런데 N이 아주 크면(빅데이터) 전부로 계산하는 비용이 너무 큽니다.</p>
+    <p class="lead">그래서 데이터의 <mark>일부만 골라</mark> 계산합니다. 이것이 <b>미니배치 학습</b><span class="en">mini-batch learning</span>입니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="04" data-name="미니배치 학습" data-doc="nn" data-pg="4">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>04 · 미니배치 학습</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>전체 손실은 N개 샘플의 손실을 평균한 것입니다.</p>
+      <p>N이 크면 계산 비용이 커서, 일부(미니배치)만으로 손실을 계산합니다.</p>
+    </div>
+    <div style="height:1.2em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">N이 클수록 모든 샘플로 손실을 계산하는 것이 계산상 유리하다.</span><span class="o">비용이 커서 미니배치 학습을 씁니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 05 -->
+<section class="slide" data-sec="05" data-name="배치 vs 미니배치" data-doc="nn" data-pg="5">
+  <div class="step">무엇인가</div>
+  <h2>배치 학습과 미니배치 학습 <span class="exam-mark" data-sec="s05"></span></h2>
+  <div class="body">
+    <table class="e-tbl">
+      <tr><th style="width:14%"></th><th>배치 학습</th><th>미니배치 학습</th></tr>
+      <tr><td><b>데이터</b></td><td>전체 N개를 배치 <b>하나</b>로</td><td>작은 배치 <b>여러 개</b>로 나눔 (예: 32–256개씩)</td></tr>
+      <tr><td><b>갱신</b></td><td>에폭마다 <b>한 번</b></td><td>미니배치마다 <b>근사</b> 기울기로 갱신</td></tr>
+      <tr><td><b>장점</b></td><td>기울기를 <b>정확</b>하게 추정</td><td>더 빨리 수렴하고 갱신이 안정적</td></tr>
+      <tr><td><b>단점</b></td><td><b>메모리·계산 시간이 많이</b> 듦</td><td>기울기가 근삿값 <span class="gs">보충</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-sec="05" data-name="배치 vs 미니배치" data-doc="nn" data-pg="5">
+  <div class="step">먼저 — 용어 두 개</div>
+  <h2>에폭과 반복</h2>
+  <div class="body">
+    <p class="lead"><b>에폭</b><span class="en">epoch</span>: 훈련 데이터 <b>전체를 한 번</b> 다 쓰는 단위입니다.</p>
+    <p class="lead"><b>반복</b><span class="en">iteration</span>: 매개변수를 <b>한 번 갱신</b>하는 단위입니다.</p>
+    <p class="lead">다음 06은 "1 에폭이 반복 몇 번인가"로 세 방법을 구분합니다.</p>
+    <p class="lead" style="color:var(--mute);font-size:.95em">5쪽의 "더 빠르고 안정적"은 전체 배치보다 빠르고, 샘플 하나씩보다 안정적이라는 뜻으로 읽습니다 <span class="gs">보충</span>.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="05" data-name="배치 vs 미니배치" data-doc="nn" data-pg="5">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>05 · 배치 vs 미니배치</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>배치 학습은 전체 데이터로 에폭마다 한 번 갱신합니다. 기울기는 정확하지만 메모리와 시간이 많이 듭니다.</p>
+      <p>미니배치 학습은 작은 배치마다 근사 기울기로 갱신합니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="05" data-name="배치 vs 미니배치" data-doc="nn" data-pg="5">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>05 · 이렇게 나오면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">배치 학습은 메모리와 계산 시간이 적게 든다.</span><span class="o">많이 듭니다.</span></li>
+      <li><span class="x">미니배치 학습은 전체 데이터와 똑같은 정확한 기울기를 계산한다.</span><span class="o">근사 기울기입니다.</span></li>
+      <li><span class="x">배치 학습은 1 에폭에 여러 번 갱신한다.</span><span class="o">한 번 갱신합니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 06 -->
+<section class="slide" data-sec="06" data-name="경사 하강법 세 가지" data-doc="nn" data-pg="6">
+  <div class="step fig">교안 그림 · 배치 경사 하강법</div>
+  <h2>1 에폭 = 반복 1번 <span class="exam-mark" data-sec="s06"></span></h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.6em"><a href="nn-learning-img/p06-batch-gd.png" target="_blank" rel="noopener"><img src="nn-learning-img/p06-batch-gd.png" alt="모든 샘플이 Iteration 1 하나로 모이는 배치 경사 하강법 그림" style="max-height:300px"></a></figure>
+    <p class="e-say" style="margin:0">샘플 s<sub>1</sub>…s<sub>n</sub>이 <mark>모두 Iteration 1 상자 하나</mark>로 모입니다. 그 뒤 기울기 계산(Compute Gradients) → 가중치 갱신(Update Weights)을 한 번 합니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="06" data-name="경사 하강법 세 가지" data-doc="nn" data-pg="7">
+  <div class="step fig">교안 그림 · 확률적 경사 하강법 (SGD)</div>
+  <h2>1 에폭 = 반복 n번</h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.6em"><a href="nn-learning-img/p07-sgd.png" target="_blank" rel="noopener"><img src="nn-learning-img/p07-sgd.png" alt="샘플마다 자기 Iteration 상자로 가는 확률적 경사 하강법 그림" style="max-height:270px"></a></figure>
+    <p class="e-say" style="margin:0">샘플이 <mark>하나씩</mark> 자기 상자로 갑니다(s<sub>1</sub> → Iteration 1, …, s<sub>n</sub> → Iteration n). 샘플 하나마다 한 번 갱신하므로 n은 훈련 샘플 수입니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="06" data-name="경사 하강법 세 가지" data-doc="nn" data-pg="8">
+  <div class="step fig">교안 그림 · 미니배치 경사 하강법</div>
+  <h2>1 에폭 = 반복 <span class="frac"><span>n</span><span>b</span></span>번</h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.6em"><a href="nn-learning-img/p08-minibatch-gd.png" target="_blank" rel="noopener"><img src="nn-learning-img/p08-minibatch-gd.png" alt="샘플이 두 개씩 묶여 Iteration 상자로 가는 미니배치 경사 하강법 그림" style="max-height:270px"></a></figure>
+    <p class="e-say" style="margin:0">샘플이 <mark>b개씩 묶여</mark> 한 상자로 갑니다. b는 미니배치 크기입니다. 그림은 b = 2라서 마지막 상자 번호가 n의 절반입니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="06" data-name="경사 하강법 세 가지" data-doc="nn" data-pg="6–8">
+  <div class="step">한 표로</div>
+  <h2>1 에폭에 갱신을 몇 번 하나</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:1.04em">
+      <tr><th style="width:34%">방법</th><th style="width:26%">한 번 갱신에 쓰는 샘플</th><th>1 에폭의 반복 수</th></tr>
+      <tr><td><b>배치</b> 경사 하강법</td><td>n개 전부</td><td><b>1</b></td></tr>
+      <tr><td><b>확률적</b> 경사 하강법 (SGD)</td><td>1개</td><td><b>n</b></td></tr>
+      <tr><td><b>미니배치</b> 경사 하강법</td><td>b개</td><td><b><span class="frac"><span>n</span><span>b</span></span></b></td></tr>
+    </table>
+    <p class="lead" style="margin-top:.8em;font-size:.98em">미니배치 크기 b를 키우면 1 에폭의 반복 수는 <b>줄어듭니다</b>.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="06" data-name="경사 하강법 세 가지" data-doc="nn" data-pg="6–8">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>06 · 1 에폭의 반복 수</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>배치 경사 하강법은 1 에폭 = 반복 1번입니다.</p>
+      <p>확률적 경사 하강법은 1 에폭 = 반복 n번(n = 훈련 샘플 수)입니다.</p>
+      <p>미니배치 경사 하강법은 1 에폭 = 반복 <span class="frac"><span>n</span><span>b</span></span>번(b = 미니배치 크기)입니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="06" data-name="경사 하강법 세 가지" data-doc="nn" data-pg="6–8">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>06 · 이렇게 나오면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">배치 경사 하강법은 1 에폭에 n번 반복한다.</span><span class="o">1번입니다. n번은 확률적 경사 하강법입니다.</span></li>
+      <li><span class="x">확률적 경사 하강법은 1 에폭에 1번 반복한다.</span><span class="o">n번입니다. 샘플 하나마다 갱신합니다.</span></li>
+      <li><span class="x">미니배치 경사 하강법에서 1 에폭의 반복 수는 b이다.</span><span class="o"><span class="frac"><span>n</span><span>b</span></span>입니다. b는 미니배치 하나에 든 샘플 수입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 07 -->
+<section class="slide" data-sec="07" data-name="왜 손실 함수인가" data-doc="nn" data-pg="9">
+  <div class="step">무엇인가</div>
+  <h2>기울기 = 매개변수를 조금 바꿀 때 손실이 변하는 정도 <span class="exam-mark" data-sec="s07"></span></h2>
+  <div class="body">
+    <p class="lead">학습은 두 가지 일입니다.</p>
+    <ol class="steps" style="font-size:1.05em">
+      <li><span>매개변수마다 손실 함수의 <b>미분(기울기)</b><span class="en">gradient</span>을 계산합니다.</span></li>
+      <li><span>손실이 <b>줄어드는 방향</b>으로 매개변수를 갱신합니다.</span></li>
+    </ol>
+    <p class="lead">매개변수 하나만 보면, 기울기는 그 매개변수를 <mark>조금 바꿀 때 손실이 어떻게 변하는지</mark>를 나타냅니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="07" data-name="왜 손실 함수인가" data-doc="nn" data-pg="9">
+  <div class="step">기울기의 부호 읽기</div>
+  <h2>매개변수는 기울기 부호의 반대쪽으로</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:1.1em">
+      <tr><th style="width:26%">기울기</th><th>손실을 줄이려면</th></tr>
+      <tr><td><b>음수</b></td><td>매개변수를 <mark>키웁니다</mark></td></tr>
+      <tr><td><b>양수</b></td><td>매개변수를 <mark>줄입니다</mark></td></tr>
+      <tr><td><b>0</b></td><td>손실이 변하지 않음 → <b>갱신이 멈춥니다</b></td></tr>
+    </table>
+    <p class="lead" style="margin-top:.8em">그래서 기울기를 구할 수 있는(<b>미분 가능한</b>) 손실 함수가 꼭 필요합니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="07" data-name="왜 손실 함수인가" data-doc="nn" data-pg="9">
+  <div class="step">왜 정확도가 아니라 손실인가</div>
+  <h2>정확도는 기울기가 거의 모든 곳에서 0입니다</h2>
+  <div class="body">
+    <p class="lead">가중치를 아주 조금 바꿔도 <b>맞힌 개수는 대개 그대로</b>입니다. 정확도가 변하지 않으므로 기울기가 0입니다 <span class="gs">보충</span>.</p>
+    <p class="lead">기울기가 0이면 매개변수를 <mark>갱신할 수 없습니다</mark>. 그래서 정확도 같은 지표는 손실 함수로 쓸 수 없습니다.</p>
+    <p class="lead">정확도는 학습이 잘 되었는지 <b>확인하는 기록용</b>으로만 씁니다(17).</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="07" data-name="왜 손실 함수인가" data-doc="nn" data-pg="9">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>07 · 왜 손실 함수인가</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>기울기가 음수면 매개변수를 키우고, 양수면 줄입니다. 0이면 갱신이 멈춥니다.</p>
+      <p>기울기 기반 학습에는 미분 가능한 손실 함수가 꼭 필요합니다.</p>
+      <p>정확도는 기울기가 거의 모든 곳에서 0이라 손실 함수로 쓸 수 없습니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="07" data-name="왜 손실 함수인가" data-doc="nn" data-pg="9">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>07 · 이렇게 나오면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">기울기가 음수이면 매개변수를 줄여야 손실이 줄어든다.</span><span class="o">키워야 손실이 줄어듭니다.</span></li>
+      <li><span class="x">정확도는 미분할 수 있으므로 손실 함수로 쓸 수 있다.</span><span class="o">기울기가 거의 모든 곳에서 0이라 쓸 수 없습니다.</span></li>
+      <li><span class="x">기울기가 0이면 매개변수가 가장 크게 갱신된다.</span><span class="o">기울기가 0이면 갱신이 멈춥니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 08 -->
+<section class="slide" data-sec="08" data-name="계단 vs 시그모이드" data-doc="nn" data-pg="10">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>계단 함수는 뛰고, 시그모이드는 매끄럽습니다 <span class="exam-mark" data-sec="s08"></span></h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.6em"><a href="nn-learning-img/p10-step-vs-sigmoid.png" target="_blank" rel="noopener"><img src="nn-learning-img/p10-step-vs-sigmoid.png" alt="계단 함수와 시그모이드 함수 그래프" style="max-height:290px"></a></figure>
+    <ul class="e-read">
+      <li><b>왼쪽 계단 함수</b>(discrete): 0인 수평선과 1인 수평선. x = 0에서 한 번에 뜁니다.</li>
+      <li><b>오른쪽 시그모이드</b>(continuous): 0에서 1까지 매끄럽게 올라가는 S자입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="08" data-name="계단 vs 시그모이드" data-doc="nn" data-pg="10">
+  <div class="step">왜 중요한가</div>
+  <h2>평평하면 기울기가 0, 그래서 학습이 안 됩니다</h2>
+  <div class="body">
+    <p class="lead"><b>계단 함수</b>는 수평선이라 기울기가 <mark>거의 모든 곳에서 0</mark>입니다. 매개변수 갱신이 일어나지 않아 학습이 안 됩니다.</p>
+    <p class="lead"><b>시그모이드</b>는 기울기가 <mark>0이 아니고 연속적으로 변합니다</mark>. 이 매끄러운 기울기 덕분에 매개변수를 올바른 방향으로 조정하며 학습합니다.</p>
+    <p class="lead" style="color:var(--mute);font-size:.95em">07에서 정확도를 손실로 못 쓰는 이유와 같은 이야기입니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="08" data-name="계단 vs 시그모이드" data-doc="nn" data-pg="10">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>08 · 계단 vs 시그모이드</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>계단 함수는 기울기가 거의 모든 곳에서 0이라 학습을 막습니다.</p>
+      <p>시그모이드는 0이 아닌, 연속적으로 변하는 기울기를 가집니다.</p>
+    </div>
+    <div style="height:1.2em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">계단 함수는 기울기가 연속적으로 변해 학습에 적합하다.</span><span class="o">그것은 시그모이드입니다. 계단 함수는 기울기가 거의 0입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== Part 2 ===================== -->
+<section class="slide divider" data-name="Part 2" data-doc="nn" data-pg="11–17">
+  <div class="part">Part 2 · 교안 11–17쪽</div>
+  <h1>미분과 경사 하강법</h1>
+  <div class="road"><span><b>09</b> 수치 미분</span><span><b>10</b> 할선 · 접선 · 개선 두 가지</span><span><b>11</b> 편미분과 기울기</span><span><b>12</b> 기울기 그림</span><span><b>13</b> 경사 하강법</span><span><b>14</b> 학습률</span><span><b>15</b> 신경망의 기울기</span></div>
+</section>
+
+<!-- 09 -->
+<section class="slide" data-sec="09" data-name="수치 미분" data-doc="nn" data-pg="11">
+  <div class="step">먼저 — 미분이란</div>
+  <h2>미분 = 그 점에서 접선의 기울기 <span class="exam-mark" data-sec="s09"></span></h2>
+  <div class="body">
+    <p class="lead"><b>미분</b>은 x를 아주 조금 바꿀 때 f(x)가 <b>얼마나, 어느 방향으로</b> 변하는지입니다. 그래프에서는 그 점의 <b>접선의 기울기</b>입니다.</p>
+    <p class="lead">부호가 방향입니다. 양수면 x를 키울 때 f가 커지고(오르막), 음수면 작아집니다(내리막).</p>
+    <p class="lead">크기가 정도입니다. 클수록 조금만 바꿔도 f가 많이 변합니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="09" data-name="수치 미분" data-doc="nn" data-pg="11">
+  <div class="step">무엇인가</div>
+  <h2>해석적 미분은 정확, 수치 미분은 근삿값</h2>
+  <div class="body" style="display:grid;grid-template-columns:1fr 1fr;gap:36px;align-content:start">
+    <div class="pane"><div class="say">해석적 미분</div><p class="lead">미분 <b>공식</b>으로 구한 <mark>정확한</mark> 결과입니다.</p><p class="lead small" style="font-size:.8em">analytical differentiation</p></div>
+    <div class="pane"><div class="say">수치 미분</div><p class="lead">입력을 <b>작지만 유한한 크기 h</b>만큼 바꿔 본 변화로 구한 <mark>근삿값</mark>입니다.</p><p class="lead small" style="font-size:.8em">numerical differentiation</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="09" data-name="수치 미분" data-doc="nn" data-pg="11">
+  <div class="step">교안 식을 말로</div>
+  <h2>h를 한없이 작게 하면 접선의 기울기</h2>
+  <div class="body">
+    <p class="lead">교안 11쪽 식은 세 조각입니다.</p>
+    <ol class="steps" style="font-size:1.02em">
+      <li><span>f(x + h) − f(x): 함수 값의 <b>변화량</b></span></li>
+      <li><span>그 변화량을 h로 나눈 것: <b>평균 변화율</b> (두 점을 잇는 직선의 기울기)</span></li>
+      <li><span>h를 0에 한없이 가깝게: 그 직선이 접선에 가까워져 <b>순간 변화율</b>이 됩니다.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide" data-sec="09" data-name="수치 미분" data-doc="nn" data-pg="11">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>09 · 수치 미분</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>해석적 미분은 식에 따른 정확한 값, 수치 미분은 작은 변화로 구한 근삿값입니다.</p>
+      <p>미분 값은 접선의 기울기로, 함수가 얼마나·어느 방향으로 변하는지 보여 줍니다.</p>
+    </div>
+    <div style="height:1.2em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">수치 미분은 정확한 값을, 해석적 미분은 근삿값을 준다.</span><span class="o">반대입니다. 해석적 미분이 정확, 수치 미분이 근삿값입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-sec="10" data-name="할선 · 접선 · 개선 두 가지" data-doc="nn" data-pg="12">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>진짜 접선과 근사 접선(할선)은 기울기가 다릅니다 <span class="exam-mark" data-sec="s10"></span></h2>
+  <div class="body cols" style="grid-template-columns:1.35fr 1fr;gap:32px;align-items:center">
+    <figure class="e-fig"><a href="nn-learning-img/p12-secant-tangent.png" target="_blank" rel="noopener"><img src="nn-learning-img/p12-secant-tangent.png" alt="곡선 위 점 x에서의 진짜 접선과 x, x+h를 잇는 할선" style="max-height:440px"></a></figure>
+    <ul class="e-read">
+      <li><b>True tangent line</b>: 점 x에서 곡선에 닿는 진짜 접선. 이 기울기가 미분 값입니다.</li>
+      <li><b>Approximated tangent line (secant line)</b>: 점 x와 점 x + h를 잇는 직선(할선).</li>
+      <li>두 직선의 기울기가 다릅니다. h가 0이 아닌 한 수치 미분에는 <mark>오차</mark>가 있습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="10" data-name="할선 · 접선 · 개선 두 가지" data-doc="nn" data-pg="12">
+  <div class="step">개선 두 가지</div>
+  <h2>오차를 줄이는 방법</h2>
+  <div class="body" style="display:grid;grid-template-columns:1fr 1fr;gap:36px;align-content:start">
+    <div class="pane"><div class="say">① 반올림 오차</div><p class="lead">h를 너무 작게 하면 컴퓨터가 작은 수를 반올림해 버려 값이 틀어집니다. h는 <mark>10<sup>−4</sup> 정도</mark>가 좋은 값으로 여겨집니다.</p></div>
+    <div class="pane"><div class="say">② 중앙 차분</div><p class="lead">x의 <b>양쪽</b> 두 점(x − h, x + h)에서 함수 값의 차이를 보고, 두 점 사이 거리 <b>2h</b>로 나눕니다. 한쪽만 볼 때보다 오차가 작습니다.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="10" data-name="할선 · 접선 · 개선 두 가지" data-doc="nn" data-pg="12">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>10 · 할선과 개선 두 가지</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>h가 0이 아니면 할선과 접선의 기울기가 달라 수치 미분에 오차가 생깁니다.</p>
+      <p>h는 10<sup>−4</sup> 정도가 좋습니다. 너무 작으면 반올림 오차가 생깁니다.</p>
+      <p>중앙 차분은 x + h와 x − h의 함수 값 차이를 2h로 나눕니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="10" data-name="할선 · 접선 · 개선 두 가지" data-doc="nn" data-pg="12">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>10 · 이렇게 나오면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">수치 미분에서 h는 작을수록 항상 더 정확하다.</span><span class="o">너무 작으면 반올림 오차가 생깁니다. 10<sup>−4</sup> 정도가 좋습니다.</span></li>
+      <li><span class="x">중앙 차분은 x와 x + h 두 점의 차이를 h로 나눈다.</span><span class="o">x + h와 x − h의 차이를 2h로 나눕니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-sec="11" data-name="편미분과 기울기" data-doc="nn" data-pg="13">
+  <div class="step">무엇인가</div>
+  <h2>편미분 = 나머지는 고정하고 변수 하나만 <span class="exam-mark" data-sec="s11"></span></h2>
+  <div class="body">
+    <p class="lead">변수가 두 개 이상인 함수에서는 출력이 여러 변수에 달려 있습니다.</p>
+    <p class="lead"><b>편미분</b><span class="en">partial derivative</span>은 <mark>나머지 변수를 상수로 고정한 채</mark> 변수 하나에 대해 함수가 어떻게 변하는지 잽니다. 한 번에 변수 하나의 영향만 따로 떼어 봅니다.</p>
+    <p class="lead">신경망에서는 각 가중치를 <b>따로</b> 갱신하는 데 씁니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="11" data-name="편미분과 기울기" data-doc="nn" data-pg="13">
+  <div class="step">무엇인가 ②</div>
+  <h2>편미분을 모두 모은 것 = 기울기</h2>
+  <div class="body">
+    <p class="lead">모든 변수에 대한 편미분을 한데 모은 것을 <b>기울기</b><span class="en">gradient</span>라고 합니다.</p>
+    <p class="lead">교안 예는 x<sub>0</sub><sup>2</sup> + x<sub>1</sub><sup>2</sup>입니다. x<sub>0</sub>로 편미분하면 2x<sub>0</sub>, x<sub>1</sub>로 편미분하면 2x<sub>1</sub>입니다. 이 둘을 묶은 것이 기울기입니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="11" data-name="편미분과 기울기" data-doc="nn" data-pg="13">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>11 · 편미분과 기울기</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>편미분은 다른 변수를 상수로 고정하고 한 변수에 대해 미분한 것입니다.</p>
+      <p>모든 변수에 대한 편미분을 모은 것이 기울기입니다.</p>
+    </div>
+    <div style="height:1.2em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">편미분은 모든 변수를 동시에 바꾸며 함수의 변화를 잰다.</span><span class="o">나머지는 고정하고 변수 하나만 바꿉니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-sec="12" data-name="기울기 그림" data-doc="nn" data-pg="14">
+  <div class="step fig">교안 그림 ① · 곡면</div>
+  <h2>x<sub>0</sub><sup>2</sup> + x<sub>1</sub><sup>2</sup>은 그릇 모양입니다 <span class="exam-mark" data-sec="s12"></span></h2>
+  <div class="body cols" style="grid-template-columns:1.3fr 1fr;gap:32px;align-items:center">
+    <figure class="e-fig"><a href="nn-learning-img/p14-surface-3d.png" target="_blank" rel="noopener"><img src="nn-learning-img/p14-surface-3d.png" alt="원점이 가장 낮은 그릇 모양 곡면" style="max-height:460px"></a></figure>
+    <ul class="e-read">
+      <li>바닥 두 축이 x<sub>0</sub>, x<sub>1</sub>, 세로축이 함수 값입니다.</li>
+      <li>원점 (0, 0)이 가장 낮고(값 0), 가장자리로 갈수록 높아집니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="12" data-name="기울기 그림" data-doc="nn" data-pg="14">
+  <div class="step fig">교안 그림 ② · 화살표</div>
+  <h2>화살표는 모두 가장 낮은 곳을 향합니다</h2>
+  <div class="body cols" style="grid-template-columns:1.3fr 1fr;gap:32px;align-items:center">
+    <figure class="e-fig"><a href="nn-learning-img/p14-gradient-field.png" target="_blank" rel="noopener"><img src="nn-learning-img/p14-gradient-field.png" alt="격자점마다 원점을 향하는 화살표" style="max-height:460px"></a></figure>
+    <ul class="e-read">
+      <li>그릇을 위에서 내려다본 평면입니다.</li>
+      <li>화살표는 모두 <mark>원점(가장 낮은 곳)</mark>을 향합니다.</li>
+      <li>원점에서 멀수록 길고, 원점 근처에서는 거의 점처럼 짧습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="12" data-name="기울기 그림" data-doc="nn" data-pg="14">
+  <div class="step">그림의 뜻 <span class="gs">보충</span></div>
+  <h2>화살표 = 기울기의 반대 방향</h2>
+  <div class="body">
+    <p class="lead"><b>기울기</b>는 함수 값이 <mark>가장 크게 늘어나는</mark> 방향입니다.</p>
+    <p class="lead">그림의 화살표는 그 <b>반대</b>, 함수 값이 <mark>가장 크게 줄어드는</mark> 방향입니다. 교안에는 이 설명이 없고, 참고서가 "기울기에 마이너스를 붙인 벡터"를 그렸다고 설명합니다.</p>
+    <p class="lead">이 방향으로 조금씩 옮겨 가면 그릇의 바닥(최솟값)에 도착합니다. 이것이 다음 13의 경사 하강법입니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="12" data-name="기울기 그림" data-doc="nn" data-pg="14">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>12 · 기울기 그림</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>기울기는 함수 값이 가장 크게 늘어나는 방향입니다.</p>
+      <p>기울기의 반대 방향이 함수 값을 가장 크게 줄이는 방향입니다.</p>
+    </div>
+    <div style="height:1.2em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">교안 14쪽 화살표는 원점에서 멀어지는 방향을 가리킨다.</span><span class="o">원점(가장 낮은 곳)을 향합니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-sec="13" data-name="경사 하강법" data-doc="nn" data-pg="15">
+  <div class="step">무엇인가</div>
+  <h2>기울기의 반대로 한 걸음씩 <span class="exam-mark" data-sec="s13"></span></h2>
+  <div class="body">
+    <p class="lead">기울기를 따라 손실의 최솟값을 찾는 방법을 <b>경사 하강법</b><span class="en">gradient descent</span>이라고 합니다.</p>
+    <ol class="steps" style="font-size:1.06em">
+      <li><span>지금 위치에서 손실 함수의 <b>기울기</b>를 계산합니다.</span></li>
+      <li><span>기울기의 <mark>반대 방향</mark>(가장 가파르게 줄어드는 쪽)으로 <b>작게</b> 한 걸음 옮깁니다.</span></li>
+      <li><span><b>수렴</b>할 때까지 반복합니다.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide" data-sec="13" data-name="경사 하강법" data-doc="nn" data-pg="15">
+  <div class="step">식 하나만</div>
+  <h2>교안의 갱신식을 말로 읽으면</h2>
+  <div class="body">
+    <div class="e-fx">새 값 ← 지금 값 − η × 기울기</div>
+    <p class="lead">지금 값에서 <b>기울기에 η를 곱한 만큼 뺍니다</b>. 빼기 때문에 기울기의 <b>반대쪽</b>으로 움직입니다.</p>
+    <p class="lead"><b>η</b>(에타)는 <b>학습률</b><span class="en">learning rate</span>, 한 번에 움직이는 크기를 정하는 상수입니다.</p>
+    <p class="lead" style="color:var(--mute);font-size:.95em">교안 15쪽은 "="로, 18쪽은 "←"로 썼습니다. 둘 다 "오른쪽을 계산해 왼쪽에 넣는다"는 뜻입니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="13" data-name="경사 하강법" data-doc="nn" data-pg="15">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>13 · 경사 하강법</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>경사 하강법은 기울기를 계산하고, 기울기의 반대 방향으로 조금 옮기고, 수렴할 때까지 반복합니다.</p>
+      <p>η는 학습률로, 한 번 갱신할 때 움직이는 크기를 정합니다.</p>
+    </div>
+    <div style="height:1.2em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">경사 하강법은 기울기와 같은 방향으로 매개변수를 옮긴다.</span><span class="o">기울기의 반대 방향으로 옮깁니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-sec="14" data-name="학습률" data-doc="nn" data-pg="15">
+  <div class="step">무엇인가</div>
+  <h2>학습률이 너무 커도, 너무 작아도 문제입니다 <span class="exam-mark" data-sec="s14"></span></h2>
+  <div class="body" style="display:grid;grid-template-columns:1fr 1fr;gap:36px;align-content:start">
+    <div class="pane no"><div class="tag">너무 크면</div><div class="say">최솟값을 지나칩니다</div><p class="lead">한 걸음이 커서 바닥을 넘어가 버립니다(overshoot).</p></div>
+    <div class="pane no"><div class="tag">너무 작으면</div><div class="say">수렴이 매우 느립니다</div><p class="lead">한 걸음이 작아 바닥까지 오래 걸립니다.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="14" data-name="학습률" data-doc="nn" data-pg="16">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>작음 · 적절함 · 큼</h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.5em"><a href="nn-learning-img/p16-learning-rate.png" target="_blank" rel="noopener"><img src="nn-learning-img/p16-learning-rate.png" alt="학습률이 작을 때, 적절할 때, 클 때 점이 움직이는 모습" style="max-height:330px"></a></figure>
+    <ul class="e-read" style="font-size:.92em">
+      <li>점 하나가 갱신 한 번 뒤의 위치입니다. 색은 남색(Start) → 빨강(End) 순서입니다.</li>
+      <li><b>Small</b>: 조금만 내려가고 끝 · <b>Optimal</b>: 바닥(0, 0)에 도착 · <b>Large</b>: 좌우로 튀며 위로 올라감(발산)</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="14" data-name="학습률" data-doc="nn" data-pg="16">
+  <div class="step">그림을 하나씩</div>
+  <h2>세 그래프에서 볼 것</h2>
+  <div class="body">
+    <ul class="e-list">
+      <li><b>Small</b>: 점들이 왼쪽 비탈에서 조금 내려가다 끝납니다. 정해진 횟수 안에 <mark>바닥에 못 갑니다</mark>.</li>
+      <li><b>Optimal</b>: 바닥까지 내려갑니다. 처음엔 점 간격이 넓고, 바닥에 가까울수록 <b>촘촘</b>합니다.</li>
+      <li><b>Large</b>: 바닥을 지나쳐 양쪽 비탈을 오가며 점점 <mark>위로</mark> 올라갑니다. 빨간 화살표가 위를 향합니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="14" data-name="학습률" data-doc="nn" data-pg="15–16">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>14 · 학습률</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>학습률이 너무 크면 최솟값을 지나칠 수 있습니다.</p>
+      <p>학습률이 너무 작으면 수렴이 매우 느려집니다.</p>
+      <p>학습률은 학습으로 정해지지 않고 사람이 미리 정하는 값(하이퍼파라미터)입니다 <span class="gs">보충</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="14" data-name="학습률" data-doc="nn" data-pg="15–16">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>14 · 이렇게 나오면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">학습률이 너무 작으면 최솟값을 지나쳐 버린다.</span><span class="o">지나치는 것은 너무 클 때입니다. 작으면 느립니다.</span></li>
+      <li><span class="x">학습률이 클수록 항상 더 빨리 수렴한다.</span><span class="o">너무 크면 지나치거나 발산합니다.</span></li>
+      <li><span class="x">학습률은 학습 중에 기울기로 자동 갱신된다.</span><span class="o">사람이 미리 정하는 상수입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-sec="15" data-name="신경망의 기울기" data-doc="nn" data-pg="17">
+  <div class="step">무엇인가</div>
+  <h2>가중치 하나마다 기울기가 하나씩 <span class="exam-mark" data-sec="s15"></span></h2>
+  <div class="body">
+    <p class="lead">신경망 학습에서는 <b>가중치마다</b> 손실 함수의 기울기를 구해야 합니다.</p>
+    <p class="lead">이 기울기는 그 가중치가 <mark>전체 손실에 얼마나 기여하는지</mark>와 <mark>어느 방향으로 갱신해야 하는지</mark>를 알려 줍니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="15" data-name="신경망의 기울기" data-doc="nn" data-pg="17">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>가중치 6개 → 기울기도 6개, 같은 모양</h2>
+  <div class="body cols" style="grid-template-columns:auto 1fr;gap:40px;align-items:center">
+    <figure class="e-fig"><a href="nn-learning-img/p17-network-2x3.png" target="_blank" rel="noopener"><img src="nn-learning-img/p17-network-2x3.png" alt="입력 2개와 출력 3개를 잇는 신경망" style="max-height:440px"></a></figure>
+    <ul class="e-read">
+      <li>입력 노드 2개, 출력 노드 3개. 모두 이어져 가중치가 <b>6개</b>입니다.</li>
+      <li>가중치를 2 × 3 행렬 W로 씁니다.</li>
+      <li>W의 각 칸을 손실로 편미분한 값을 같은 자리에 놓으면 기울기 행렬입니다. <mark>모양이 W와 같습니다</mark> (2 × 3).</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="15" data-name="신경망의 기울기" data-doc="nn" data-pg="17">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>15 · 신경망의 기울기</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>각 가중치에 대한 손실의 기울기는 그 가중치가 손실에 얼마나 기여하는지와 갱신 방향을 알려 줍니다.</p>
+      <p>기울기 행렬은 가중치 행렬 W와 모양이 같습니다.</p>
+    </div>
+    <div style="height:1.2em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">2 × 3 가중치 행렬의 기울기는 원소가 하나인 숫자다.</span><span class="o">가중치마다 하나씩, W와 같은 2 × 3 모양입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== Part 3 ===================== -->
+<section class="slide divider" data-name="Part 3" data-doc="nn" data-pg="18–23">
+  <div class="part">Part 3 · 교안 18–23쪽</div>
+  <h1>학습 알고리즘 구현</h1>
+  <div class="road"><span><b>16</b> 학습 4단계</span><span><b>17</b> 학습 스크립트</span><span><b>18</b> TwoLayerNet</span></div>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-sec="16" data-name="학습 4단계" data-doc="nn" data-pg="18">
+  <div class="step">무엇인가</div>
+  <h2>신경망 학습의 4단계 <span class="exam-mark" data-sec="s16"></span></h2>
+  <div class="body">
+    <ol class="steps" style="font-size:1.04em">
+      <li><span><b>미니배치 선택</b>: 훈련 데이터에서 일부를 <mark>무작위로</mark> 고릅니다. 이 미니배치의 손실을 줄이는 것이 목표입니다.</span></li>
+      <li><span><b>기울기 계산</b>: 미니배치로 매개변수마다 손실의 기울기를 구합니다.</span></li>
+      <li><span><b>매개변수 갱신</b>: 기울기의 <mark>반대 방향</mark>으로 조금 옮깁니다. 얼마나 옮길지는 학습률 η가 정합니다.</span></li>
+      <li><span><b>반복</b>: 수렴할 때까지, 또는 정해 둔 에폭 수만큼 1–3단계를 되풀이합니다.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide" data-sec="16" data-name="학습 4단계" data-doc="nn" data-pg="18">
+  <div class="step">틀리기 쉬운 곳</div>
+  <h2>기울기는 "증가" 방향, 갱신은 그 반대</h2>
+  <div class="body">
+    <p class="lead">교안 18쪽: 기울기는 손실이 <mark>가장 빠르게 증가하는</mark> 방향을 가리킵니다.</p>
+    <p class="lead">그래서 매개변수는 기울기의 <b>반대 방향</b>으로 갱신합니다. 갱신식의 <b>빼기(−)</b>가 그 뜻입니다.</p>
+    <p class="lead">갱신식의 W는 가중치와 편향 <b>모든 매개변수</b>를 대표합니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="16" data-name="학습 4단계" data-doc="nn" data-pg="18">
+  <div class="step warn2">교안 표기 주의</div>
+  <h2>"SGD"라는 이름이 두 가지로 쓰입니다</h2>
+  <div class="body">
+    <p class="lead">교안 7쪽은 확률적 경사 하강법(SGD)을 <b>샘플 1개마다 갱신</b>으로 정의했습니다.</p>
+    <p class="lead">교안 코드의 출처인 참고서는 <b>무작위 미니배치로 갱신</b>하는 18쪽 방법도 SGD라고 부릅니다 <span class="gs">보충</span>.</p>
+    <div class="warn"><p style="margin:0">시험에서는 교안 7쪽 정의(1 에폭 = 반복 n번)를 따르는 것이 안전합니다(추측).</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="16" data-name="학습 4단계" data-doc="nn" data-pg="18">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>16 · 학습 4단계</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>미니배치 선택 → 기울기 계산 → 매개변수 갱신 → 반복.</p>
+      <p>기울기는 손실이 가장 빠르게 증가하는 방향이고, 갱신은 그 반대 방향입니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="16" data-name="학습 4단계" data-doc="nn" data-pg="18">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>16 · 이렇게 나오면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">기울기는 손실이 가장 빠르게 감소하는 방향을 가리킨다.</span><span class="o">가장 빠르게 증가하는 방향입니다. 감소는 그 반대입니다.</span></li>
+      <li><span class="x">미니배치는 훈련 데이터의 앞에서부터 차례로 고른다.</span><span class="o">무작위로 고릅니다.</span></li>
+      <li><span class="x">학습 4단계의 두 번째는 매개변수 갱신이다.</span><span class="o">두 번째는 기울기 계산, 세 번째가 매개변수 갱신입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide" data-sec="17" data-name="학습 스크립트" data-doc="nn" data-pg="19">
+  <div class="step">무엇인가</div>
+  <h2>손글씨 숫자를 배우는 2층 신경망 <span class="exam-mark" data-sec="s17"></span></h2>
+  <div class="body">
+    <p class="lead">교안 19–20쪽 코드는 <b>MNIST</b>(0–9 손글씨 숫자 그림, 한 장에 784픽셀)로 신경망을 학습합니다.</p>
+    <p class="lead">정답은 원-핫으로 읽습니다(03). 신경망은 입력 784 → 은닉 50 → 출력 10입니다. 출력 10개는 숫자 0–9 각각의 확률입니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="17" data-name="학습 스크립트" data-doc="nn" data-pg="19">
+  <div class="step">하이퍼파라미터 vs 매개변수</div>
+  <h2>사람이 정하는 값과 학습이 정하는 값</h2>
+  <div class="body" style="display:grid;grid-template-columns:1fr 1fr;gap:36px;align-content:start">
+    <div class="pane"><div class="say">하이퍼파라미터</div><p class="lead"><b>사람이</b> 미리 정합니다. 코드에서는 반복 횟수 10000, 미니배치 크기 100, 학습률 0.1입니다.</p></div>
+    <div class="pane"><div class="say">매개변수</div><p class="lead"><b>학습이</b> 데이터로 정합니다. 가중치 W1, W2와 편향 b1, b2입니다.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="17" data-name="학습 스크립트" data-doc="nn" data-pg="20">
+  <div class="step fig">교안 그림 · 학습 루프</div>
+  <h2>4단계가 그대로 코드가 됩니다</h2>
+  <div class="body cols" style="grid-template-columns:1.15fr 1fr;gap:32px;align-items:center">
+    <figure class="e-fig"><a href="nn-learning-img/p20-code-train-loop.png" target="_blank" rel="noopener"><img src="nn-learning-img/p20-code-train-loop.png" alt="교안 20쪽 학습 루프 코드" style="max-height:470px"></a></figure>
+    <ul class="e-read">
+      <li>27행 for: <b>④ 반복</b></li>
+      <li>29–31행: <b>① 미니배치</b> 100개를 무작위로</li>
+      <li>35행 gradient: <b>② 기울기 계산</b></li>
+      <li>38–39행: <b>③ 갱신</b>, 매개변수마다 학습률 × 기울기를 뺌</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="17" data-name="학습 스크립트" data-doc="nn" data-pg="20">
+  <div class="step">기록하는 값</div>
+  <h2>손실은 매번, 정확도는 1 에폭마다</h2>
+  <div class="body">
+    <p class="lead"><b>손실</b>은 갱신할 때마다 미니배치로 계산해 기록합니다.</p>
+    <p class="lead"><b>정확도</b>는 1 에폭마다 <b>훈련 데이터 전체</b>와 <b>시험 데이터 전체</b>로 계산해 기록합니다. 학습(갱신)에는 쓰지 않습니다.</p>
+    <p class="lead">두 정확도를 함께 보는 이유: 훈련 데이터에만 잘 맞는 <b>과적합</b><span class="en">overfitting</span>이 생기는지 확인하려는 것입니다 <span class="gs">보충</span>.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="17" data-name="학습 스크립트" data-doc="nn" data-pg="19–20">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>17 · 학습 스크립트</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>반복 횟수·미니배치 크기·학습률은 사람이 정하는 하이퍼파라미터입니다.</p>
+      <p>학습에는 미니배치의 손실 기울기를 쓰고, 정확도는 1 에폭마다 기록만 합니다.</p>
+    </div>
+    <div style="height:1.2em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">학습률과 미니배치 크기는 학습으로 정해지는 매개변수이다.</span><span class="o">사람이 정하는 하이퍼파라미터입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="17" data-name="학습 스크립트" data-doc="nn" data-pg="19">
+  <div class="step more">더 알고 싶으면 · 넘겨도 됩니다</div>
+  <h2>1 에폭은 몇 번 반복인가 (코드의 값)</h2>
+  <div class="body">
+    <p class="lead">훈련 데이터 60,000장, 미니배치 100장이면 1 에폭 = <span class="frac"><span>60,000</span><span>100</span></span> = <b>600번</b> 반복입니다. 06의 <span class="frac"><span>n</span><span>b</span></span>와 같습니다.</p>
+    <p class="lead">코드는 반복을 10,000번 하므로 훈련 데이터 전체를 약 <b>16.7번</b> 본 만큼 학습합니다.</p>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="slide" data-sec="18" data-name="TwoLayerNet" data-doc="nn" data-pg="21">
+  <div class="step">무엇인가</div>
+  <h2>TwoLayerNet — 2층 신경망 클래스 <span class="exam-mark" data-sec="s18"></span></h2>
+  <div class="body">
+    <ul class="e-list">
+      <li><b>매개변수</b>: 가중치는 작은 무작위 값으로, 편향은 0으로 시작합니다.</li>
+      <li><b>predict</b>(순전파): 가중합 → <b>시그모이드</b>(은닉층) → 가중합 → <b>소프트맥스</b>(출력층)</li>
+      <li><b>loss</b>: 출력과 정답의 <b>교차 엔트로피 오차</b>를 손실로 돌려줍니다.</li>
+      <li><b>accuracy</b>: 가장 큰 확률의 숫자와 정답이 같은 비율입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="18" data-name="TwoLayerNet" data-doc="nn" data-pg="22–23">
+  <div class="step">기울기를 구하는 두 방법</div>
+  <h2>numerical_gradient와 gradient</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:1.02em">
+      <tr><th style="width:16%"></th><th>numerical_gradient (22쪽)</th><th>gradient (23쪽)</th></tr>
+      <tr><td><b>방법</b></td><td>수치 미분 (09–10)</td><td><b>오차역전파</b><span class="en">backpropagation</span></td></tr>
+      <tr><td><b>속도</b></td><td><b>느림</b></td><td><b>빠름</b></td></tr>
+      <tr><td><b>학습 루프</b></td><td>34행, 주석 처리되어 안 씀</td><td>35행, 실제로 씀</td></tr>
+      <tr><td><b>결과</b></td><td colspan="2">둘 다 매개변수와 모양이 같은 기울기를 돌려줍니다.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide prof" data-sec="18" data-name="TwoLayerNet" data-doc="nn" data-pg="23">
+  <div class="who">교수님 언급 — 다음 교안(P3)과 연결</div>
+  <blockquote>23쪽 gradient의 <mark>오차역전파</mark>는<br>다음 교안 P3에서 배웁니다.</blockquote>
+  <ul class="e-list">
+    <li>2026.11.12 (P3 수업): 역전파 계산 그래프는 아주 중요하고 작년 시험에도 나왔다, "적어도 역전파는 계산할 줄 알아야 한다"고 하셨습니다.</li>
+    <li>이 교안에는 코드만 있고 원리 설명은 없습니다. 원리와 계산은 P3에서 봅니다.</li>
+  </ul>
+</section>
+
+<section class="slide" data-sec="18" data-name="TwoLayerNet" data-doc="nn" data-pg="21">
+  <div class="step more">더 알고 싶으면 · 넘겨도 됩니다</div>
+  <h2>교안 21쪽 코드 — 매개변수와 순전파</h2>
+  <div class="body cols" style="grid-template-columns:1.15fr 1fr;gap:32px;align-items:center">
+    <figure class="e-fig"><a href="nn-learning-img/p21-code-twolayernet.png" target="_blank" rel="noopener"><img src="nn-learning-img/p21-code-twolayernet.png" alt="교안 21쪽 TwoLayerNet 코드" style="max-height:470px"></a></figure>
+    <ul class="e-read">
+      <li>13–16행: W1(784 × 50), b1(50개), W2(50 × 10), b2(10개)</li>
+      <li>22–25행: 가중합 → sigmoid → 가중합 → softmax</li>
+      <li>30–33행: loss = cross_entropy_error</li>
+      <li class="small">한 줄씩 풀이는 자세한 정리 슬라이드에 있습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="18" data-name="TwoLayerNet" data-doc="nn" data-pg="21–23">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>18 · TwoLayerNet</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>은닉층은 시그모이드, 출력층은 소프트맥스, 손실은 교차 엔트로피입니다.</p>
+      <p>학습에는 빠른 오차역전파(gradient)를 쓰고, 느린 수치 미분은 주석 처리되어 있습니다.</p>
+      <p>기울기는 매개변수와 모양이 같습니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="18" data-name="TwoLayerNet" data-doc="nn" data-pg="21–23">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>18 · 이렇게 나오면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">교안 학습 루프는 수치 미분(numerical_gradient)으로 기울기를 구한다.</span><span class="o">그 줄은 주석 처리되어 있고, 오차역전파(gradient)를 씁니다.</span></li>
+      <li><span class="x">수치 미분은 오차역전파보다 빠르다.</span><span class="o">수치 미분이 훨씬 느립니다.</span></li>
+      <li><span class="x">TwoLayerNet의 손실 함수는 정확도이다.</span><span class="o">교차 엔트로피 오차입니다. 정확도는 기록용입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== 마무리 ===================== -->
+<section class="slide divider" data-name="마무리">
+  <div class="part">마무리</div>
+  <h1>정리하고 스스로 확인하기</h1>
+  <div class="road"><span><b>한눈에 정리</b></span><span><b>헷갈리는 짝</b></span><span><b>확인 질문 12</b></span><span><b>교수님 언급 모음</b></span></div>
+</section>
+
+<section class="slide recap" data-sec="◆" data-name="한눈에 정리">
+  <h2>한눈에 정리 ① — 01–08</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:.92em">
+      <tr><th style="width:20%">개념</th><th>한 줄 정의</th><th style="width:11%">교안</th></tr>
+      <tr><td>학습</td><td>데이터로 가중치를 자동으로 찾기. 목표는 손실 최소화</td><td>p.1</td></tr>
+      <tr><td>손실 함수</td><td>오차제곱합 = 칸마다 차이 제곱의 합의 절반. 교차 엔트로피 = 정답 칸의 −log 확률</td><td>p.2</td></tr>
+      <tr><td>원-핫 · 로그</td><td>정답만 1. 정답 확률 1이면 손실 0, 0에 가까우면 한없이 큼</td><td>p.3</td></tr>
+      <tr><td>미니배치</td><td>전체 손실 = 평균. N이 크면 일부만 골라 계산</td><td>p.4–5</td></tr>
+      <tr><td>1 에폭 반복 수</td><td>배치 1 · SGD n · 미니배치 <span class="frac"><span>n</span><span>b</span></span></td><td>p.6–8</td></tr>
+      <tr><td>기울기 부호</td><td>음수 → 키움, 양수 → 줄임, 0 → 멈춤. 정확도·계단 함수는 기울기 0</td><td>p.9–10</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide recap" data-sec="◆" data-name="한눈에 정리">
+  <h2>한눈에 정리 ② — 09–18</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:.92em">
+      <tr><th style="width:20%">개념</th><th>한 줄 정의</th><th style="width:11%">교안</th></tr>
+      <tr><td>수치 미분</td><td>작은 h로 구한 근삿값. h ≈ 10<sup>−4</sup>, 중앙 차분이 더 정확</td><td>p.11–12</td></tr>
+      <tr><td>편미분 · 기울기</td><td>하나만 바꾸고 나머지 고정. 모두 모은 것이 기울기</td><td>p.13</td></tr>
+      <tr><td>기울기 그림</td><td>화살표(기울기의 반대)가 모두 최솟값을 향함</td><td>p.14</td></tr>
+      <tr><td>경사 하강법</td><td>새 값 ← 지금 값 − η × 기울기, 수렴까지 반복</td><td>p.15</td></tr>
+      <tr><td>학습률 η</td><td>크면 지나침·발산, 작으면 매우 느림</td><td>p.15–16</td></tr>
+      <tr><td>신경망 기울기</td><td>가중치마다 하나. W와 같은 모양</td><td>p.17</td></tr>
+      <tr><td>4단계 · 코드</td><td>미니배치 → 기울기 → 갱신 → 반복. 기울기는 오차역전파로</td><td>p.18–23</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-sec="◆" data-name="헷갈리는 짝">
+  <h2>자주 헷갈리는 짝 ①</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:.95em">
+      <tr><th style="width:32%">짝</th><th>구분하는 법</th></tr>
+      <tr><td>오차제곱합 vs 교차 엔트로피</td><td>모든 칸의 차이 vs 정답 칸의 확률 하나</td></tr>
+      <tr><td>배치 vs 미니배치 학습</td><td>전체로 1번, 정확·메모리 큼 vs 일부로 여러 번, 근사</td></tr>
+      <tr><td>에폭 vs 반복</td><td>데이터 전체를 한 번 다 씀 vs 갱신 한 번</td></tr>
+      <tr><td>SGD vs 미니배치 GD</td><td>샘플 1개씩, n번 vs b개씩, <span class="frac"><span>n</span><span>b</span></span>번</td></tr>
+      <tr><td>손실 vs 정확도</td><td>학습(기울기)에 씀 vs 기록용. 기울기 거의 0</td></tr>
+      <tr><td>계단 vs 시그모이드</td><td>기울기 거의 0 vs 0이 아니고 연속</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-sec="◆" data-name="헷갈리는 짝">
+  <h2>자주 헷갈리는 짝 ②</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:.95em">
+      <tr><th style="width:32%">짝</th><th>구분하는 법</th></tr>
+      <tr><td>해석적 vs 수치 미분</td><td>공식으로 정확 vs 작은 h로 근삿값</td></tr>
+      <tr><td>접선 vs 할선</td><td>한 점에 닿는 진짜 접선 vs 두 점(x, x + h)을 잇는 직선</td></tr>
+      <tr><td>기울기 vs 기울기의 반대</td><td>가장 크게 증가하는 방향 vs 가장 크게 감소하는 방향</td></tr>
+      <tr><td>학습률 vs 기울기</td><td>사람이 정한 걸음 크기 vs 손실에서 계산한 방향·정도</td></tr>
+      <tr><td>하이퍼파라미터 vs 매개변수</td><td>사람이 정함 vs 학습이 정함(W, b)</td></tr>
+      <tr><td>numerical_gradient vs gradient</td><td>수치 미분, 느림, 안 씀 vs 오차역전파, 빠름, 씀</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 확인 질문 -->
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 1 · 가장 적절한 것 <span class="exam-mark" data-sec="quiz"></span></div>
+  <div class="q">손실 함수에 대한 설명으로 가장 적절한 것은?</div>
+  <ol class="ch">
+    <li>① 신경망 학습의 목표는 손실 함수 값을 최대화하는 것이다.</li>
+    <li>② 정답이 원-핫이면 교차 엔트로피에는 정답 클래스의 항만 남는다.</li>
+    <li>③ 교차 엔트로피 앞의 음수 부호는 손실을 음수로 만든다.</li>
+    <li>④ 정답 확률이 클수록 교차 엔트로피는 커진다.</li>
+  </ol>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">② — ① 최소화, ③ 양수로, ④ 작아집니다. (02)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 2 · 짝짓기</div>
+  <div class="q">훈련 샘플 n개, 미니배치 크기 b일 때 1 에폭의 반복 수를 쓰시오.</div>
+  <ol class="ch">
+    <li>(가) 배치 경사 하강법</li>
+    <li>(나) 확률적 경사 하강법</li>
+    <li>(다) 미니배치 경사 하강법</li>
+  </ol>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">(가) 1 · (나) n · (다) <span class="frac"><span>n</span><span>b</span></span> (06)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 3 · 모두 고르시오</div>
+  <div class="q">배치 학습과 미니배치 학습에 대해 옳은 것을 모두 고르시오.</div>
+  <ol class="ch">
+    <li>① 배치 학습은 에폭마다 매개변수를 한 번 갱신한다.</li>
+    <li>② 배치 학습은 메모리와 계산 시간이 적게 든다.</li>
+    <li>③ 미니배치 학습은 근사 기울기로 갱신한다.</li>
+    <li>④ 미니배치 기울기는 전체 데이터의 기울기와 반드시 같다.</li>
+  </ol>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">①③ — ② 많이 듦, ④ 근삿값입니다. (05)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 4 · OX</div>
+  <div class="q">어떤 매개변수에 대한 손실의 기울기가 음수이면, 그 매개변수를 줄여야 손실이 줄어든다.</div>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in"><b>X</b> — 음수이면 키워야 손실이 줄어듭니다. (07)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 5 · 단답</div>
+  <div class="q">정확도를 손실 함수로 쓸 수 없는 이유를 한 문장으로 쓰시오.</div>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">기울기가 거의 모든 곳에서 0이라 매개변수를 갱신할 수 없기 때문입니다. (07)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 6 · OX</div>
+  <div class="q">계단 함수는 기울기가 0이 아니고 연속적으로 변하므로 학습에 적합하다.</div>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in"><b>X</b> — 그것은 시그모이드입니다. 계단 함수는 기울기가 거의 0입니다. (08)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 7 · 옳지 않은 것</div>
+  <div class="q">수치 미분에 대한 설명으로 옳지 않은 것은?</div>
+  <ol class="ch">
+    <li>① 입력의 작은 유한한 변화로 미분의 근삿값을 구한다.</li>
+    <li>② h를 너무 작게 하면 반올림 오차가 생길 수 있다.</li>
+    <li>③ 중앙 차분은 x + h와 x − h의 함수 값 차이를 2h로 나눈다.</li>
+    <li>④ 수치 미분은 정확한 값을, 해석적 미분은 근삿값을 준다.</li>
+  </ol>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">④ — 반대입니다. (09–10)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 8 · 단답</div>
+  <div class="q">다른 변수를 상수로 고정하고 한 변수에 대해 미분한 것을 무엇이라 하고, 그것을 모든 변수에 대해 모은 것을 무엇이라 하는가?</div>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">편미분, 기울기(gradient) (11)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 9 · OX</div>
+  <div class="q">교안 14쪽 화살표 그림에서 화살표는 함수 값이 가장 크게 늘어나는 방향, 즉 원점에서 멀어지는 쪽을 가리킨다.</div>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in"><b>X</b> — 화살표는 기울기의 반대, 가장 크게 줄어드는 방향으로 원점을 향합니다. (12)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 10 · 가장 적절한 것</div>
+  <div class="q">경사 하강법의 학습률 η에 대한 설명으로 가장 적절한 것은?</div>
+  <ol class="ch">
+    <li>① 너무 작으면 정해진 반복 안에 최솟값에 못 갈 수 있다.</li>
+    <li>② 클수록 항상 더 빨리 수렴한다.</li>
+    <li>③ 학습 중에 기울기로 자동 갱신되는 매개변수이다.</li>
+    <li>④ 너무 작으면 최솟값을 지나친다.</li>
+  </ol>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">① — ② 너무 크면 발산, ③ 사람이 정하는 값, ④ 지나치는 것은 너무 클 때. (14)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 11 · 단답</div>
+  <div class="q">신경망 학습 4단계의 빈칸을 채우시오. 미니배치 선택 → ( ㄱ ) → ( ㄴ ) → 반복</div>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">ㄱ 기울기 계산, ㄴ 매개변수 갱신 (16)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 12 · OX</div>
+  <div class="q">교안 학습 코드는 주석 처리되지 않은 gradient(오차역전파)로 기울기를 구하고, 정확도는 1 에폭마다 기록만 한다.</div>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in"><b>O</b> — 수치 미분 줄은 주석 처리, 정확도는 갱신에 쓰지 않습니다. (17–18)</span></div>
+</section>
+
+<!-- 교수님 언급 모음 -->
+<section class="slide" data-sec="◆" data-name="교수님 언급 모음">
+  <h2>「교수님 언급」 모음 <span class="exam-mark" data-sec="prof"></span></h2>
+  <div class="body">
+    <div class="box" style="margin-bottom:.7em"><div class="h">이 교안과 이어지는 것</div>
+      <ul style="margin:0">
+        <li><b>역전파는 계산할 줄 알아야</b> — 2026.11.12 (P3 수업). 이 교안 23쪽 gradient가 쓰는 오차역전파의 원리·계산은 P3에서 다룹니다 (18)</li>
+      </ul></div>
+    <div class="box"><div class="h">시험 방식 전반</div>
+      <ul style="margin:0">
+        <li>중간고사 때: "식 계산보다 개념, 식은 뜻 위주." 실제로 계산·수식 문제 없었음</li>
+        <li>기말 계산 문제는 대체로 없음. 예외: 역전파 계산 그래프(P3)</li>
+        <li>2026.12.14 (월) 수업에서 출제 범위 정리 예정. 기말고사 2026.12.17 (목) 15:00</li>
+      </ul></div>
+    <p class="small" style="margin:.6em 0 0">이 교안 차시(2026.11.9, 교안 1–14쪽 진행)의 수업 필기와 이 교안에 대한 말씀 기록은 없습니다.</p>
+  </div>
+</section>
+
+<section class="slide cover" data-name="끝">
+  <div class="big" aria-hidden="true">끝</div>
+  <div class="course">기말 범위 2장 · 신경망의 학습 · 쉬운 슬라이드</div>
+  <h1>다음은 P3 오차역전파</h1>
+  <div class="meta"><span>계산 예·코드 풀이는 <a href="nn-learning.html">자세한 정리 슬라이드</a></span><span>M 키로 목차</span></div>
+</section>
+
+
+
+
+</div>
+</main>
+
+<nav class="nav" aria-label="슬라이드 이동">
+  <button type="button" id="prev" aria-label="이전 장">◀</button>
+  <div class="track"><i id="prog"></i></div>
+  <label class="cnt" title="장 번호를 입력하고 Enter"><input type="number" id="go" min="1" inputmode="numeric" aria-label="이동할 장 번호"><span id="tot"></span></label>
+  <button type="button" id="next" aria-label="다음 장">▶</button>
+</nav>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const stage = document.getElementById('stage'), view = document.getElementById('view'), toc = document.getElementById('toc');
+  let i = 0;
+  const go = document.getElementById('go'), KEY = 'deck:' + location.pathname;
+
+  // 장 번호와 섹션 표시
+  slides.forEach((s, k) => {
+    const p = document.createElement('div'); p.className = 'pno'; p.textContent = k + 1; s.appendChild(p);
+    if (s.dataset.sec && !s.classList.contains('opener')) {
+      const w = document.createElement('div'); w.className = 'where'; w.innerHTML = `<b>${s.dataset.sec}</b>${s.dataset.name}`; s.prepend(w);
+    }
+  });
+
+  // 교안 PDF 버튼(위 막대, 목차 왼쪽): 지금 장의 "교안 이름 - p.쪽". 누르면 그 쪽으로 열린다
+  const DOCS = JSON.parse(document.getElementById('docs')?.textContent || '{}');
+  const pdfBtn = document.getElementById('pdfBtn'), missing = new Set();
+  if (location.protocol.startsWith('http')) {
+    [...new Set(Object.values(DOCS).map(d => d.file))].forEach(f =>
+      fetch(f, { method: 'HEAD' }).then(r => { if (!r.ok) throw 0; }).catch(() => { missing.add(f); show(i); }));
+  }
+  function setPdf(s) {
+    const d = DOCS[s.dataset.doc];
+    if (!d || !s.dataset.pg) { pdfBtn.hidden = true; return; }
+    // offset: 교안 쪽 번호(슬라이드 아래 번호)와 PDF 쪽 번호의 차이 (표지 때문에 보통 1)
+    const first = s.dataset.pg.split(/[–-]/)[0], gone = missing.has(d.file);
+    pdfBtn.hidden = false;
+    pdfBtn.textContent = `${d.name} - p.${s.dataset.pg}` + (gone ? ' (PDF 준비 중)' : '');
+    pdfBtn.classList.toggle('missing', gone);
+    if (gone) { pdfBtn.removeAttribute('href'); pdfBtn.title = '이 교안 PDF는 아직 올라오지 않았습니다'; }
+    else { pdfBtn.href = `${d.file}#page=${+first + (d.offset || 0)}`; pdfBtn.title = '교안 PDF를 이 쪽에서 엽니다'; }
+  }
+
+  // 넘치는 장은 글자 기준 크기를 조금씩 줄여 16:9 안에 맞춘다 (최소 18px)
+  function fitText() {
+    slides.forEach(s => {
+      const was = s.classList.contains('on'); s.classList.add('on');
+      // 지금 보이는 다시 그린 그림(SVG)들: 기준 높이(--mh)에서 시작
+      const figs = [...s.querySelectorAll('.swap:not(.show-orig) .rd svg, .plain-fig > svg')].map(g => {
+        const base = parseFloat(getComputedStyle(g.closest('.swap,.plain-fig')).getPropertyValue('--mh')) || 360;
+        g.style.height = base + 'px'; return { g, base, h: base };
+      });
+      const over = () => s.scrollHeight > s.clientHeight + 1;
+      const setH = (f, h) => { f.h = h; f.g.style.height = h + 'px'; };
+      let fs = 24; s.style.fontSize = fs + 'px';
+      // 넘치면 그림을 먼저 75%까지 줄이고, 그래도 넘치면 글자를 줄인다 (글자 최소 18px)
+      while (over()) {
+        const f = figs.find(f => f.h > f.base * .75);
+        if (f) setH(f, f.h - 10);
+        else if (fs > 18) { fs -= .5; s.style.fontSize = fs + 'px'; }
+        else break;
+      }
+      // 여백이 남으면 그림을 키워 그림 속 글자를 읽기 쉽게 한다 (최대 1.5배, 칸 너비를 넘지 않게)
+      if (fs === 24) figs.forEach(f => {
+        while (f.h < f.base * 1.5) {
+          const w = f.g.getBoundingClientRect().width, pw = f.g.parentElement.getBoundingClientRect().width;
+          if (w >= pw - 2) break;
+          setH(f, f.h + 10);
+          if (over() || f.g.getBoundingClientRect().width > pw + 1) { setH(f, f.h - 10); break; }
+        }
+      });
+      s.dataset.fit = fs;
+      if (!was) s.classList.remove('on');
+    });
+  }
+
+  // 목차
+  let html = '', last = null;
+  slides.forEach((s, k) => {
+    const t = s.querySelector('h2,h1')?.textContent.trim() || s.querySelector('.who,.qn')?.textContent.trim() || s.dataset.name;
+    const key = s.dataset.sec || s.dataset.name;
+    const rg = (DOCS[s.dataset.doc] && s.dataset.pg) ? `<em>${DOCS[s.dataset.doc].name} · p.${s.dataset.pg}</em>` : '';
+    if (key !== last) { html += `<a href="#${k + 1}" class="sec" data-k="${k}"><span>${s.dataset.sec || '·'}</span>${s.dataset.name}${rg}</a>`; last = key; if (s.classList.contains('opener') || !s.dataset.sec) return; }
+    html += `<a href="#${k + 1}" data-k="${k}"><span>${k + 1}</span>${t}</a>`;
+  });
+  const head = Object.values(DOCS).map(d => `<a href="${d.file}" target="_blank" rel="noopener" class="doc">${d.name}</a>`).join('');
+  toc.innerHTML = `<div class="tochead"><b>${document.title}</b>${head ? '<span>교안</span>' + head : ''}</div>` + html;
+
+  function fit() {
+    const r = view.getBoundingClientRect();
+    const s = Math.min((r.width - 32) / 1280, (r.height - 20) / 720);
+    stage.style.transform = `translate(-50%,-50%) scale(${Math.max(.2, s)})`;
+  }
+  function show(k) {
+    i = Math.max(0, Math.min(slides.length - 1, k));
+    slides.forEach((s, n) => s.classList.toggle('on', n === i));
+    if (document.activeElement !== go) go.value = i + 1;
+    document.getElementById('tot').textContent = `/ ${slides.length}`;
+    // 마지막으로 본 장을 기억해 다음에 열 때 이어서 보여 준다 (저장이 막힌 브라우저면 그냥 넘어감)
+    try { localStorage.setItem(KEY, i + 1); } catch (e) {}
+    document.getElementById('prog').style.width = ((i + 1) / slides.length * 100) + '%';
+    toc.querySelectorAll('a').forEach(a => a.classList.toggle('on', +a.dataset.k === i));
+    setPdf(slides[i]);
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  const setToc = on => { document.body.classList.toggle('toc-on', on); document.getElementById('tocBtn').setAttribute('aria-pressed', on); };
+
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.getElementById('next').onclick = () => show(i + 1);
+  document.getElementById('tocBtn').onclick = () => setToc(!document.body.classList.contains('toc-on'));
+  document.getElementById('scrim').onclick = () => setToc(false);
+  toc.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); show(+a.dataset.k); setToc(false); });
+  // 정답 칸은 눌러서 열고 닫는다 (넘기지 않음)
+  // 다시 그린 그림 ↔ 교안 원본 전환 (눌러도 장은 넘어가지 않음)
+  const label = o => o ? '<b>교안 원본</b> · 누르면 다시 그린 그림' : '<b>다시 그린 그림</b> · 누르면 원본';
+  // 크게 보기 창 (그림이 작아 글자가 안 보일 때)
+  const zoomer = document.createElement('div'); zoomer.id = 'zoomer'; zoomer.hidden = true;
+  zoomer.innerHTML = '<div class="zbox"></div><p class="zhint">그림을 누르면 원본 ↔ 다시 그린 그림 · 바깥을 누르거나 Esc로 닫기</p>';
+  document.body.appendChild(zoomer);
+  const zbox = zoomer.querySelector('.zbox');
+  const closeZoom = () => { zoomer.hidden = true; zbox.innerHTML = ''; };
+  zoomer.addEventListener('click', e => { if (!e.target.closest('.swap')) closeZoom(); });
+  const openZoom = w => {
+    const c = w.cloneNode(true); c.removeAttribute('style');
+    const g = w.querySelector('.rd svg'), vb = g && g.viewBox.baseVal;
+    if (vb && vb.height) c.style.setProperty('--ar', vb.width / vb.height);   // 가로세로 비율대로 화면에 맞춘다
+    c.querySelector('.rd svg')?.removeAttribute('style');
+    c.addEventListener('click', () => c.classList.toggle('show-orig'));
+    zbox.innerHTML = ''; zbox.appendChild(c); zoomer.hidden = false;
+  };
+  // 다시 그린 그림 ↔ 교안 원본 전환 (눌러도 장은 넘어가지 않음)
+  document.querySelectorAll('.swap').forEach(w => {
+    const t = w.querySelector('.swap-tag');
+    t.innerHTML = `<span>${label(false)}</span><button type="button" class="zoom">크게 보기</button>`;
+    const txt = t.firstElementChild;
+    const flip = () => { txt.innerHTML = label(w.classList.toggle('show-orig')); fitText(); };
+    t.querySelector('.zoom').addEventListener('click', e => { e.stopPropagation(); openZoom(w); });
+    w.addEventListener('click', e => { e.stopPropagation(); flip(); });
+    w.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === w) { e.preventDefault(); e.stopPropagation(); flip(); } });
+  });
+  document.querySelectorAll('.quiz .ans').forEach(a => a.addEventListener('click', e => { e.stopPropagation(); a.classList.toggle('open'); }));
+  // 마우스 클릭: 왼쪽 1/3은 이전, 나머지는 다음 (글자를 드래그해 선택한 중이면 넘기지 않음)
+  stage.addEventListener('click', e => {
+    if (e.target.closest('a,button,.ans,.swap') || String(getSelection())) return;
+    const r = stage.getBoundingClientRect();
+    show(i + (e.clientX - r.left < r.width / 3 ? -1 : 1));
+  });
+  // 오른쪽 아래 장 번호 칸: 숫자를 넣고 Enter로 이동, Esc로 취소
+  go.max = slides.length;
+  go.addEventListener('focus', () => go.select());
+  go.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Enter') { const n = parseInt(go.value); if (n) show(n - 1); go.blur(); }
+    else if (e.key === 'Escape') { go.value = i + 1; go.blur(); }
+  });
+  go.addEventListener('blur', () => { go.value = i + 1; });
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea')) return;
+    if (!zoomer.hidden) { if (e.key === 'Escape') closeZoom(); return; }   // 크게 보기 중에는 장을 넘기지 않음
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); show(i + 1); }
+    else if (e.key === ' ') { e.preventDefault(); show(e.shiftKey ? i - 1 : i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'm' || e.key === 'M') setToc(!document.body.classList.contains('toc-on'));
+    else if (e.key === 'Escape') setToc(false);
+  });
+  let x0 = null;
+  view.addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
+  view.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1)); x0 = null; });
+  addEventListener('resize', fit);
+  // 주소 뒤 #: 장 번호(#12), 예전 화면의 섹션 주소(#s11 → 11번 섹션 첫 장), 이름표(#intro)
+  function fromHash() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (/^\d+$/.test(h)) return +h - 1;
+    const m = h.match(/^s(\d+)$/);
+    const k = m ? slides.findIndex(x => x.dataset.sec === m[1].padStart(2, '0')) : /^[A-Z]\d+$/.test(h) ? slides.findIndex(x => x.dataset.sec === h) : slides.findIndex(x => h && x.id === h);
+    return k >= 0 ? k : null;
+  }
+  addEventListener('hashchange', () => { const k = fromHash(); if (k !== null) show(k); });
+  let saved = 0; try { saved = parseInt(localStorage.getItem(KEY)) || 0; } catch (e) {}
+  fit(); { const k = fromHash(); show(k !== null ? k : (saved || 1) - 1); }
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fitText(); show(i); });
+  // 그림이 늦게 불러와지면 크기가 바뀌므로 다 불러온 뒤 한 번 더 맞춘다
+  addEventListener('load', () => { fitText(); show(i); });
+})();
+</script>
+<script>
+// 교안 원본 이미지가 아직 없는 그림: 전환 대신 "준비 중" 표시
+document.querySelectorAll('.swap.noorig').forEach(w => {
+  const sp = w.querySelector('.swap-tag span'); if (sp) sp.innerHTML = '<b>다시 그린 그림</b> · 교안 원본 준비 중';
+  w.addEventListener('click', e => { if (!e.target.closest('.zoom')) e.stopImmediatePropagation(); }, true);
+});
+</script>
+</body>
+</html>
