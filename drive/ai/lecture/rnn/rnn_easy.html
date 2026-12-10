@@ -1,0 +1,1891 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>순환 신경망 RNN — 쉬운 슬라이드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --desk:#D9DDE5;      /* 슬라이드 뒤 바탕 */
+  --paper:#FFFFFF;     /* 슬라이드 */
+  --ink:#1C2033;       /* 본문 */
+  --mute:#646A7B;      /* 보조 글자 */
+  --rule:#E3E6EC;      /* 선 */
+  --soft:#F4F5F8;      /* 옅은 칸 */
+  --violet:#5B3CF5;    /* 과목색: 번호·기호 */
+  --hl:#DCD2FF;        /* 보라 형광펜 */
+  --T:#14795A;         /* 참 */
+  --F:#C2410C;         /* 거짓 */
+  --sans:'IBM Plex Sans KR',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --latin:'Inter',system-ui,sans-serif;
+  /* 예전 화면에서 가져온 그림(SVG)이 쓰는 색 이름 */
+  --accent:var(--violet); --accent-soft:#EEEAFE; --surface:#FFFFFF; --ink-2:#4A5063; --ink-3:#8A90A2; --line:var(--rule); --font:var(--sans);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--desk);color:var(--ink);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+a{color:var(--violet)}
+
+/* 위 막대 */
+.bar{position:fixed;inset:0 0 auto 0;height:50px;display:flex;align-items:center;gap:10px;padding:0 16px;z-index:20}
+.bar .home{font-weight:600;font-size:15px;color:var(--ink);text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px}
+.bar .home::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--violet)}
+.bar button,.bar a.btn{font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:rgba(255,255,255,.75);border:1px solid rgba(28,32,51,.12);border-radius:8px;height:34px;padding:0 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.bar button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#pdfBtn{gap:7px;max-width:46vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#pdfBtn::before{content:"PDF";font-size:10.5px;font-weight:700;color:#fff;background:var(--violet);border-radius:4px;padding:1px 5px;flex:none}
+#pdfBtn[hidden]{display:none}
+#noteBtn{color:#fff;background:var(--violet);border-color:var(--violet)}
+#noteBtn:hover{background:#4A2EE0}
+#pdfBtn.missing{color:var(--mute);cursor:default}
+#pdfBtn.missing::before{background:var(--mute)}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+
+/* 무대: 1280×720 슬라이드를 화면 크기에 맞춰 확대·축소 */
+.view{position:fixed;top:50px;bottom:46px;left:0;right:0;overflow:hidden}
+.stage{width:1280px;height:720px;position:absolute;left:50%;top:50%;transform-origin:center center}
+.slide{position:absolute;inset:0;background:var(--paper);border-radius:6px;box-shadow:0 1px 0 rgba(28,32,51,.06),0 30px 60px -30px rgba(28,32,51,.35);
+  padding:78px 88px 58px;display:none;flex-direction:column;overflow:hidden;font-size:24px;cursor:pointer}
+.slide.on{display:flex}
+.slide .where{position:absolute;left:88px;top:30px;font-size:16px;color:var(--mute);font-weight:500}
+.slide .where b{color:var(--violet);font-weight:700;margin-right:10px;font-variant-numeric:tabular-nums}
+.slide .pno{position:absolute;right:36px;bottom:22px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.slide a,.slide table{cursor:auto}
+
+/* 글자 — 슬라이드 기준 크기(24px)의 배수. 넘치면 스크립트가 기준 크기를 줄인다 */
+h1{font-size:2.6em;line-height:1.16;font-weight:700;letter-spacing:-.03em;margin:0}
+h2{font-size:1.66em;line-height:1.25;font-weight:700;letter-spacing:-.025em;margin:0 0 .9em}
+p{font-size:1em;line-height:1.7;margin:0 0 .6em}
+li{font-size:1em;line-height:1.6;margin:0 0 .35em}
+ul,ol{margin:0 0 .6em;padding-left:1.2em}
+li::marker{color:var(--violet)}
+b{font-weight:600}
+mark{background:linear-gradient(transparent 52%,var(--hl) 52%);color:inherit;padding:0 .08em}
+.small{font-size:.8em;color:var(--mute);line-height:1.6}
+.mono{font-family:var(--mono);font-weight:600}
+.t{color:var(--T);font-family:var(--mono);font-weight:600}
+.f{color:var(--F);font-family:var(--mono);font-weight:600}
+.v{color:var(--violet)}
+.body{flex:1;min-height:0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.cols.wide-l{grid-template-columns:1.25fr 1fr}
+.cols.wide-r{grid-template-columns:1fr 1.2fr}
+.box{background:var(--soft);border-radius:8px;padding:.8em 1em}
+.box .h{font-size:.75em;font-weight:700;color:var(--violet);margin-bottom:.35em}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+figure{margin:0}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:.7em;color:var(--mute);margin-top:.4em;line-height:1.5}
+
+/* 영어 병기: 핵심 키워드만, 다른 글꼴로 작고 흐리게 */
+.en{font-family:var(--latin);font-weight:400;font-size:.7em;color:#8A90A2;letter-spacing:0;margin-left:.15em;white-space:nowrap}
+h1 .en,h2 .en{font-size:.5em;font-weight:400}
+.divider .en{color:#8F95AE}
+/* 그림 */
+figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--rule);border-radius:6px}
+figure.img{display:flex;flex-direction:column;align-items:center}
+.sv-acc{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.sv-ah{fill:var(--ink-2)}
+.sv-axis{stroke:var(--ink-3);stroke-width:1.2;fill:none}
+.sv-box{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.3}
+.sv-dash{stroke-dasharray:5 4}
+.sv-line{stroke:var(--ink-2);stroke-width:1.5;fill:none}
+.sv-s{fill:var(--ink-2);font-size:11px;font-family:var(--font)}
+.sv-t{fill:var(--ink);font-size:12.5px;font-weight:700;font-family:var(--font)}
+.sv-x{fill:var(--ink-3);font-size:10.5px;font-family:var(--font)}
+.code{font-family:var(--mono);font-size:.78em;line-height:1.6;background:#1C2033;color:#E6E8F0;border-radius:8px;padding:.8em 1em;white-space:pre;margin:0 0 .6em}
+.code .c{color:#8F95AE}
+.code .k{color:#C4B5FD}
+.tag2{display:inline-block;font-size:.62em;font-weight:700;color:var(--violet);border:1px solid #DDD5FF;background:#F3F0FF;border-radius:4px;padding:.05em .45em;vertical-align:.2em;margin-left:.4em}
+.warn{background:#FFF4E5;border-radius:8px;padding:.7em 1em}
+.warn .h{color:#B45309}
+
+/* 수식 */
+.fx{font-family:var(--sans);font-size:1.3em;text-align:center;background:var(--soft);border-radius:8px;padding:.45em .8em;margin:0 0 .7em;line-height:1.5}
+.fx.l{text-align:left}
+.fx .note{display:block;font-family:var(--sans);font-size:.6em;color:var(--mute);margin-top:.2em}
+.m{font-family:var(--sans);font-style:normal;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.25}
+.frac>span:last-child{border-top:1.5px solid currentColor;padding-top:.05em}
+.frac>span{padding:0 .2em}
+.big-sum{font-size:1.35em;vertical-align:-.12em}
+sub,sup{font-size:.68em;line-height:0}
+
+.swap{position:relative;cursor:zoom-in;display:block;width:100%;outline-offset:3px}
+.swap .rd svg,.plain-fig svg{display:block;height:var(--mh,360px);width:auto;max-width:100%;margin:0 auto}
+.plain-fig{display:block;width:100%}
+.swap .orig{display:none;max-height:var(--mh,360px)}
+.swap.show-orig .orig{display:block}
+.swap.show-orig .rd{display:none}
+.swap-tag{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:4px;font-size:12px;line-height:1.2;color:var(--mute)}
+.swap-tag .zoom{font:inherit;font-size:12px;color:var(--violet);background:#fff;border:1px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:zoom-in}
+.swap-tag .zoom:hover{border-color:var(--violet)}
+/* 크게 보기: 그림 하나를 화면 가득 */
+#zoomer{position:fixed;inset:0;z-index:60;background:rgba(244,245,248,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px}
+#zoomer[hidden]{display:none}
+#zoomer .swap{width:auto;max-width:96vw;background:#fff;padding:12px;border-radius:8px;box-shadow:0 10px 40px -20px rgba(28,32,51,.4)}
+#zoomer .swap .rd svg{height:auto;width:min(94vw,calc(84vh * var(--ar,1.5)));max-height:84vh}
+#zoomer .swap .orig{max-height:84vh;max-width:94vw}
+#zoomer .swap-tag{display:none}
+#zoomer .zhint{font-size:14px;color:var(--mute)}
+.swap-tag b{color:var(--violet);font-weight:600}
+.swap.show-orig .swap-tag b{color:var(--F)}
+figure.img .swap + figcaption{text-align:center}
+
+/* 표지 */
+.cover{justify-content:flex-end;padding-bottom:84px}
+.cover .course{font-size:.9em;color:var(--mute);margin-bottom:1em}
+.cover .meta{font-size:.85em;color:var(--mute);margin-top:1.2em;display:flex;gap:1.4em;flex-wrap:wrap}
+.cover .big{position:absolute;right:72px;top:40px;font-size:220px;font-weight:700;letter-spacing:-.05em;color:#EEEAFE;line-height:1}
+.cover .how{position:absolute;left:88px;top:40px;font-size:.75em;color:var(--mute)}
+.cover .how .k{font-family:var(--mono);font-size:.9em;border:1px solid var(--rule);border-radius:5px;padding:.05em .4em;margin:0 .15em;background:var(--soft)}
+
+/* Part 구분 */
+.divider{justify-content:center;background:var(--ink);color:#fff}
+.divider .where{color:#9AA0B8}
+.divider .part{font-size:1em;color:#B9AEFF;margin-bottom:.8em;font-weight:600}
+.divider h1{font-size:2.9em}
+.divider .road{display:flex;margin-top:1.6em;font-size:.95em;color:#C8CCDA;flex-wrap:wrap;row-gap:.4em}
+.divider .road span{padding:0 1.1em;border-left:1px solid #3A3F57}
+.divider .road span:first-child{padding-left:0;border-left:0}
+.divider .road b{color:#fff;font-weight:600}
+.divider .pno{color:#9AA0B8}
+
+/* 섹션 첫 장 */
+.opener .num{font-size:6em;font-weight:700;color:var(--violet);line-height:.9;letter-spacing:-.05em;margin-bottom:.22em;font-variant-numeric:tabular-nums}
+.opener h1{font-size:2.5em;margin-bottom:.75em}
+
+/* 비교 칸 */
+.pane{border-top:4px solid var(--ink);padding-top:.8em}
+.pane.yes{border-color:var(--T)}.pane.no{border-color:var(--F)}
+.pane .tag{font-size:.8em;font-weight:700;margin-bottom:.4em}
+.pane.yes .tag{color:var(--T)}.pane.no .tag{color:var(--F)}
+.pane .say{font-size:1.35em;font-weight:600;line-height:1.35;margin-bottom:.45em}
+
+/* 흐름 */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:1.2em}
+.flow .st{padding:.2em 1em .4em;border-left:1px solid var(--rule)}
+.flow .st:first-child{border-left:0;padding-left:0}
+.flow .n{font-size:.75em;color:var(--violet);font-weight:700;font-variant-numeric:tabular-nums}
+.flow .k{font-size:1.3em;font-weight:700;margin:.15em 0 .25em}
+.flow .d{font-size:.8em;color:var(--mute);line-height:1.5}
+
+/* 규칙·식 */
+.rules{font-family:var(--mono);font-size:1em;line-height:1.75;background:var(--soft);border-radius:8px;padding:.7em 1em;margin:0 0 .8em;white-space:pre}
+.rules .kw{color:var(--violet)}
+.eqn{display:flex;align-items:center;gap:.6em;margin:0 0 1em;flex-wrap:wrap}
+.eqn .bx{border:2px solid var(--ink);border-radius:6px;padding:.4em .7em;font-size:.9em;font-weight:600;white-space:nowrap}
+.eqn .bx.out{background:var(--ink);color:#fff}
+.eqn .op{font-size:1.3em;color:var(--mute)}
+
+/* 표 */
+table{border-collapse:collapse;width:100%}
+.ops td{font-size:1em;padding:.5em .4em;border-bottom:1px solid var(--rule);vertical-align:baseline}
+.ops td:first-child{font-family:var(--mono);font-weight:600;width:6.2em;color:var(--violet)}
+.ops td:nth-child(2){width:7.6em;color:var(--mute);font-size:.85em}
+.ops tr:last-child td{border-bottom:0}
+.truth th,.truth td{font-family:var(--mono);font-size:1.15em;padding:.32em .7em;text-align:center}
+.truth th{font-size:1em;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink)}
+.truth td{border-bottom:1px solid var(--rule)}
+.truth .sep{border-left:2px solid var(--rule)}
+.truth .x{background:var(--hl);border-radius:4px}
+.mini td,.mini th{font-size:.85em;padding:.35em .4em;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.mini th{color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink)}
+.mini tr:last-child td{border-bottom:0}
+.mini td.mono{white-space:nowrap}
+.nw{white-space:nowrap}
+
+/* 단계 풀이 */
+.steps{list-style:none;padding:0;margin:0 0 .6em;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.1em 1fr;margin:0 0 .55em;align-items:baseline}
+.steps li::before{content:counter(s);font-size:.8em;font-weight:700;color:#fff;background:var(--violet);width:1.7em;height:1.7em;border-radius:50%;display:grid;place-items:center;font-variant-numeric:tabular-nums;transform:translateY(.15em)}
+.quote{font-size:1.35em;font-weight:600;line-height:1.4;margin:0 0 .7em}
+.answer{font-size:1.3em;font-weight:700}
+
+/* 교수님 말씀 */
+.prof{justify-content:center}
+.prof .who{font-size:.85em;color:var(--violet);font-weight:700;margin-bottom:.8em}
+.prof blockquote{margin:0 0 1em;font-size:1.6em;font-weight:600;line-height:1.4}
+
+/* 술어 그림 */
+.pred{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-bottom:1em}
+.pred .ex{font-family:var(--mono);font-size:1.6em;font-weight:600;margin-bottom:.25em}
+.pred .ex .p{color:var(--violet)}
+
+/* 정리 */
+.recap li{font-size:1.05em;margin:0 0 .65em}
+.recap .h2sub{font-size:.85em;color:var(--mute);margin:-.5em 0 1.1em}
+
+/* 문제 */
+.quiz .qn{font-size:.8em;font-weight:700;color:var(--violet);margin-bottom:.5em}
+.quiz .q{font-size:1.3em;font-weight:600;line-height:1.45;margin-bottom:.8em}
+.quiz ol.ch{padding-left:1.4em;margin-bottom:.8em}
+.quiz .ans{background:var(--soft);border-radius:8px;padding:.7em 1em;cursor:pointer}
+.quiz .ans .lab{font-weight:700;color:var(--violet);margin-right:.5em}
+.quiz .ans .in{display:none}
+.quiz .ans.open .in{display:inline}
+.quiz .ans:not(.open)::after{content:"눌러서 정답 보기";color:var(--mute);font-size:.85em}
+
+
+/* 아래 이동 막대 */
+.nav{position:fixed;left:0;right:0;bottom:0;height:46px;display:flex;align-items:center;gap:12px;padding:0 16px;z-index:20}
+.nav button{font:inherit;font-size:16px;border:0;background:transparent;color:var(--ink);width:40px;height:34px;border-radius:8px;cursor:pointer}
+.nav button:hover{background:rgba(255,255,255,.6)}
+.nav .track{flex:1;height:4px;background:rgba(28,32,51,.12);border-radius:4px;overflow:hidden}
+.nav .track i{display:block;height:100%;background:var(--violet);width:0}
+.nav .cnt{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px}
+.nav .cnt input{font:inherit;font-size:14px;font-weight:600;color:var(--ink);width:52px;height:28px;text-align:center;border:1px solid rgba(28,32,51,.18);border-radius:6px;background:rgba(255,255,255,.85);font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.nav .cnt input::-webkit-inner-spin-button,.nav .cnt input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.nav .cnt input:focus{outline:2px solid var(--violet);outline-offset:1px;background:#fff}
+
+/* 왼쪽 목차 (기본 접힘) */
+.toc{position:fixed;top:0;left:0;bottom:0;width:340px;background:var(--paper);border-right:1px solid var(--rule);z-index:30;padding:60px 0 24px;overflow-y:auto;transform:translateX(-100%);transition:transform .2s}
+body.toc-on .toc{transform:none;box-shadow:20px 0 60px -30px rgba(28,32,51,.4)}
+.toc a{display:grid;grid-template-columns:44px 1fr;padding:8px 22px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.45}
+.toc a span{color:var(--mute);font-variant-numeric:tabular-nums}
+.toc a.sec{font-weight:700;margin-top:10px}
+.toc a.sec span{color:var(--violet)}
+.toc .tochead{padding:0 22px 14px;border-bottom:1px solid var(--rule);margin-bottom:6px;font-size:14px;line-height:1.5}
+.toc .tochead b{display:block;font-size:15.5px;margin-bottom:8px}
+.toc .tochead span{display:block;font-size:12.5px;color:var(--mute);margin-bottom:2px}
+.toc .tochead a.doc{display:block;padding:2px 0;color:var(--violet);font-size:14px}
+.toc a em{grid-column:2;font-style:normal;font-weight:500;font-size:12.5px;color:var(--mute);margin-top:2px}
+.toc a:hover{background:var(--soft)}
+.toc a.on{background:#EEEAFE}
+.scrim{position:fixed;inset:0;background:rgba(28,32,51,.25);z-index:25;display:none}
+body.toc-on .scrim{display:block}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 인쇄: 슬라이드를 한 장씩 */
+@media print{
+  @page{size:1280px 720px;margin:0}
+  body{overflow:visible;background:#fff}
+  .bar,.nav,.toc,.scrim{display:none!important}
+  html,body{height:auto}
+  .view{position:static;overflow:visible}
+  .stage{position:static;transform:none!important;width:auto;height:auto}
+  .slide{position:relative;display:flex!important;width:1280px;height:720px;box-shadow:none;border-radius:0;page-break-after:always}
+  .quiz .ans .in{display:inline}
+  .quiz .ans::after{display:none!important}
+  /* 다시 그린 그림만 인쇄 (원본·전환 안내·크게 보기 단추는 빼기) */
+  .swap-tag,#zoomer{display:none!important}
+  .swap .orig{display:none!important}
+  .swap .rd{display:block!important}
+}
+.swap.noorig .orig{display:none!important}.swap.noorig.show-orig .rd{display:block!important}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="home" href="../">인공지능 · 순환 신경망 쉬운 슬라이드</a>
+  <a class="btn" id="pdfBtn" target="_blank" rel="noopener" hidden></a>
+  <a class="btn" id="pdfDl" href="rnn_easy-deck.pdf" target="_blank" rel="noopener" title="슬라이드 전체를 PDF로 — 아이패드 필기용">PDF 저장</a>
+  <button type="button" id="tocBtn" aria-pressed="false">목차</button>
+  <a class="btn" href="rnn.html">예전 화면</a>
+</header>
+
+<nav class="toc" id="toc" aria-label="목차"></nav>
+<div class="scrim" id="scrim"></div>
+
+<main class="view" id="view">
+<div class="stage" id="stage">
+<script type="application/json" id="docs">{"rn":{"name":"RNN","file":"rnn-slides.pdf","offset":1}}</script>
+<style>
+.exam-mark:empty{display:none}
+.step{display:inline-block;align-self:flex-start;font-size:.68em;font-weight:700;color:var(--violet);background:#F3F0FF;border:1px solid #DDD5FF;border-radius:999px;padding:.12em .75em;margin:0 0 .55em}
+.step.key{color:#fff;background:var(--violet);border-color:var(--violet)}
+.step.flip{color:#fff;background:var(--F);border-color:var(--F)}
+.step.fig{color:var(--ink);background:var(--soft);border-color:var(--rule)}
+.step.more{color:var(--mute);background:#fff;border-color:var(--rule)}
+.step.warn2{color:#B45309;background:#FFF4E5;border-color:#FCD9A8}
+.lead{font-size:1.1em;line-height:1.7;margin:0 0 .65em}
+.lead:last-child{margin-bottom:0}
+.e-list{margin:0;padding-left:1.2em}
+.e-list li{font-size:1.06em;line-height:1.6;margin:0 0 .45em}
+.e-key{background:#F3F0FF;border-left:6px solid var(--violet);border-radius:8px;padding:.9em 1.2em}
+.e-key p{font-size:1.15em;font-weight:600;line-height:1.55;margin:0 0 .7em}
+.e-key p:last-child{margin-bottom:0}
+.e-flip{list-style:none;padding:0;margin:0}
+.e-flip li{margin:0 0 1em;font-size:1.02em;line-height:1.5}
+.e-flip li:last-child{margin-bottom:0}
+.e-flip .x,.e-flip .o{display:block;position:relative;padding-left:1.5em}
+.e-flip .x::before,.e-flip .o::before{position:absolute;left:0;top:0}
+.e-flip .x{color:var(--F)}
+.e-flip .o{color:var(--T);margin-top:.2em}
+.e-flip .x::before{content:"✗";font-weight:700}
+.e-flip .o::before{content:"✓";font-weight:700}
+.e-flip .o{font-weight:600}
+.e-fig{display:flex;flex-direction:column;align-items:center}
+.e-fig a{display:block}
+.e-fig img{display:block;width:auto;max-width:100%;margin:0 auto;border:1px solid var(--rule);border-radius:6px}
+.e-fig figcaption{text-align:center}
+.e-read{font-size:1em}
+.e-read li{font-size:1em;line-height:1.55;margin:0 0 .45em}
+.pt{display:inline-block;font-size:.66em;font-weight:700;color:#B45309;background:#FFF4E5;border:1px solid #FCD9A8;border-radius:4px;padding:.05em .45em;vertical-align:.18em;margin-left:.3em;white-space:nowrap}
+.gs{display:inline-block;font-size:.62em;font-weight:600;color:var(--mute);border:1px solid var(--rule);border-radius:4px;padding:.02em .4em;vertical-align:.2em;margin-left:.3em;white-space:nowrap}
+.e-tbl td,.e-tbl th{font-size:.98em;padding:.42em .5em;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;line-height:1.45}
+.e-tbl th{color:var(--mute);font-weight:600;font-size:.82em;border-bottom:2px solid var(--ink)}
+.e-tbl tr:last-child td{border-bottom:0}
+.e-fx{font-size:1.3em;text-align:center;background:var(--soft);border-radius:8px;padding:.45em .8em;margin:0 0 .6em;line-height:1.55}
+.e-say{font-size:1.02em;line-height:1.65}
+.e-legend{display:grid;grid-template-columns:auto 1fr;gap:.55em 1em;align-items:baseline;font-size:1.02em;line-height:1.5}
+.e-legend .k{font-weight:700;white-space:nowrap}
+.e-legend .k.x{color:var(--F)}.e-legend .k.o{color:var(--T)}
+.e-links{display:flex;flex-wrap:wrap;gap:.5em .8em;margin-top:.2em}
+.e-links a{font-size:.85em;font-weight:600;text-decoration:none;border:1px solid #DDD5FF;background:#F3F0FF;border-radius:8px;padding:.3em .7em}
+.slide.prof .pt{font-size:.5em}
+.ss{display:inline-flex;flex-direction:column;vertical-align:.42em;line-height:1;margin-left:.04em}
+.ss sup,.ss sub{font-size:.62em;line-height:1.15;vertical-align:baseline;position:static}
+.e-fig figcaption{font-size:.78em}
+.quiz ol.ch{list-style:none;padding-left:.2em}
+.quiz ol.ch li{padding-left:1.6em;text-indent:-1.6em}
+</style>
+
+<!-- ===================== 표지 ===================== -->
+<section class="slide cover" data-name="표지">
+  <div class="how">넘기기 <span class="k">←</span><span class="k">→</span> · <span class="k">Space</span> 다음 장 · 화면 클릭 (왼쪽 3분의 1은 이전) · <span class="k">M</span> 목차</div>
+  <div class="big" aria-hidden="true">P·6</div>
+  <div class="course">인공지능 · 기말 범위 6장 · 쉬운 슬라이드</div>
+  <h1>순환 신경망 RNN</h1>
+  <div class="meta"><span>교안 Recurrent Neural Networks 1–42쪽</span><span>2026.11.30 (월) 게시</span><span>강은송 교수님</span></div>
+</section>
+
+<section class="slide" data-name="시작">
+  <div class="step">시작</div>
+  <h2>이 교안에서 배우는 것</h2>
+  <div class="body">
+    <ol class="e-list">
+      <li>순서가 있는 데이터(순차 데이터)와, 그것을 한 칸씩 읽는 순환 신경망(RNN)의 구조</li>
+      <li>RNN을 학습시키는 방법: 시간을 거꾸로 따라가는 역전파(BPTT)와 기울기 소실·폭주</li>
+      <li>먼 과거를 기억하려고 만든 LSTM(게이트 3개)과 GRU(게이트 2개)</li>
+      <li>RNN으로 다음 글자·단어를 예측하는 언어 모델, 단어를 벡터로 나타내는 방법</li>
+      <li>번역에 쓰는 Seq2Seq, 그 한계를 푼 어텐션, 그리고 트랜스포머 예고</li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide" data-name="시작">
+  <div class="step">시작</div>
+  <h2>이 슬라이드 읽는 법</h2>
+  <div class="body">
+    <p class="lead" style="margin-bottom:.8em">개념마다 <b>무엇인가 → 왜 필요한가 → 교안 그림 → 꼭 기억할 문장 → 반대로 바꾸면 틀리는 문장</b> 순서로 넘어갑니다.</p>
+    <div class="e-legend">
+      <span class="k x">✗ 빨간 줄</span><span>시험 보기처럼 말을 반대로 바꾼 <b>틀린 문장</b>입니다.</span>
+      <span class="k o">✓ 초록 줄</span><span>그 문장을 바르게 고친 것입니다.</span>
+      <span class="k"><span class="pt" style="margin:0">교수님 언급</span></span><span>수업 기록에 남은 교수님 말씀입니다. 이 교안에는 아직 기록이 없습니다.</span>
+      <span class="k"><span class="gs" style="margin:0">보충</span></span><span>교안에 없는 설명을 덧붙인 것입니다.</span>
+    </div>
+    <p style="font-size:.85em;margin:.9em 0 .3em">오른쪽 위 <b>PDF</b> 버튼은 지금 장의 교안 쪽을 엽니다. 그림을 누르면 원본이 크게 열립니다.</p>
+    <div class="e-links"><a href="rnn-slides.pdf" target="_blank" rel="noopener">교안 PDF</a><a href="rnn.html">자세한 정리 슬라이드 (식·계산 포함)</a></div>
+  </div>
+</section>
+
+<!-- ===================== Part 1 ===================== -->
+<section class="slide divider" data-name="Part 1" data-doc="rn" data-pg="1–8">
+  <div class="part">Part 1 · 교안 1–8쪽</div>
+  <h1>순차 데이터와 RNN의 구조</h1>
+  <div class="road"><span><b>01</b> 순차 데이터</span><span><b>02</b> RNN 계열</span><span><b>03</b> 접힘과 펼침</span><span><b>04</b> FNN과의 차이</span><span><b>05</b> 과제 4유형</span><span><b>06</b> RNN 계층</span><span><b>07</b> 출력층</span></div>
+</section>
+
+<!-- 01 -->
+<section class="slide" data-sec="01" data-name="순차 데이터" data-doc="rn" data-pg="1">
+  <div class="step">무엇인가</div>
+  <h2>순서에 뜻이 있는 데이터입니다 <span class="exam-mark" data-sec="s01"></span></h2>
+  <div class="body">
+    <p class="lead"><b>순차 데이터</b><span class="en">Sequential Data</span>는 원소의 <mark>순서에 의미가 있어서</mark>, 순서를 바꾸면 뜻이 사라지거나 왜곡되는 데이터입니다.</p>
+    <p class="lead">교안 1쪽의 예: 음성, DNA 염기서열, 시간에 따라 기록한 값(시계열), 번역할 문장.</p>
+    <p class="lead">"개가 사람을 물었다"와 "사람이 개를 물었다"는 같은 단어로 다른 뜻이 됩니다 <span class="gs">보충</span></p>
+  </div>
+</section>
+
+<section class="slide" data-sec="01" data-name="순차 데이터" data-doc="rn" data-pg="1">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>네 칸 모두 값이 한 줄로 이어집니다</h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.6em"><a href="rnn-img/p01-sequential-data.png" target="_blank" rel="noopener"><img src="./rnn-img/p01-sequential-data.png" alt="순차 데이터의 예 네 칸: 음성 파형, DNA 염기서열, 시계열 그래프, 영어 문장과 한국어 번역" style="max-height:330px"></a></figure>
+    <p class="e-say" style="margin:0">음성 파형 · DNA 글자 순서 · 시간축 그래프 · 영어 → 한국어 문장. 앞뒤를 바꾸면 다른 데이터가 됩니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="01" data-name="순차 데이터" data-doc="rn" data-pg="1">
+  <div class="step">무엇인가 ②</div>
+  <h2>순차 데이터의 세 성질</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:1.02em">
+      <tr><th style="width:30%">성질</th><th>뜻</th></tr>
+      <tr><td><b>순서 의존성</b><br><span class="en">Order dependence</span></td><td>순서를 바꾸면 의미나 해석이 달라질 수 있습니다.</td></tr>
+      <tr><td><b>시간 구조</b><br><span class="en">Temporal structure</span></td><td>원소가 정해진 순서로(흔히 시간에 따라) 관측되거나 생성됩니다.</td></tr>
+      <tr><td><b>가변 길이</b><br><span class="en">Variable length</span></td><td>예시마다 시퀀스의 <mark>길이가 다를 수 있습니다</mark>. 문장마다 단어 수가 다릅니다.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-sec="01" data-name="순차 데이터" data-doc="rn" data-pg="1">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>01 · 순차 데이터</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>순차 데이터는 순서를 바꾸면 의미가 사라지거나 왜곡되는 데이터입니다.</p>
+      <p>세 성질: 순서 의존성, 시간 구조, 가변 길이.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">순차 데이터는 원소의 순서를 바꿔도 의미가 유지된다.</span><span class="o">순서를 바꾸면 의미가 사라지거나 왜곡됩니다.</span></li>
+      <li><span class="x">순차 데이터는 모든 예시의 길이가 같다.</span><span class="o">길이가 다를 수 있습니다(가변 길이).</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="slide" data-sec="02" data-name="RNN 계열" data-doc="rn" data-pg="2">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>RNN · LSTM · GRU 세 셀 <span class="exam-mark" data-sec="s02"></span></h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.6em"><a href="rnn-img/p02-rnn-family.png" target="_blank" rel="noopener"><img src="./rnn-img/p02-rnn-family.png" alt="RNN, LSTM, GRU 셀 세 개를 나란히 그린 그림" style="max-height:250px"></a></figure>
+    <ul class="e-read">
+      <li>세 셀 모두 <b>왼쪽</b>에서 앞 시점의 상태가, <b>아래</b>에서 지금 입력이 들어옵니다.</li>
+      <li>노란 상자 = 학습되는 층, 분홍 원 = 같은 자리끼리 곱하기(×)·더하기(+).</li>
+      <li>왼쪽(RNN)은 tanh 상자 하나뿐이고, LSTM·GRU는 상자가 더 많습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="02" data-name="RNN 계열" data-doc="rn" data-pg="2">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>02 · 세 셀의 차이</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:1.02em;margin-bottom:.9em">
+      <tr><th style="width:18%">셀</th><th style="width:26%">게이트 수</th><th>다음 시점으로 넘기는 것</th></tr>
+      <tr><td><b>RNN</b></td><td>0개</td><td>은닉 상태 h 하나</td></tr>
+      <tr><td><b>LSTM</b></td><td><b>3개</b></td><td><mark>셀 상태 C와 은닉 상태 h, 두 개</mark></td></tr>
+      <tr><td><b>GRU</b></td><td><b>2개</b></td><td>은닉 상태 h 하나</td></tr>
+    </table>
+    <ul class="e-flip">
+      <li><span class="x">기본 RNN 셀 안의 활성화 함수는 시그모이드다.</span><span class="o">기본 RNN 셀은 tanh입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="slide" data-sec="03" data-name="RNN의 정의, 접힘과 펼침" data-doc="rn" data-pg="3">
+  <div class="step">무엇인가</div>
+  <h2>은닉 상태를 들고 다니는 신경망 <span class="exam-mark" data-sec="s03"></span></h2>
+  <div class="body">
+    <p class="lead"><b>순환 신경망</b><span class="en">Recurrent Neural Network, RNN</span>은 <mark>이전 시점들의 정보를 담은 은닉 상태를 유지하면서</mark> 순차 데이터를 처리하는 신경망입니다.</p>
+    <ul class="e-list">
+      <li>x<sub>t</sub>: 시점 t의 입력</li>
+      <li>h<sub>t</sub>: 시점 t의 <b>은닉 상태</b><span class="en">hidden state</span></li>
+      <li>시점<span class="en">time step</span> t = 시퀀스의 몇 번째 원소인가. 문장이면 몇 번째 단어 <span class="gs">보충</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="03" data-name="RNN의 정의, 접힘과 펼침" data-doc="rn" data-pg="3">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>접힌 그림 = 펼친 그림</h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.7em"><a href="rnn-img/p03-rolled-unrolled.png" target="_blank" rel="noopener"><img src="./rnn-img/p03-rolled-unrolled.png" alt="왼쪽 접힌 RNN, 등호, 오른쪽 펼친 RNN" style="max-height:200px"></a></figure>
+    <ul class="e-read">
+      <li><b>왼쪽 접힌 RNN</b><span class="en">Rolled</span>: 셀 A 하나. A에서 나와 <b>다시 A로 돌아오는 화살표</b>가 "이번 은닉 상태를 다음 시점에 넣는다"는 뜻입니다.</li>
+      <li><b>오른쪽 펼친 RNN</b><span class="en">Unrolled</span>: 그 화살표를 시간 방향으로 풀어 A를 시점 수만큼 그린 것입니다.</li>
+      <li>펼친 A들은 서로 다른 층이 아니라 <mark>같은 A(같은 가중치)</mark>입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="03" data-name="RNN의 정의, 접힘과 펼침" data-doc="rn" data-pg="3">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>03 · RNN의 정의</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>RNN은 이전 시점의 정보를 담은 은닉 상태를 유지하며 순차 데이터를 처리합니다.</p>
+      <p>펼친 그림의 셀들은 모두 같은 가중치를 씁니다.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">펼친 RNN의 셀들은 시점마다 다른 가중치를 가진다.</span><span class="o">모든 시점이 같은 가중치를 씁니다.</span></li>
+      <li><span class="x">은닉 상태는 다음 시점으로 전달되지 않는다.</span><span class="o">은닉 상태가 다음 시점으로 전달되는 것이 RNN의 핵심입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 04 -->
+<section class="slide" data-sec="04" data-name="FNN과 RNN의 차이" data-doc="rn" data-pg="4">
+  <div class="step">무엇인가</div>
+  <h2>RNN과 순방향 신경망의 차이 세 가지 <span class="exam-mark" data-sec="s04"></span></h2>
+  <div class="body">
+    <p class="lead" style="font-size:1em"><b>순방향 신경망</b><span class="en">FNN</span>: 입력에서 출력 쪽으로만 값이 흐르는 신경망. P1–P5의 신경망입니다 <span class="gs">보충</span></p>
+    <table class="e-tbl" style="font-size:.98em">
+      <tr><th style="width:24%">차이</th><th style="width:38%">FNN</th><th>RNN</th></tr>
+      <tr><td><b>1. 순서 정보</b></td><td>입력의 <b>순서를 무시</b></td><td>은닉 상태를 <b>순서대로 갱신</b></td></tr>
+      <tr><td><b>2. 가중치 공유</b></td><td>입력 차원마다 <b>따로</b> 가중치</td><td>모든 시점에서 <mark>같은 가중치를 다시 씀</mark></td></tr>
+      <tr><td><b>3. 가변 길이 입력</b></td><td><b>크기가 고정된</b> 입력</td><td><b>임의 길이</b>의 시퀀스</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-sec="04" data-name="FNN과 RNN의 차이" data-doc="rn" data-pg="4">
+  <div class="step">왜 필요한가</div>
+  <h2>세 차이가 순차 데이터의 세 성질과 짝을 이룹니다</h2>
+  <div class="body">
+    <p class="lead">순서대로 한 칸씩 읽고, 앞에서 본 것을 은닉 상태에 담아 넘기고, 같은 계산을 길이만큼 반복합니다 <span class="gs">보충</span></p>
+    <p class="lead">같은 가중치를 되풀이해 쓰므로 <mark>시퀀스가 길어져도 가중치 수는 그대로</mark>입니다. 그래서 길이가 다른 입력도 처리할 수 있습니다.</p>
+    <p class="lead" style="color:var(--mute);font-size:.95em">P5 CNN은 같은 필터를 모든 <b>위치</b>에서 공유했고, RNN은 같은 가중치를 모든 <b>시점</b>에서 공유합니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="04" data-name="FNN과 RNN의 차이" data-doc="rn" data-pg="4">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>04 · 이렇게 나오면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">RNN은 시점마다 다른 가중치를 쓴다.</span><span class="o">모든 시점에서 같은 가중치를 재사용합니다(가중치 공유).</span></li>
+      <li><span class="x">FNN은 임의 길이의 입력을 처리한다.</span><span class="o">FNN은 고정 크기, 임의 길이는 RNN입니다.</span></li>
+      <li><span class="x">FNN은 입력 순서를 반영하고 RNN은 무시한다.</span><span class="o">반대입니다. FNN이 순서를 무시합니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 05 -->
+<section class="slide" data-sec="05" data-name="시퀀스 과제 4유형" data-doc="rn" data-pg="5">
+  <div class="step">무엇인가</div>
+  <h2>입력과 출력의 개수로 나눈 네 유형 <span class="exam-mark" data-sec="s05"></span></h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:1em">
+      <tr><th style="width:30%">유형</th><th style="width:34%">입력 → 출력</th><th>교안 예</th></tr>
+      <tr><td><b>다대일</b><span class="en">Many-to-One</span></td><td>시퀀스 → <b>하나</b></td><td><b>감성 분석</b>: 문장 → 감성 라벨 하나</td></tr>
+      <tr><td><b>일대다</b><span class="en">One-to-Many</span></td><td><b>하나</b> → 시퀀스</td><td><b>이미지 캡셔닝</b>: 이미지 → 설명 문장</td></tr>
+      <tr><td><b>다대다 (동기)</b></td><td>원소 <b>하나마다</b> 출력 하나</td><td><b>품사 태깅</b>: 단어마다 품사</td></tr>
+      <tr><td><b>다대다 (비동기)</b></td><td>시퀀스 → <mark>길이가 다른</mark> 시퀀스</td><td><b>기계 번역</b>: 문장 → 다른 언어 문장</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-sec="05" data-name="시퀀스 과제 4유형" data-doc="rn" data-pg="6">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>파랑 = 입력, 주황 = 은닉, 초록 = 출력</h2>
+  <div class="body cols" style="grid-template-columns:1.35fr 1fr;gap:30px">
+    <figure class="e-fig"><a href="rnn-img/p06-seq-types.png" target="_blank" rel="noopener"><img src="./rnn-img/p06-seq-types.png" alt="네 유형 2×2 그림" style="max-height:430px"></a></figure>
+    <ul class="e-read" style="font-size:.95em">
+      <li><b>왼쪽 위 many-to-one</b>: 입력 3개, <b>마지막에만</b> 출력 1개</li>
+      <li><b>오른쪽 위 one-to-many</b>: 입력 1개, 출력 3개</li>
+      <li><b>왼쪽 아래</b>: 시점마다 입력 1 → 출력 1 (동기)</li>
+      <li><b>오른쪽 아래</b>: 입력을 <mark>다 읽은 뒤</mark> 출력 시작 (비동기)</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="05" data-name="시퀀스 과제 4유형" data-doc="rn" data-pg="5–6">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>05 · 예와 유형을 바꾸면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">감성 분석은 일대다 과제다.</span><span class="o">문장 하나 → 라벨 하나: 다대일입니다.</span></li>
+      <li><span class="x">이미지 캡셔닝은 다대일 과제다.</span><span class="o">이미지 하나 → 문장: 일대다입니다.</span></li>
+      <li><span class="x">품사 태깅은 입력과 출력의 길이가 다른 비동기 다대다다.</span><span class="o">단어마다 태그 하나: 동기입니다.</span></li>
+      <li><span class="x">기계 번역은 입력 원소마다 출력이 하나씩 대응한다.</span><span class="o">길이가 다를 수 있는 비동기입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 06 -->
+<section class="slide" data-sec="06" data-name="RNN 계층의 계산" data-doc="rn" data-pg="7">
+  <div class="step">무엇인가</div>
+  <h2>두 정보로 새 은닉 상태를 만듭니다 <span class="exam-mark" data-sec="s06"></span></h2>
+  <div class="body">
+    <p class="lead">RNN 계층의 각 시점은 <b>그 시점의 입력 x<sub>t</sub></b>와 <b>이전 시점의 은닉 상태 h<sub>t−1</sub></b>을 받아, 이 <mark>두 정보로</mark> 새 은닉 상태 h<sub>t</sub>를 계산합니다.</p>
+    <p class="e-fx">h<sub>t</sub> = tanh(W<sub>hh</sub>h<sub>t−1</sub> + W<sub>xh</sub>x<sub>t</sub> + b<sub>h</sub>)</p>
+    <p class="e-say" style="margin:0">말로: 앞 은닉 상태에 가중치를 곱한 것 + 지금 입력에 가중치를 곱한 것 + 편향을 더해 <b>tanh</b>에 넣습니다. 그래서 h<sub>t</sub>의 값은 <b>−1과 1 사이</b>입니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="06" data-name="RNN 계층의 계산" data-doc="rn" data-pg="7">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>가운데 셀 안을 들여다본 그림</h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.6em"><a href="rnn-img/p07-rnn-cell.png" target="_blank" rel="noopener"><img src="./rnn-img/p07-rnn-cell.png" alt="펼친 RNN 3시점, 가운데 셀 내부에 tanh 상자" style="max-height:330px"></a></figure>
+    <ul class="e-read">
+      <li>왼쪽에서 들어오는 선 = h<sub>t−1</sub>, 아래에서 들어오는 선 = x<sub>t</sub>. 두 선이 합쳐져 노란 <b>tanh</b> 상자로 갑니다.</li>
+      <li>나가는 선 두 갈래는 같은 h<sub>t</sub>입니다. 위(출력)와 오른쪽(다음 시점)으로 복사됩니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="06" data-name="RNN 계층의 계산" data-doc="rn" data-pg="7">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>06 · RNN 계층</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>h<sub>t</sub>는 이전 은닉 상태 h<sub>t−1</sub>과 현재 입력 x<sub>t</sub> 두 가지로 계산합니다.</p>
+      <p>W<sub>hh</sub>·W<sub>xh</sub>는 모든 시점에서 같고, tanh 때문에 h<sub>t</sub>는 −1과 1 사이입니다.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">h<sub>t</sub>는 현재 입력 x<sub>t</sub>만으로 계산된다.</span><span class="o">이전 은닉 상태 h<sub>t−1</sub>도 씁니다.</span></li>
+      <li><span class="x">기본 RNN의 은닉 상태는 0과 1 사이다.</span><span class="o">tanh이므로 −1과 1 사이입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 07 -->
+<section class="slide" data-sec="07" data-name="다대일 RNN의 출력층" data-doc="rn" data-pg="8">
+  <div class="step">무엇인가</div>
+  <h2>다대일 RNN은 마지막 은닉 상태로 답을 냅니다 <span class="exam-mark" data-sec="s07"></span></h2>
+  <div class="body">
+    <p class="lead">각 시점의 은닉 상태 h<sub>t</sub>는 <mark>시점 t까지의 입력을 요약</mark>합니다.</p>
+    <p class="lead">다대일에서는 출력층이 <b>마지막 은닉 상태 h<sub>T</sub></b>를 받아 예측으로 바꿉니다. T는 마지막 시점입니다.</p>
+    <p class="lead">출력층 활성화 함수: 다중 클래스 분류면 <b>소프트맥스</b>, 이진 분류면 <b>시그모이드</b>. 은닉층의 tanh와는 다른 함수입니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="07" data-name="다대일 RNN의 출력층" data-doc="rn" data-pg="8">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>07 · 출력층</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>다대일 RNN은 마지막 은닉 상태 h<sub>T</sub>만 출력층에 넣습니다.</p>
+      <p>출력층 함수: 다중 분류 = 소프트맥스, 이진 분류 = 시그모이드.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">다대일 RNN은 모든 시점의 은닉 상태로 출력을 낸다.</span><span class="o">마지막 은닉 상태 h<sub>T</sub>만 씁니다.</span></li>
+      <li><span class="x">이진 분류의 출력층 함수는 소프트맥스다.</span><span class="o">이진 = 시그모이드, 다중 = 소프트맥스입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== Part 2 ===================== -->
+<section class="slide divider" data-name="Part 2" data-doc="rn" data-pg="9–18">
+  <div class="part">Part 2 · 교안 9–18쪽</div>
+  <h1>시간 역전파 BPTT</h1>
+  <div class="road"><span><b>08</b> BPTT란</span><span><b>09</b> 기울기가 시간을 거슬러 가는 길</span><span><b>10</b> 잘린 BPTT</span><span><b>11</b> 기울기 소실·폭주</span><span><b>12</b> 장기 의존성</span></div>
+</section>
+
+<!-- 08 -->
+<section class="slide" data-sec="08" data-name="BPTT란" data-doc="rn" data-pg="9">
+  <div class="step">무엇인가</div>
+  <h2>펼친 RNN에서 시간을 거꾸로 역전파합니다 <span class="exam-mark" data-sec="s08"></span></h2>
+  <div class="body">
+    <p class="lead"><b>시간 역전파</b><span class="en">Backpropagation Through Time, BPTT</span>는 RNN을 시간 방향으로 <b>펼친 뒤</b>, 오차를 시점 하나하나 <mark>거슬러 올라가며</mark> 역전파해 기울기를 구하는 방법입니다.</p>
+    <p class="lead">순서: 먼저 <b>시퀀스 전체를 순전파</b>해 손실을 구하고, 그다음 <b>시퀀스 전체를 거꾸로</b> 지나며 기울기를 구합니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="08" data-name="BPTT란" data-doc="rn" data-pg="9">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>회색 화살표는 순전파, 빨간 화살표는 역전파</h2>
+  <div class="body cols" style="grid-template-columns:1.65fr 1fr;gap:26px">
+    <figure class="e-fig"><a href="rnn-img/p09-bptt.png" target="_blank" rel="noopener"><img src="./rnn-img/p09-bptt.png" alt="시간 역전파 그림: 입력, 은닉, 출력, Loss와 회색·빨간 화살표" style="max-height:400px"></a></figure>
+    <ul class="e-read">
+      <li>한 열이 한 시점입니다. 아래 분홍 = 입력, 가운데 초록 = 은닉 상태, 위 파랑 = 출력.</li>
+      <li>초록끼리 잇는 가로 화살표가 은닉 상태의 전달입니다.</li>
+      <li>빨간 화살표가 <mark>오른쪽(마지막 시점) → 왼쪽(첫 시점)</mark>으로 갑니다. 이것이 "시간을 거슬러"입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="08" data-name="BPTT란" data-doc="rn" data-pg="9">
+  <div class="step">왜 이런 방법인가</div>
+  <h2>펼치면 보통의 역전파와 같은 그래프가 됩니다</h2>
+  <div class="body">
+    <p class="lead">펼친 RNN은 <b>시점 수만큼 층이 깊은 신경망</b>과 같은 모양입니다. 그래서 P3의 역전파(연쇄 법칙)를 그대로 씁니다.</p>
+    <p class="lead">다른 점은 하나입니다. 모든 시점이 <mark>같은 가중치</mark>를 쓰므로, 가중치의 기울기는 <b>시점마다 생긴 몫을 모두 더한 것</b>이 됩니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="08" data-name="BPTT란" data-doc="rn" data-pg="9">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>08 · BPTT</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>BPTT는 RNN을 시간으로 펼쳐, 전체를 순전파한 뒤 전체를 거슬러 역전파합니다.</p>
+      <p>역전파는 마지막 시점에서 첫 시점 쪽으로 갑니다.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">BPTT는 시점마다 순전파와 역전파를 번갈아 한다.</span><span class="o">전체 순전파 후 전체 역전파입니다.</span></li>
+      <li><span class="x">BPTT의 역전파는 첫 시점에서 마지막 시점 쪽으로 간다.</span><span class="o">마지막 → 첫 시점, 시간을 거슬러 갑니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 09 -->
+<section class="slide" data-sec="09" data-name="기울기가 시간을 거슬러 가는 길" data-doc="rn" data-pg="10–15">
+  <div class="step">무엇인가 ①</div>
+  <h2>한 칸 거슬러 갈 때마다 하나씩 곱해집니다 <span class="exam-mark" data-sec="s09"></span></h2>
+  <div class="body">
+    <p class="lead">교안 10–15쪽은 마지막 시점에만 출력이 있는 <b>다대일 RNN</b>으로 BPTT를 계산합니다.</p>
+    <p class="lead">기울기는 손실에서 출발해 출력층 → 마지막 은닉 상태 → 그 앞 은닉 상태 → … 순서로 갑니다.</p>
+    <p class="lead">한 시점을 거슬러 갈 때마다 <mark>"W<sub>hh</sub>와 tanh의 기울기"가 한 번씩 곱해집니다</mark>. 먼 과거일수록 곱하는 횟수가 많아집니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="09" data-name="기울기가 시간을 거슬러 가는 길" data-doc="rn" data-pg="15">
+  <div class="step">무엇인가 ②</div>
+  <h2>가중치의 기울기는 모든 시점의 몫을 더한 것</h2>
+  <div class="body">
+    <p class="lead">W<sub>hh</sub>, W<sub>xh</sub>, b<sub>h</sub>는 모든 시점의 계산에 들어 있습니다.</p>
+    <p class="lead">그래서 이 셋의 기울기는 각 시점에서 구한 기울기를 <mark>모두 더해</mark> 얻습니다(교안 15쪽).</p>
+    <p class="lead" style="color:var(--mute);font-size:.95em">정리: 시간을 거꾸로 따라가며 시점마다 기울기를 구하고(곱), 가중치에 대해서는 그것을 모읍니다(합).</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="09" data-name="기울기가 시간을 거슬러 가는 길" data-doc="rn" data-pg="10–15">
+  <div class="step more">더 알고 싶으면 · 넘겨도 됩니다</div>
+  <h2>교안 12–15쪽의 4단계를 말로</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:.98em">
+      <tr><th style="width:17%">단계</th><th>하는 일</th><th style="width:12%">교안</th></tr>
+      <tr><td><b>Step 1</b></td><td>출력층에서 기울기를 구하고, 마지막 은닉 상태 h<sub>T</sub>로 보냅니다.</td><td>12쪽</td></tr>
+      <tr><td><b>Step 2</b></td><td>h<sub>T</sub>의 tanh를 거꾸로 지납니다. tanh의 기울기 1 − h<sup>2</sup>을 곱합니다.</td><td>13쪽</td></tr>
+      <tr><td><b>Step 3</b></td><td>한 시점씩 거꾸로: W<sub>hh</sub>와 그 시점의 1 − h<sup>2</sup>을 곱하며 첫 시점까지 갑니다.</td><td>14쪽</td></tr>
+      <tr><td><b>Step 4</b></td><td>W<sub>hh</sub>, W<sub>xh</sub>, b<sub>h</sub>의 기울기 = 시점별 몫의 <b>합</b></td><td>15쪽</td></tr>
+    </table>
+    <p class="e-say" style="margin:.7em 0 0">식과 행렬 계산은 <a href="rnn.html#s11">자세한 정리 슬라이드 11–14</a>에 있습니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="09" data-name="기울기가 시간을 거슬러 가는 길" data-doc="rn" data-pg="12–15">
+  <div class="step more">더 알고 싶으면 · 넘겨도 됩니다</div>
+  <h2>숫자 하나짜리 RNN으로 보면 <span class="gs">보충</span></h2>
+  <div class="body">
+    <p class="lead" style="font-size:1em">입력 세 개(1, 0.5, −1), w<sub>hh</sub> = 0.8인 예에서 은닉 상태 쪽 기울기를 시간을 거꾸로 구하면:</p>
+    <table class="e-tbl" style="font-size:1em">
+      <tr><th>시점</th><th>3 (마지막)</th><th>2</th><th>1 (처음)</th></tr>
+      <tr><td>기울기</td><td>−0.6191</td><td>−0.3450</td><td>−0.2170</td></tr>
+      <tr><td>한 칸마다 곱한 크기</td><td>—</td><td>× 0.56</td><td>× 0.63</td></tr>
+    </table>
+    <p class="e-say" style="margin:.7em 0 0">곱하는 크기가 1보다 작아서 <mark>앞 시점으로 갈수록 기울기가 작아집니다</mark>. 끝까지 따라가는 계산은 <a href="rnn.html#s15">자세한 정리 슬라이드 15</a>에 있습니다.</p>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-sec="10" data-name="잘린 BPTT" data-doc="rn" data-pg="16">
+  <div class="step">무엇인가</div>
+  <h2>역전파를 정해진 구간에서만 합니다 <span class="exam-mark" data-sec="s10"></span></h2>
+  <div class="body">
+    <p class="lead"><b>잘린 BPTT</b><span class="en">Truncated BPTT</span>는 역전파를 <b>정해진 구간(창)</b>으로 제한합니다.</p>
+    <p class="lead">은닉 상태는 시간 방향으로 <mark>계속 넘겨 주되</mark>, 역전파는 더 적은 수의 시점만 합니다.</p>
+    <p class="lead"><b>왜</b>: 계산을 줄이고, 긴 시퀀스에서 생기는 기울기 문제를 완화합니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="10" data-name="잘린 BPTT" data-doc="rn" data-pg="16">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>상자 안에서만 손실과 역전파</h2>
+  <div class="body cols" style="grid-template-columns:1.65fr 1fr;gap:26px">
+    <figure class="e-fig"><a href="rnn-img/p16-truncated-bptt.png" target="_blank" rel="noopener"><img src="./rnn-img/p16-truncated-bptt.png" alt="잘린 시간 역전파 그림: 앞 구간은 순전파만, 상자 안만 Loss와 역전파" style="max-height:400px"></a></figure>
+    <ul class="e-read">
+      <li>은닉 상태 화살표는 상자 앞에서 상자 안으로 <b>끊기지 않고</b> 이어집니다(순전파는 그대로).</li>
+      <li>상자(창) 안 시점의 출력만 Loss로 가고, 빨간 역전파 화살표도 <mark>상자 안에만</mark> 있습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="10" data-name="잘린 BPTT" data-doc="rn" data-pg="16">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>10 · 잘린 BPTT</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>잘린 BPTT: 순전파(은닉 상태 전달)는 계속, 역전파는 창 안에서만.</p>
+      <p>계산을 줄이고 긴 시퀀스의 기울기 문제를 완화합니다.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">잘린 BPTT는 창 밖에서 은닉 상태 전달도 끊는다.</span><span class="o">은닉 상태는 계속 앞으로 넘깁니다. 자르는 것은 역전파입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-sec="11" data-name="기울기 소실·폭주" data-doc="rn" data-pg="17">
+  <div class="step">무엇인가</div>
+  <h2>BPTT의 어려움 ① 기울기 소실과 폭주 <span class="exam-mark" data-sec="s11"></span></h2>
+  <div class="body">
+    <p class="lead">기울기가 시간을 거슬러 전파되면서 <b>줄어들거나</b>(<b>기울기 소실</b><span class="en">vanishing gradient</span>) <b>기하급수적으로 커질</b> 수 있습니다(<b>기울기 폭주</b><span class="en">exploding gradient</span>).</p>
+    <ul class="e-list">
+      <li><b>소실</b> → 앞쪽(먼 과거) 시점에서 오는 기울기가 거의 반영되지 않아 <mark>먼 거리의 의존성을 학습하지 못합니다</mark>.</li>
+      <li><b>폭주</b> → 지나치게 큰 가중치 갱신 → <mark>학습이 불안정</mark>해집니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="11" data-name="기울기 소실·폭주" data-doc="rn" data-pg="17">
+  <div class="step">왜 생기나 <span class="gs">보충</span></div>
+  <h2>곱이 길어지기 때문입니다</h2>
+  <div class="body">
+    <p class="lead" style="font-size:1em">09에서 본 것처럼 한 칸 거슬러 갈 때마다 어떤 크기가 곱해집니다. 그 크기가 매번 같다고 하면:</p>
+    <table class="e-tbl" style="font-size:1em">
+      <tr><th>한 칸마다 곱하는 크기</th><th>10칸 뒤</th><th>50칸 뒤</th><th>결과</th></tr>
+      <tr><td>0.5</td><td>약 0.001</td><td>사실상 0</td><td><b>소실</b></td></tr>
+      <tr><td>0.9</td><td>약 0.35</td><td>약 0.005</td><td><b>소실</b></td></tr>
+      <tr><td>1.5</td><td>약 58</td><td>6억 이상</td><td><b>폭주</b></td></tr>
+    </table>
+    <p class="e-say" style="margin:.6em 0 0">1에서 조금만 벗어나도 기하급수적으로 멀어집니다. tanh의 기울기는 1 이하라 주로 소실 쪽입니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="11" data-name="기울기 소실·폭주" data-doc="rn" data-pg="17">
+  <div class="step">무엇인가 ②</div>
+  <h2>BPTT의 어려움 ② 계산 복잡도</h2>
+  <div class="body">
+    <p class="lead">BPTT는 <b>시점마다 은닉 상태를 저장</b>해야 하고, 역전파 때 <b>시점마다 기울기를 계산</b>해야 합니다.</p>
+    <p class="lead">그래서 <mark>긴 시퀀스일수록 계산 비용이 큽니다</mark>.</p>
+    <p class="lead" style="color:var(--mute);font-size:.95em">이어지는 대응: 비용 → 잘린 BPTT(10), 기울기 소실 → LSTM·GRU(Part 3).</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="11" data-name="기울기 소실·폭주" data-doc="rn" data-pg="17">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>11 · BPTT의 어려움</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>거슬러 갈수록 기울기가 줄면 소실, 기하급수적으로 커지면 폭주입니다.</p>
+      <p>소실 → 먼 의존성을 학습 못 함. 폭주 → 큰 갱신, 학습 불안정.</p>
+      <p>시점마다 저장·계산하므로 긴 시퀀스에서 비용이 큽니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="11" data-name="기울기 소실·폭주" data-doc="rn" data-pg="17">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>11 · 이렇게 나오면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">기울기 소실은 최근 시점의 기울기를 반영하기 어렵게 만든다.</span><span class="o">앞쪽(먼 과거) 시점의 기울기가 반영되지 않습니다.</span></li>
+      <li><span class="x">기울기 폭주는 가중치 갱신을 지나치게 작게 만든다.</span><span class="o">지나치게 크게 만들어 학습이 불안정해집니다.</span></li>
+      <li><span class="x">BPTT는 마지막 은닉 상태만 저장하면 된다.</span><span class="o">시점마다 은닉 상태를 저장해야 합니다.</span></li>
+      <li><span class="x">기울기는 거슬러 갈수록 선형으로 커진다.</span><span class="o">기하급수적으로(exponentially) 커질 수 있습니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-sec="12" data-name="장기 의존성 문제" data-doc="rn" data-pg="18">
+  <div class="step">무엇인가</div>
+  <h2>필요한 정보가 멀리 있으면 RNN이 어려워합니다 <span class="exam-mark" data-sec="s12"></span></h2>
+  <div class="body">
+    <ul class="e-list">
+      <li><b>단기 의존성</b>: "the clouds are in the <b>sky</b>" — 마지막 단어를 <mark>가까운 문맥</mark>만으로 예측할 수 있습니다. RNN이 쉽게 씁니다.</li>
+      <li><b>장기 의존성</b>: "I grew up in <b>France</b> … I speak fluent <b>French</b>" — 마지막 단어에 <mark>훨씬 앞의 France</mark>가 필요합니다. 기본 RNN은 이것을 잡기 어렵습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="12" data-name="장기 의존성 문제" data-doc="rn" data-pg="18">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>위는 가까운 관계, 아래는 먼 관계</h2>
+  <div class="body cols" style="grid-template-columns:auto 1fr;gap:36px">
+    <figure class="e-fig"><a href="rnn-img/p18-long-term.png" target="_blank" rel="noopener"><img src="./rnn-img/p18-long-term.png" alt="위: 단기 의존, 아래: 장기 의존" style="max-height:440px"></a></figure>
+    <ul class="e-read">
+      <li><b>위</b>: 앞 입력(파랑)이 2–3칸 뒤의 은닉 상태(파랑)에 필요합니다.</li>
+      <li><b>아래</b>: 앞 입력(빨강)이 중간을 "…"로 줄일 만큼 <b>먼</b> 은닉 상태(빨강)에 필요합니다.</li>
+      <li>그 사이를 기울기가 지나려면 곱을 아주 많이 거쳐야 해서, 11의 소실이 일어납니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="12" data-name="장기 의존성 문제" data-doc="rn" data-pg="18">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>12 · 장기 의존성 문제</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>"clouds … sky"는 단기, "France … French"는 장기 의존성의 예입니다.</p>
+      <p>기본 RNN은 먼 문맥을 잡기 어렵고, 이것을 풀려고 만든 것이 LSTM입니다.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">"the clouds are in the sky"는 장기 의존성의 예다.</span><span class="o">가까운 문맥만 필요한 단기 의존성입니다.</span></li>
+      <li><span class="x">기본 RNN은 간격이 길수록 과거 정보를 잘 쓴다.</span><span class="o">간격이 길수록 어려워합니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== Part 3 ===================== -->
+<section class="slide divider" data-name="Part 3" data-doc="rn" data-pg="19–30">
+  <div class="part">Part 3 · 교안 19–30쪽</div>
+  <h1>LSTM과 GRU</h1>
+  <div class="road"><span><b>13</b> LSTM과 그림 기호</span><span><b>14</b> 셀 상태와 게이트</span><span><b>15</b> 망각 게이트</span><span><b>16</b> 입력 게이트</span><span><b>17</b> 셀 상태 갱신</span><span><b>18</b> 출력 게이트</span><span><b>19</b> GRU</span><span><b>20</b> LSTM vs GRU</span><span><b>21</b> 의료 응용</span></div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-sec="13" data-name="LSTM과 그림 기호" data-doc="rn" data-pg="19">
+  <div class="step">무엇인가</div>
+  <h2>장기 의존성 문제를 피하려고 만든 구조 <span class="exam-mark" data-sec="s13"></span></h2>
+  <div class="body">
+    <p class="lead"><b>LSTM</b><span class="en">Long Short-Term Memory</span>은 <mark>장기 의존성 문제를 피하도록 처음부터 설계된</mark> 순환 신경망입니다.</p>
+    <p class="lead">1997년 Hochreiter와 Schmidhuber가 제안했습니다.</p>
+    <p class="lead">기본 RNN 셀에는 층이 tanh 하나뿐이었지만, LSTM 셀에는 층이 <b>4개</b> 있고 다음 시점으로 <b>두 줄</b>(셀 상태 C, 은닉 상태 h)을 넘깁니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="13" data-name="LSTM과 그림 기호" data-doc="rn" data-pg="19">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>LSTM 그림의 기호 다섯 개</h2>
+  <div class="body cols" style="grid-template-columns:1.65fr 1fr;gap:26px">
+    <figure class="e-fig"><a href="rnn-img/p19-lstm-chain.png" target="_blank" rel="noopener"><img src="./rnn-img/p19-lstm-chain.png" alt="펼친 LSTM 3시점과 기호 범례 다섯 개" style="max-height:400px"></a></figure>
+    <ul class="e-read" style="font-size:.95em">
+      <li><b>노란 사각형</b>: 학습되는 층(가중치가 있음). 안의 σ·tanh가 활성화 함수</li>
+      <li><b>분홍 원</b>: 같은 자리끼리 곱하기(×)·더하기(+). <mark>가중치 없음</mark></li>
+      <li><b>화살표</b>: 벡터 전달</li>
+      <li><b>두 선이 합쳐짐</b>: 두 벡터를 이어 붙임</li>
+      <li><b>한 선이 갈라짐</b>: 같은 벡터를 복사</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-sec="14" data-name="셀 상태와 게이트" data-doc="rn" data-pg="20–21">
+  <div class="step">무엇인가 ①</div>
+  <h2>셀 상태: 거의 바뀌지 않고 흐르는 선 <span class="exam-mark" data-sec="s14"></span></h2>
+  <div class="body cols" style="grid-template-columns:1fr 1fr;gap:34px">
+    <div>
+      <p class="lead"><b>셀 상태</b><span class="en">cell state</span> C는 시점에서 시점으로 <mark>거의 바뀌지 않고</mark> 정보가 흐르는 선입니다.</p>
+      <p class="lead">그래서 오래된 정보를 기억할 수 있습니다.</p>
+      <p class="lead" style="color:var(--mute);font-size:.95em">그림 읽는 법(21쪽): 위쪽 진한 가로선 C<sub>t−1</sub> → × → + → C<sub>t</sub>. 셀 상태는 곱하기 한 번, 더하기 한 번만 지납니다.</p>
+    </div>
+    <figure class="e-fig"><a href="rnn-img/p21-lstm-cellstate.png" target="_blank" rel="noopener"><img src="./rnn-img/p21-lstm-cellstate.png" alt="LSTM 셀 상태선만 진하게 표시한 그림" style="max-height:360px"></a></figure>
+  </div>
+</section>
+
+<section class="slide" data-sec="14" data-name="셀 상태와 게이트" data-doc="rn" data-pg="20">
+  <div class="step">무엇인가 ②</div>
+  <h2>게이트: 얼마나 통과시킬지 정하는 장치</h2>
+  <div class="body">
+    <p class="lead"><b>게이트</b><span class="en">gate</span>는 셀 상태에 정보를 <b>더하거나 빼서</b> 정보의 흐름을 조절합니다.</p>
+    <p class="lead">게이트 하나 = <mark>시그모이드 층(0~1 값) + 같은 자리끼리 곱하기</mark>. 0이면 막고, 1이면 그대로 통과시킵니다.</p>
+    <table class="e-tbl" style="font-size:1em">
+      <tr><th style="width:30%">LSTM 게이트 3개</th><th>역할 (교안 20쪽)</th></tr>
+      <tr><td><b>망각 게이트</b></td><td>필요 없는 정보를 <b>지움</b></td></tr>
+      <tr><td><b>입력 게이트</b></td><td>새 정보를 <b>더함</b></td></tr>
+      <tr><td><b>출력 게이트</b></td><td>갱신된 셀 상태를 은닉 상태로 <b>내보냄</b></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-sec="15" data-name="망각 게이트" data-doc="rn" data-pg="22">
+  <div class="step fig">교안 그림 · 역할</div>
+  <h2>망각 게이트: 셀 상태에서 무엇을 버릴까 <span class="exam-mark" data-sec="s15"></span></h2>
+  <div class="body cols" style="grid-template-columns:1fr 1fr;gap:34px">
+    <figure class="e-fig"><a href="rnn-img/p22-lstm-forget.png" target="_blank" rel="noopener"><img src="./rnn-img/p22-lstm-forget.png" alt="망각 게이트 부분만 진하게 표시한 LSTM 셀" style="max-height:360px"></a></figure>
+    <ul class="e-read">
+      <li>진한 부분: h<sub>t−1</sub>과 x<sub>t</sub> → <b>첫 번째 σ</b> → f<sub>t</sub></li>
+      <li>f<sub>t</sub>는 0~1 값이고, 셀 상태선의 <b>×</b>에서 C<sub>t−1</sub>에 곱해집니다.</li>
+      <li><mark>f<sub>t</sub> = 1이면 전부 남기고, 0이면 전부 버립니다.</mark></li>
+      <li>LSTM의 첫 단계입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="15" data-name="망각 게이트" data-doc="rn" data-pg="22">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>15 · 이름만 보고 거꾸로 외우기 쉽습니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">망각 게이트 값 f<sub>t</sub>가 1에 가까우면 많이 잊는다.</span><span class="o">f<sub>t</sub>는 남길 비율입니다. 1에 가까울수록 많이 기억합니다.</span></li>
+      <li><span class="x">분홍 원(×·+)에도 학습되는 가중치가 있다.</span><span class="o">가중치는 노란 사각형에만 있습니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-sec="16" data-name="입력 게이트" data-doc="rn" data-pg="23">
+  <div class="step fig">교안 그림 · 역할</div>
+  <h2>입력 게이트와 후보값: 무엇을 새로 저장할까 <span class="exam-mark" data-sec="s16"></span></h2>
+  <div class="body cols" style="grid-template-columns:1fr 1fr;gap:34px">
+    <figure class="e-fig"><a href="rnn-img/p23-lstm-input.png" target="_blank" rel="noopener"><img src="./rnn-img/p23-lstm-input.png" alt="입력 게이트와 후보값 부분을 진하게 표시한 LSTM 셀" style="max-height:360px"></a></figure>
+    <ul class="e-read">
+      <li>진한 부분: <b>두 번째 σ</b>(입력 게이트 i<sub>t</sub>)와 <b>tanh</b>(후보값 C̃<sub>t</sub>)</li>
+      <li><b>후보값</b><span class="en">candidate</span> C̃<sub>t</sub>: 셀 상태에 더할 수 있는 <b>새 정보의 내용</b>. tanh라 −1~1</li>
+      <li><b>입력 게이트</b> i<sub>t</sub>: 그 후보를 <b>얼마나</b> 넣을지. σ라 0~1</li>
+      <li>둘을 곱한 값이 위의 <b>+</b>로 올라갑니다.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide" data-sec="17" data-name="셀 상태 갱신" data-doc="rn" data-pg="24">
+  <div class="step fig">교안 그림 · 역할</div>
+  <h2>셀 상태 갱신: 남길 몫 + 새로 넣을 몫 <span class="exam-mark" data-sec="s17"></span></h2>
+  <div class="body cols" style="grid-template-columns:1fr 1fr;gap:34px">
+    <figure class="e-fig"><a href="rnn-img/p24-lstm-update.png" target="_blank" rel="noopener"><img src="./rnn-img/p24-lstm-update.png" alt="셀 상태 갱신 부분을 진하게 표시한 LSTM 셀" style="max-height:360px"></a></figure>
+    <div>
+      <p class="e-fx" style="font-size:1.15em">C<sub>t</sub> = f<sub>t</sub> ∗ C<sub>t−1</sub> + i<sub>t</sub> ∗ C̃<sub>t</sub></p>
+      <ul class="e-read">
+        <li>앞 항: 과거 셀 상태 중 <b>남길 몫</b>(망각 게이트)</li>
+        <li>뒤 항: 새 후보 중 <b>넣을 몫</b>(입력 게이트)</li>
+        <li>∗는 같은 자리끼리 곱하기입니다. 두 몫을 <mark>더한 것</mark>이 새 셀 상태입니다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="slide" data-sec="18" data-name="출력 게이트" data-doc="rn" data-pg="25">
+  <div class="step fig">교안 그림 · 역할</div>
+  <h2>출력 게이트: 셀 상태 중 무엇을 내보낼까 <span class="exam-mark" data-sec="s18"></span></h2>
+  <div class="body cols" style="grid-template-columns:1fr 1fr;gap:34px">
+    <figure class="e-fig"><a href="rnn-img/p25-lstm-output.png" target="_blank" rel="noopener"><img src="./rnn-img/p25-lstm-output.png" alt="출력 게이트 부분을 진하게 표시한 LSTM 셀" style="max-height:360px"></a></figure>
+    <ul class="e-read">
+      <li>진한 부분: <b>네 번째 σ</b>(출력 게이트 o<sub>t</sub>), 셀 상태 → tanh 타원 → × → h<sub>t</sub></li>
+      <li>셀 상태를 tanh로 −1~1 사이로 만든 뒤, o<sub>t</sub>를 곱해 <b>걸러낸 값</b>을 은닉 상태 h<sub>t</sub>로 내보냅니다.</li>
+      <li>o<sub>t</sub>는 h<sub>t</sub>만 정합니다. <mark>셀 상태 C<sub>t</sub>는 그대로 다음 시점으로</mark> 갑니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="18" data-name="출력 게이트" data-doc="rn" data-pg="25">
+  <div class="step warn2">교안 표기 주의</div>
+  <h2>25쪽 "between 1 and 1"</h2>
+  <div class="body">
+    <div class="warn"><div class="h">교안 표기 주의</div><p style="margin:0;font-size:1.05em;line-height:1.6">25쪽 문장 "push the values to be between 1 and 1"은 <b>−1과 1 사이</b>의 마이너스 기호가 빠진 것으로 보입니다. tanh의 값 범위는 −1과 1 사이입니다.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="18" data-name="출력 게이트" data-doc="rn" data-pg="20–25">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>LSTM 한 장 정리</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:1em;margin-bottom:.8em">
+      <tr><th style="width:26%">부품</th><th style="width:18%">함수</th><th>역할</th></tr>
+      <tr><td><b>망각 게이트</b> f<sub>t</sub></td><td>σ (0~1)</td><td>과거 셀 상태를 얼마나 남길지</td></tr>
+      <tr><td><b>입력 게이트</b> i<sub>t</sub></td><td>σ (0~1)</td><td>새 후보를 얼마나 넣을지</td></tr>
+      <tr><td><b>후보값</b> C̃<sub>t</sub></td><td>tanh (−1~1)</td><td>넣을 새 정보의 내용</td></tr>
+      <tr><td><b>출력 게이트</b> o<sub>t</sub></td><td>σ (0~1)</td><td>셀 상태 중 얼마를 h<sub>t</sub>로 내보낼지</td></tr>
+    </table>
+    <div class="e-key"><p>LSTM 게이트는 3개(망각·입력·출력)이고, 셀 상태는 곱하기 한 번·더하기 한 번만 지나 거의 그대로 흐릅니다.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="18" data-name="출력 게이트" data-doc="rn" data-pg="20–25">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>LSTM · 이렇게 나오면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">후보값 C̃<sub>t</sub>는 시그모이드 층이 만든다.</span><span class="o">tanh 층이 만듭니다.</span></li>
+      <li><span class="x">입력 게이트가 새 정보의 내용을 만든다.</span><span class="o">입력 게이트는 얼마나 넣을지만 정합니다. 내용은 후보값입니다.</span></li>
+      <li><span class="x">출력 게이트가 다음 시점으로 넘길 셀 상태를 줄인다.</span><span class="o">출력 게이트는 h<sub>t</sub>만 정합니다.</span></li>
+      <li><span class="x">LSTM의 게이트는 2개다.</span><span class="o">3개입니다. 2개는 GRU입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 19 -->
+<section class="slide" data-sec="19" data-name="GRU" data-doc="rn" data-pg="26–27">
+  <div class="step">무엇인가</div>
+  <h2>GRU: LSTM을 단순하게 만든 구조 <span class="exam-mark" data-sec="s19"></span></h2>
+  <div class="body">
+    <p class="lead"><b>GRU</b><span class="en">Gated Recurrent Unit</span>는 2014년 Cho 등이 제안한, LSTM보다 단순한 구조입니다.</p>
+    <ul class="e-list">
+      <li>LSTM의 두 상태 C<sub>t</sub>, h<sub>t</sub>를 <mark>하나의 h<sub>t</sub>로 합쳤습니다</mark>.</li>
+      <li>게이트는 <b>2개</b>: 리셋 게이트 r<sub>t</sub>, 업데이트 게이트 z<sub>t</sub></li>
+      <li><b>출력 게이트가 없습니다</b>. 매 시점 h<sub>t</sub> 전체를 출력합니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="19" data-name="GRU" data-doc="rn" data-pg="26">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>노란 상자 3개: σ, σ, tanh</h2>
+  <div class="body cols" style="grid-template-columns:1fr 1fr;gap:34px">
+    <figure class="e-fig"><a href="rnn-img/p26-gru.png" target="_blank" rel="noopener"><img src="./rnn-img/p26-gru.png" alt="GRU 셀 그림" style="max-height:400px"></a></figure>
+    <ul class="e-read">
+      <li>위 가로선 하나가 h<sub>t−1</sub> → h<sub>t</sub>. LSTM과 달리 <b>선이 한 줄</b>입니다.</li>
+      <li><b>첫 σ = r<sub>t</sub></b>: 왼쪽 ×에서 h<sub>t−1</sub>에 곱해져 tanh로 갑니다.</li>
+      <li><b>둘째 σ = z<sub>t</sub></b>: "1−"를 거쳐 위 ×로, 그리고 오른쪽 ×로 갑니다.</li>
+      <li><b>tanh = 후보 h̃<sub>t</sub></b>: z<sub>t</sub>와 곱해져 +로 올라갑니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="19" data-name="GRU" data-doc="rn" data-pg="26–27">
+  <div class="step">역할 ① 리셋 게이트</div>
+  <h2>r<sub>t</sub>: 후보를 만들 때 과거를 얼마나 쓸까</h2>
+  <div class="body">
+    <p class="lead"><b>리셋 게이트</b><span class="en">reset gate</span> r<sub>t</sub>는 후보 은닉 상태 h̃<sub>t</sub>를 계산할 때 이전 은닉 상태 h<sub>t−1</sub>을 <b>얼마나 무시할지</b> 정합니다.</p>
+    <ul class="e-list">
+      <li><b>r<sub>t</sub> = 0</b> → 과거 정보를 <b>버립니다</b>.</li>
+      <li><b>r<sub>t</sub> = 1</b> → 과거 정보를 <b>그대로 씁니다</b>.</li>
+    </ul>
+    <p class="lead" style="color:var(--mute);font-size:.95em">이 해석은 26쪽 식과 27쪽 글이 서로 맞습니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="19" data-name="GRU" data-doc="rn" data-pg="26–27">
+  <div class="step">역할 ② 업데이트 게이트</div>
+  <h2>z<sub>t</sub>: 과거와 새 후보를 섞는 비율</h2>
+  <div class="body">
+    <p class="lead"><b>업데이트 게이트</b><span class="en">update gate</span> z<sub>t</sub>는 이전 은닉 상태를 얼마나 가져가고, 새 정보를 얼마나 더할지 정합니다.</p>
+    <p class="e-fx">h<sub>t</sub> = (1 − z<sub>t</sub>) ∗ h<sub>t−1</sub> + z<sub>t</sub> ∗ h̃<sub>t</sub> <span style="font-size:.6em;color:var(--mute)">(26쪽 식)</span></p>
+    <p class="lead">두 비율 z<sub>t</sub>와 1 − z<sub>t</sub>의 <mark>합이 항상 1</mark>이라, 한쪽을 늘리면 다른 쪽이 줄어듭니다. LSTM은 망각·입력 게이트가 따로였지만, GRU는 <b>게이트 하나로 묶었습니다</b>.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="19" data-name="GRU" data-doc="rn" data-pg="26–27">
+  <div class="step warn2">교안 표기 주의</div>
+  <h2>z<sub>t</sub> = 1의 뜻이 26쪽 식과 27쪽 글에서 반대입니다</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:1em;margin-bottom:.8em">
+      <tr><th style="width:26%"></th><th>z<sub>t</sub> = 1</th><th>z<sub>t</sub> = 0</th></tr>
+      <tr><td><b>26쪽 식</b>에 넣으면</td><td>h<sub>t</sub> = h̃<sub>t</sub> → 새 후보로 <b>대체</b></td><td>h<sub>t</sub> = h<sub>t−1</sub> → <b>보존</b></td></tr>
+      <tr><td><b>27쪽 글</b></td><td>이전 상태 완전 <b>보존</b></td><td>새 정보로 완전 <b>대체</b></td></tr>
+    </table>
+    <div class="warn"><p style="margin:0">시험에서 어느 기준으로 묻는지는 확인되지 않았습니다. 식이 주어지면 <b>z<sub>t</sub> = 1을 넣어 남는 항</b>을 보면 답이 나옵니다. 모순은 z<sub>t</sub>에만 있고, r<sub>t</sub>는 식과 글이 같습니다.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="19" data-name="GRU" data-doc="rn" data-pg="26–27">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>19 · GRU</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>GRU는 C와 h를 하나의 h<sub>t</sub>로 합치고, 게이트는 리셋 r<sub>t</sub>·업데이트 z<sub>t</sub> 2개입니다.</p>
+      <p>출력 게이트가 없어 h<sub>t</sub> 전체를 출력합니다. r<sub>t</sub> = 0이면 과거를 버립니다.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">GRU는 출력 게이트로 h<sub>t</sub>를 거른다.</span><span class="o">GRU에는 출력 게이트가 없습니다.</span></li>
+      <li><span class="x">r<sub>t</sub> = 0이면 과거 정보를 그대로 쓴다.</span><span class="o">r<sub>t</sub> = 0이면 과거 정보를 버립니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 20 -->
+<section class="slide" data-sec="20" data-name="LSTM vs GRU" data-doc="rn" data-pg="28">
+  <div class="step">무엇인가</div>
+  <h2>LSTM vs GRU — 28쪽 표 <span class="exam-mark" data-sec="s20"></span></h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:1em">
+      <tr><th style="width:26%">항목</th><th>LSTM</th><th>GRU</th></tr>
+      <tr><td><b>게이트 수</b></td><td>3개 (망각·입력·출력)</td><td>2개 (리셋·업데이트)</td></tr>
+      <tr><td><b>계산 비용</b></td><td>상대적으로 <b>높음</b></td><td>상대적으로 <b>낮음</b></td></tr>
+      <tr><td><b>메모리</b></td><td>더 많이 씀</td><td>덜 씀</td></tr>
+      <tr><td><b>장기 의존성</b></td><td>정보 흐름을 <mark>더 정밀하게</mark> 조절</td><td>더 단순하지만 <mark>많은 과제에 효과적</mark></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-sec="20" data-name="LSTM vs GRU" data-doc="rn" data-pg="28">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>20 · 이렇게 나오면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">GRU는 게이트가 3개다.</span><span class="o">GRU는 2개, LSTM이 3개입니다.</span></li>
+      <li><span class="x">LSTM이 GRU보다 계산 비용과 메모리가 적다.</span><span class="o">GRU가 더 적습니다.</span></li>
+      <li><span class="x">GRU는 항상 LSTM보다 성능이 좋다.</span><span class="o">교안은 "단순하지만 많은 과제에 효과적"이라고만 합니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 21 -->
+<section class="slide" data-sec="21" data-name="의료 응용" data-doc="rn" data-pg="29">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>LSTM으로 알츠하이머 진행 예측 (29쪽) <span class="exam-mark" data-sec="s21"></span></h2>
+  <div class="body cols" style="grid-template-columns:1.65fr 1fr;gap:26px">
+    <figure class="e-fig"><a href="rnn-img/p29-medical-arch.png" target="_blank" rel="noopener"><img src="./rnn-img/p29-medical-arch.png" alt="논문 구조도: 시점마다 Imputation, Encoding, Prediction 블록 반복" style="max-height:400px"></a></figure>
+    <ul class="e-read" style="font-size:.95em">
+      <li>Jung 등(2021) 논문 그림입니다. 교안에 설명 문장은 없습니다.</li>
+      <li>시점마다 블록이 반복되고, 상태가 다음 블록으로 넘어가는 <b>펼친 순환 구조</b>입니다.</li>
+      <li><b>Imputation</b>: 빠진 값을 채움 · <b>Encoding</b>: LSTM 형태 · <b>Prediction</b>: 진단과 다음 시점 값을 예측</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="21" data-name="의료 응용" data-doc="rn" data-pg="30">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>논문 모델(Our)이 실제 진단을 가장 잘 따라갑니다 (30쪽)</h2>
+  <div class="body cols" style="grid-template-columns:1.65fr 1fr;gap:26px">
+    <figure class="e-fig"><a href="rnn-img/p30-medical-plots.png" target="_blank" rel="noopener"><img src="./rnn-img/p30-medical-plots.png" alt="결과 그래프 6개: 배경 막대는 실제 진단, 선 4개는 모델 예측" style="max-height:400px"></a></figure>
+    <ul class="e-read" style="font-size:.95em">
+      <li>가로축 = 시점, 세로축 = 진단 3단계: CN(정상) · MCI(경도인지장애) · AD(알츠하이머)</li>
+      <li><b>배경 막대</b> = 실제 진단, <b>선 4개</b> = 모델들의 예측</li>
+      <li>Our 선이 CN → MCI → AD로 바뀌는 시점을 따라 올라갑니다.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== Part 4 ===================== -->
+<section class="slide divider" data-name="Part 4" data-doc="rn" data-pg="31–42">
+  <div class="part">Part 4 · 교안 31–42쪽</div>
+  <h1>언어 모델에서 어텐션까지</h1>
+  <div class="road"><span><b>22</b> RNN 언어 모델</span><span><b>23</b> 문자 단위 학습</span><span><b>24</b> 샘플링</span><span><b>25</b> 단어 표현</span><span><b>26</b> Word2Vec</span><span><b>27</b> Seq2Seq</span><span><b>28</b> Seq2Seq의 한계</span><span><b>29</b> 어텐션</span><span><b>30</b> 트랜스포머 예고</span></div>
+</section>
+
+<!-- 22 -->
+<section class="slide" data-sec="22" data-name="RNN 언어 모델" data-doc="rn" data-pg="31">
+  <div class="step">무엇인가</div>
+  <h2>앞 단어들로 다음 단어를 예측합니다 <span class="exam-mark" data-sec="s22"></span></h2>
+  <div class="body">
+    <p class="lead"><b>언어 모델</b><span class="en">language model</span>은 앞 단어들을 보고 <b>다음 단어의 확률</b>을 내는 모델입니다 <span class="gs">보충</span></p>
+    <p class="lead">RNN 언어 모델은 시점마다 단어 하나를 넣고, 정답은 <mark>한 칸 뒤의 단어</mark>입니다. 입력 하나마다 출력 하나이므로 <b>다대다(동기)</b>입니다.</p>
+    <p class="lead">학습할 때는 예측 확률과 정답(원-핫)으로 <b>교차 엔트로피</b> 손실을 구합니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="22" data-name="RNN 언어 모델" data-doc="rn" data-pg="31">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>"what will the fat" → "will the fat cat"</h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.6em"><a href="rnn-img/p31-rnnlm.png" target="_blank" rel="noopener"><img src="./rnn-img/p31-rnnlm.png" alt="RNN 언어 모델: 왼쪽 펼친 RNN, 오른쪽 t=4 학습" style="max-height:330px"></a></figure>
+    <ul class="e-read">
+      <li><b>왼쪽</b>: 입력 what, will, the, fat → 정답 will, the, fat, cat(한 칸 민 것)</li>
+      <li><b>오른쪽</b>: 4번째 시점. 단어 → embedding → RNN → Dense → softmax → 예측값. 정답 cat 칸의 예측값이 0.7입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="22" data-name="RNN 언어 모델" data-doc="rn" data-pg="31">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>22 · RNN 언어 모델</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>RNN 언어 모델의 정답은 입력을 한 칸 민 다음 단어입니다.</p>
+      <p>예측 확률과 정답으로 교차 엔트로피 손실을 구합니다.</p>
+    </div>
+    <div class="warn" style="margin-top:1em"><div class="h">교안 표기 주의</div><p style="margin:0">31쪽 예측값 7개를 더하면 1.10입니다. softmax 출력이면 합이 1이어야 하므로 설명용 숫자로 보입니다.</p></div>
+  </div>
+</section>
+
+<!-- 23 -->
+<section class="slide" data-sec="23" data-name="문자 단위 학습" data-doc="rn" data-pg="32">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>문자 단위 언어 모델: "hello"로 학습 <span class="exam-mark" data-sec="s23"></span></h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.6em"><a href="rnn-img/p32-charlm-train.png" target="_blank" rel="noopener"><img src="./rnn-img/p32-charlm-train.png" alt="문자 단위 언어 모델 학습 그림" style="max-height:330px"></a></figure>
+    <ul class="e-read">
+      <li>글자 4개 [h, e, l, o]. 입력 h, e, l, l → 정답 e, l, l, o(<mark>한 글자 민 것</mark>)</li>
+      <li>아래부터 입력(원-핫) → 은닉(3칸) → 출력(4칸 점수). 네 시점이 같은 W<sub>xh</sub>·W<sub>hh</sub>·W<sub>hy</sub>를 씁니다.</li>
+      <li>정답 자리 점수가 가장 높은 것은 시점 3·4뿐입니다. <b>학습 도중</b>의 모습입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 24 -->
+<section class="slide" data-sec="24" data-name="샘플링" data-doc="rn" data-pg="33">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>테스트 때: 뽑은 글자를 다음 입력으로 <span class="exam-mark" data-sec="s24"></span></h2>
+  <div class="body cols" style="grid-template-columns:1.65fr 1fr;gap:26px">
+    <figure class="e-fig"><a href="rnn-img/p33-charlm-sample.png" target="_blank" rel="noopener"><img src="./rnn-img/p33-charlm-sample.png" alt="문자 단위 언어 모델 샘플링 그림" style="max-height:400px"></a></figure>
+    <ul class="e-read" style="font-size:.95em">
+      <li>테스트 때는 글자를 <b>한 번에 하나씩 샘플링</b>하고, 그 글자를 <mark>다시 모델의 입력</mark>으로 넣습니다.</li>
+      <li><b>샘플링</b>: 확률에 따라 무작위로 하나를 고르는 것 <span class="gs">보충</span></li>
+      <li>시점 1·2에서 뽑힌 e, l은 확률이 가장 큰 글자(o)가 아닙니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="24" data-name="샘플링" data-doc="rn" data-pg="32–33">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>24 · 학습할 때와 테스트할 때</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:1em;margin-bottom:.8em">
+      <tr><th style="width:24%"></th><th>학습 (32쪽)</th><th>테스트 (33쪽)</th></tr>
+      <tr><td><b>입력</b></td><td>정답 문자열의 글자</td><td><mark>직전에 뽑힌 글자</mark></td></tr>
+      <tr><td><b>출력 사용</b></td><td>손실 계산 → 역전파</td><td>확률에 따라 한 글자 샘플링</td></tr>
+    </table>
+    <ul class="e-flip">
+      <li><span class="x">33쪽 샘플링은 매 시점 확률이 가장 큰 글자를 고른다.</span><span class="o">확률에 따라 뽑습니다. 시점 1·2는 최대 확률 글자가 아닙니다.</span></li>
+      <li><span class="x">테스트 때도 정답 글자를 다음 입력으로 넣는다.</span><span class="o">자기가 뽑은 글자를 넣습니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 25 -->
+<section class="slide" data-sec="25" data-name="단어 표현" data-doc="rn" data-pg="34">
+  <div class="step">무엇인가</div>
+  <h2>단어를 숫자로 나타내는 두 갈래 <span class="exam-mark" data-sec="s25"></span></h2>
+  <div class="body cols" style="grid-template-columns:1.2fr 1fr;gap:30px">
+    <div>
+      <p class="lead"><b>국소 표현</b><span class="en">Local</span>: 단어를 자기 자리(칸)나 개수로만 나타냅니다. 원-핫, N-gram, Bag of Words. 단어 사이의 뜻 관계는 담지 않습니다.</p>
+      <p class="lead"><b>연속 표현</b><span class="en">Continuous</span>: 단어를 <mark>실수로 된 짧은 벡터</mark>로. 뜻이 비슷하면 벡터도 비슷합니다. Word2Vec, FastText, LSA, GloVe.</p>
+    </div>
+    <figure class="e-fig"><a href="rnn-img/p34-word-rep.png" target="_blank" rel="noopener"><img src="./rnn-img/p34-word-rep.png" alt="단어 표현 분류 트리" style="max-height:300px"></a></figure>
+  </div>
+</section>
+
+<!-- 26 -->
+<section class="slide" data-sec="26" data-name="Word2Vec" data-doc="rn" data-pg="35">
+  <div class="step">무엇인가</div>
+  <h2>주변 단어로 단어를 예측하며 벡터를 배웁니다 <span class="exam-mark" data-sec="s26"></span></h2>
+  <div class="body">
+    <p class="lead"><b>Word2Vec</b>은 <mark>문맥(주변 단어)으로 단어를 예측</mark>하면서 연속 벡터를 학습하고, 단어 사이의 <b>의미적·문법적 관계</b>를 담아냅니다.</p>
+    <figure class="e-fig" style="margin-bottom:.5em"><a href="rnn-img/p35-word2vec.png" target="_blank" rel="noopener"><img src="./rnn-img/p35-word2vec.png" alt="Word2Vec 의미적 관계와 문법적 관계 두 패널" style="max-height:220px"></a></figure>
+    <p class="e-say" style="margin:0">그림: Woman → Man과 Queen → King 화살표가 거의 평행(의미적), Big → Biggest와 Small → Smallest가 평행(문법적). 관계가 같으면 벡터 차이도 같은 방향입니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="26" data-name="Word2Vec" data-doc="rn" data-pg="34–35">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>25–26 · 이렇게 나오면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">Word2Vec은 국소 표현이다.</span><span class="o">연속 표현(예측 기반)입니다.</span></li>
+      <li><span class="x">원-핫 벡터는 비슷한 뜻의 단어를 비슷한 벡터로 나타낸다.</span><span class="o">원-핫은 뜻 관계를 담지 않습니다. 그것은 연속 표현의 특징입니다.</span></li>
+    </ul>
+    <p class="e-say" style="margin:.9em 0 0;color:var(--mute)">교안 35쪽에는 CBOW, Skip-Gram, 네거티브 샘플링이 이름만 나옵니다. CBOW = 주변 단어로 가운데 단어 예측, Skip-Gram = 가운데 단어로 주변 단어 예측입니다 <span class="gs">보충</span></p>
+  </div>
+</section>
+
+<!-- 27 -->
+<section class="slide" data-sec="27" data-name="Seq2Seq" data-doc="rn" data-pg="36">
+  <div class="step">무엇인가</div>
+  <h2>인코더 → 문맥 벡터 → 디코더 <span class="exam-mark" data-sec="s27"></span></h2>
+  <div class="body">
+    <p class="lead"><b>Seq2Seq</b><span class="en">Sequence to Sequence</span>는 입력 시퀀스를 <mark>고정된 표현(문맥 벡터)</mark>으로 부호화한 다음, 그것을 복호화해 출력 시퀀스를 만드는 구조입니다.</p>
+    <ul class="e-list">
+      <li><b>인코더</b><span class="en">encoder</span>: 입력을 차례로 읽습니다. 마지막 은닉 상태가 <b>문맥 벡터</b>입니다.</li>
+      <li><b>디코더</b><span class="en">decoder</span>: 문맥 벡터를 받아 출력을 한 단어씩 만듭니다.</li>
+      <li>입력과 출력의 길이가 달라도 됩니다 → <b>다대다(비동기)</b>, 기계 번역</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="27" data-name="Seq2Seq" data-doc="rn" data-pg="36">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>노랑 = 인코더, 빨강 = 문맥, 초록 = 디코더</h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.6em"><a href="rnn-img/p36-seq2seq.png" target="_blank" rel="noopener"><img src="./rnn-img/p36-seq2seq.png" alt="Seq2Seq 구조: 인코더, Context, 디코더" style="max-height:290px"></a></figure>
+    <ul class="e-read">
+      <li>인코더가 x<sub>0</sub>, x<sub>1</sub>, x<sub>2</sub>를 읽고 Context를 넘깁니다.</li>
+      <li>디코더는 <b>SOS</b>(시작 기호)부터 시작해 단어를 내고, <mark>직전 출력을 다음 입력</mark>으로 받아 <b>EOS</b>(끝 기호)에서 멈춥니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="27" data-name="Seq2Seq" data-doc="rn" data-pg="37">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>신경망 기계 번역 예 (37쪽)</h2>
+  <div class="body cols" style="grid-template-columns:1.65fr 1fr;gap:26px">
+    <figure class="e-fig"><a href="rnn-img/p37-nmt.png" target="_blank" rel="noopener"><img src="./rnn-img/p37-nmt.png" alt="신경망 기계 번역 그림" style="max-height:410px"></a></figure>
+    <ul class="e-read" style="font-size:.95em">
+      <li>프랑스어 les pauvres sont démunis → 영어 the poor don't have any money</li>
+      <li><b>빨간 상자</b>: 인코더 RNN이 원문의 인코딩을 만듭니다.</li>
+      <li><b>초록 상자</b>: 디코더 RNN은 그 인코딩을 조건으로 문장을 만드는 <b>언어 모델</b>입니다.</li>
+      <li><b>분홍 상자</b>: <mark>테스트 때</mark>의 동작. 디코더 출력이 다음 입력이 됩니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="27" data-name="Seq2Seq" data-doc="rn" data-pg="36–37">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>27 · Seq2Seq</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>인코더가 입력을 고정된 문맥 벡터로 만들고, 디코더가 그것으로 출력 시퀀스를 만듭니다.</p>
+      <p>문맥 벡터의 크기는 입력 길이와 상관없이 고정입니다.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">디코더가 원문을 읽고, 인코더가 번역문을 만든다.</span><span class="o">역할이 반대입니다.</span></li>
+      <li><span class="x">문맥 벡터의 크기는 입력 문장이 길수록 커진다.</span><span class="o">고정입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 28 -->
+<section class="slide" data-sec="28" data-name="Seq2Seq의 한계" data-doc="rn" data-pg="38">
+  <div class="step">왜 필요한가 — 어텐션</div>
+  <h2>Seq2Seq의 한계 두 가지 <span class="exam-mark" data-sec="s28"></span></h2>
+  <div class="body">
+    <ol class="e-list">
+      <li><mark>고정된 벡터 하나</mark>로는 긴 입력 시퀀스를 다 담을 수 없습니다.</li>
+      <li>RNN이 본래 가진 <b>기울기 소실</b> 문제도 그대로 겪습니다.</li>
+    </ol>
+    <p class="lead" style="margin-top:.6em">해결: <b>어텐션</b><span class="en">attention</span>은 모델이 입력 시퀀스에서 <b>관련 있는 부분에 집중</b>하고, 중요한 신호를 키우고, 문맥 관계를 더 잘 잡게 합니다.</p>
+  </div>
+</section>
+
+<!-- 29 -->
+<section class="slide" data-sec="29" data-name="어텐션" data-doc="rn" data-pg="39–41">
+  <div class="step">무엇인가</div>
+  <h2>출력 단어마다 입력의 어디를 볼지 새로 정합니다 <span class="exam-mark" data-sec="s29"></span></h2>
+  <div class="body">
+    <p class="lead">어텐션이 있는 Seq2Seq는 마지막 은닉 상태 하나만 넘기지 않고, <mark>인코더의 모든 시점 상태</mark>를 남겨 둡니다.</p>
+    <p class="lead">디코더는 단어 하나를 낼 때마다:</p>
+    <ol class="e-list" style="font-size:1em">
+      <li>인코더 상태마다 지금과 얼마나 관련 있는지 <b>점수</b>를 매기고</li>
+      <li>softmax로 <b>합이 1인 가중치</b>로 바꾸고</li>
+      <li>가중치대로 섞은 문맥을 써서 다음 단어를 냅니다.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide" data-sec="29" data-name="어텐션" data-doc="rn" data-pg="39">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>1단계: 첫 단어 "I"를 낼 때 (39쪽)</h2>
+  <div class="body cols" style="grid-template-columns:1.65fr 1fr;gap:26px">
+    <figure class="e-fig"><a href="rnn-img/p39-attention-1.png" target="_blank" rel="noopener"><img src="./rnn-img/p39-attention-1.png" alt="어텐션 1단계 그림" style="max-height:410px"></a></figure>
+    <ul class="e-read" style="font-size:.95em">
+      <li>아래 초록 = 인코더가 러시아어 원문을 읽은 상태들</li>
+      <li>파란 원 = 점수, 파란 <b>막대</b> = softmax 뒤 가중치</li>
+      <li>위 초록 벡터 = 가중치대로 섞은 문맥</li>
+      <li>1번째 단어 Я("I")의 막대가 <mark>가장 높고</mark>, 디코더가 I를 냅니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="29" data-name="어텐션" data-doc="rn" data-pg="40–41">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>2·3단계: 가장 높은 막대가 옮겨 갑니다 (40–41쪽)</h2>
+  <div class="body cols" style="grid-template-columns:1fr 1fr;gap:24px">
+    <figure class="e-fig"><a href="rnn-img/p40-attention-2.png" target="_blank" rel="noopener"><img src="./rnn-img/p40-attention-2.png" alt="어텐션 2단계 그림" style="max-height:330px"></a><figcaption>2단계 "saw": 2번째 видел이 가장 높음</figcaption></figure>
+    <figure class="e-fig"><a href="rnn-img/p41-attention-3.png" target="_blank" rel="noopener"><img src="./rnn-img/p41-attention-3.png" alt="어텐션 3단계 그림" style="max-height:330px"></a><figcaption>3단계 "a": 3번째 котю가 가장 높음</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide" data-sec="29" data-name="어텐션" data-doc="rn" data-pg="39–41">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>29 · 어텐션</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>어텐션은 인코더의 모든 상태를 보고, 출력 단어마다 어디에 집중할지 새로 정합니다.</p>
+      <p>가중치는 softmax로 만들어 0과 1 사이, 합은 1입니다.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">어텐션의 문맥은 모든 디코더 단계에서 같다.</span><span class="o">단계마다 새로 계산되어 다릅니다.</span></li>
+      <li><span class="x">어텐션은 인코더의 마지막 상태만 사용한다.</span><span class="o">인코더의 모든 상태를 씁니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 30 -->
+<section class="slide" data-sec="30" data-name="트랜스포머 예고" data-doc="rn" data-pg="42">
+  <div class="step">무엇인가</div>
+  <h2>트랜스포머: RNN 없이 어텐션만 <span class="exam-mark" data-sec="s30"></span></h2>
+  <div class="body cols" style="grid-template-columns:1.65fr 1fr;gap:26px">
+    <figure class="e-fig"><a href="rnn-img/p42-transformer.png" target="_blank" rel="noopener"><img src="./rnn-img/p42-transformer.png" alt="트랜스포머 구조도와 주석" style="max-height:400px"></a></figure>
+    <div>
+      <p class="lead"><b>트랜스포머</b><span class="en">Transformer</span>는 <mark>어텐션 메커니즘만 쓰고 순환 신경망을 없앤</mark> 구조입니다(논문 "Attention Is All You Need").</p>
+      <p class="lead" style="color:var(--mute);font-size:.95em">구조도의 블록과 세 종류의 어텐션은 다음 교안 P7에서 자세히 배웁니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 마무리 ===================== -->
+<section class="slide divider" data-name="마무리">
+  <div class="part">마무리</div>
+  <h1>정리하고 스스로 확인하기</h1>
+  <div class="road"><span><b>한눈에 정리</b></span><span><b>헷갈리는 짝</b></span><span><b>확인 질문 12</b></span><span><b>교수님 언급 모음</b></span></div>
+</section>
+
+<section class="slide recap" data-sec="◆" data-name="한눈에 정리">
+  <h2>한눈에 정리 ① — 01–12</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:.92em">
+      <tr><th style="width:20%">개념</th><th>한 줄 정의</th><th style="width:11%">교안</th></tr>
+      <tr><td>순차 데이터</td><td>순서를 바꾸면 뜻이 달라짐. 순서 의존성 · 시간 구조 · 가변 길이</td><td>p.1</td></tr>
+      <tr><td>RNN</td><td>이전 정보를 담은 은닉 상태를 유지하며 처리. 모든 시점이 같은 가중치</td><td>p.3–4</td></tr>
+      <tr><td>과제 4유형</td><td>다대일 감성 분석 · 일대다 캡셔닝 · 동기 품사 태깅 · 비동기 번역</td><td>p.5–6</td></tr>
+      <tr><td>RNN 계층</td><td>h<sub>t−1</sub>과 x<sub>t</sub>로 h<sub>t</sub>. tanh라 −1~1</td><td>p.7</td></tr>
+      <tr><td>BPTT</td><td>펼쳐서 전체 순전파 → 시간을 거꾸로 역전파. 가중치 기울기는 시점별 합</td><td>p.9–15</td></tr>
+      <tr><td>잘린 BPTT</td><td>은닉 상태는 계속 전달, 역전파는 창 안에서만</td><td>p.16</td></tr>
+      <tr><td>소실 · 폭주</td><td>곱이 길어져 기울기가 줄거나 커짐. 소실 → 먼 의존성 학습 불가</td><td>p.17–18</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide recap" data-sec="◆" data-name="한눈에 정리">
+  <h2>한눈에 정리 ② — 13–30</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:.92em">
+      <tr><th style="width:20%">개념</th><th>한 줄 정의</th><th style="width:11%">교안</th></tr>
+      <tr><td>LSTM</td><td>셀 상태 + 게이트 3개(망각 · 입력 · 출력). 장기 의존성 문제를 피하도록 설계</td><td>p.19–25</td></tr>
+      <tr><td>GRU</td><td>C와 h를 하나로. 게이트 2개(리셋 · 업데이트), 출력 게이트 없음</td><td>p.26–27</td></tr>
+      <tr><td>LSTM vs GRU</td><td>GRU가 계산 · 메모리 적음. LSTM이 더 정밀한 조절</td><td>p.28</td></tr>
+      <tr><td>언어 모델</td><td>정답 = 한 칸 뒤 단어. 테스트 때는 뽑은 글자를 다음 입력으로</td><td>p.31–33</td></tr>
+      <tr><td>단어 표현</td><td>국소(원-핫 등) vs 연속(Word2Vec 등)</td><td>p.34–35</td></tr>
+      <tr><td>Seq2Seq</td><td>인코더 → 고정된 문맥 벡터 → 디코더. 긴 입력에 약함</td><td>p.36–38</td></tr>
+      <tr><td>어텐션</td><td>인코더 모든 상태에 가중치(합 1). 출력 단어마다 새로 계산</td><td>p.39–41</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-sec="◆" data-name="헷갈리는 짝">
+  <h2>자주 헷갈리는 짝 ①</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:.95em">
+      <tr><th style="width:30%">짝</th><th>구분하는 법</th></tr>
+      <tr><td>FNN vs RNN</td><td>FNN = 순서 무시 · 고정 크기. RNN = 순서대로 갱신 · 임의 길이 · 가중치 공유</td></tr>
+      <tr><td>다대일 vs 일대다</td><td>감성 분석 = 다대일, 이미지 캡셔닝 = 일대다</td></tr>
+      <tr><td>동기 vs 비동기 다대다</td><td>품사 태깅 = 동기(원소마다 하나), 번역 = 비동기(길이 다름)</td></tr>
+      <tr><td>tanh vs 시그모이드</td><td>tanh = −1~1(은닉 상태 · 후보값), 시그모이드 = 0~1(게이트)</td></tr>
+      <tr><td>소실 vs 폭주</td><td>소실 = 먼 과거 학습 못 함, 폭주 = 큰 갱신 · 불안정</td></tr>
+      <tr><td>BPTT vs 잘린 BPTT</td><td>둘 다 순전파는 끝까지. 역전파 범위만 전체 vs 창</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-sec="◆" data-name="헷갈리는 짝">
+  <h2>자주 헷갈리는 짝 ②</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:.95em">
+      <tr><th style="width:30%">짝</th><th>구분하는 법</th></tr>
+      <tr><td>LSTM vs GRU 게이트</td><td>LSTM 3개(망각 · 입력 · 출력), GRU 2개(리셋 · 업데이트)</td></tr>
+      <tr><td>입력 게이트 vs 후보값</td><td>입력 게이트 = 얼마나(σ), 후보값 = 무엇을(tanh)</td></tr>
+      <tr><td>망각 게이트 값 1 vs 0</td><td>1 = 전부 남김, 0 = 전부 버림</td></tr>
+      <tr><td>셀 상태 vs 은닉 상태</td><td>셀 상태 C는 LSTM에만, 거의 그대로 흐름. 출력 게이트는 h만 정함</td></tr>
+      <tr><td>학습 vs 테스트 입력</td><td>학습 = 정답 글자, 테스트 = 직전에 뽑은 글자</td></tr>
+      <tr><td>Seq2Seq vs 어텐션</td><td>문맥 벡터 하나(고정) vs 단계마다 새로 섞은 문맥</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 확인 질문 -->
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 1 · OX <span class="exam-mark" data-sec="quiz"></span></div>
+  <div class="q">순차 데이터는 원소의 순서를 바꿔도 의미가 유지되며, 모든 예시의 길이가 같다.</div>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in"><b>X</b> — 순서를 바꾸면 의미가 사라지거나 왜곡되고, 길이는 예시마다 다를 수 있습니다(가변 길이). (01)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 2 · 옳지 않은 것</div>
+  <div class="q">순방향 신경망(FNN)과 RNN의 차이로 옳지 않은 것은?</div>
+  <ol class="ch">
+    <li>① FNN은 입력의 순서를 무시한다.</li>
+    <li>② RNN은 모든 시점에서 같은 가중치를 다시 쓴다.</li>
+    <li>③ FNN은 임의 길이의 시퀀스를 처리한다.</li>
+    <li>④ RNN은 은닉 상태를 순서대로 갱신한다.</li>
+  </ol>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">③ — FNN은 고정 크기 입력, 임의 길이는 RNN입니다. (04)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 3 · 짝 맞추기</div>
+  <div class="q">감성 분석, 이미지 캡셔닝, 품사 태깅, 기계 번역은 각각 어떤 유형인가?</div>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">감성 분석 = <b>다대일</b>, 이미지 캡셔닝 = <b>일대다</b>, 품사 태깅 = <b>다대다(동기)</b>, 기계 번역 = <b>다대다(비동기)</b>. (05)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 4 · OX</div>
+  <div class="q">기본 RNN의 은닉 상태 h<sub>t</sub>는 현재 입력 x<sub>t</sub>만으로 계산되며, 시그모이드 때문에 0과 1 사이 값이다.</div>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in"><b>X</b> — 이전 은닉 상태 h<sub>t−1</sub>도 쓰고, tanh라서 −1과 1 사이입니다. (06)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 5 · 가장 적절한 것</div>
+  <div class="q">시간 역전파(BPTT)에 대한 설명으로 가장 적절한 것은?</div>
+  <ol class="ch">
+    <li>① 시점마다 순전파와 역전파를 번갈아 한다.</li>
+    <li>② 역전파는 첫 시점에서 마지막 시점 쪽으로 진행한다.</li>
+    <li>③ W<sub>hh</sub>의 기울기는 마지막 시점에서 구한 값 하나다.</li>
+    <li>④ RNN을 시간으로 펼쳐 전체를 순전파한 뒤, 시간을 거슬러 역전파한다.</li>
+  </ol>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">④ — ③ W<sub>hh</sub>는 모든 시점에서 쓰이므로 시점별 기울기를 모두 더합니다. (08–09)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 6 · 모두 고르시오</div>
+  <div class="q">BPTT의 어려움에 대한 설명으로 옳은 것을 모두 고르시오.</div>
+  <ol class="ch">
+    <li>① 기울기 소실이 일어나면 먼 거리의 의존성을 학습하기 어렵다.</li>
+    <li>② 기울기 폭주는 지나치게 큰 가중치 갱신으로 학습을 불안정하게 한다.</li>
+    <li>③ 기울기는 시간을 거슬러 갈수록 선형으로만 변한다.</li>
+    <li>④ 시점마다 은닉 상태를 저장해야 해서 긴 시퀀스에서 비용이 크다.</li>
+  </ol>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">①②④ — 기울기는 기하급수적으로 줄거나 커질 수 있습니다. (11)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 7 · OX</div>
+  <div class="q">잘린 BPTT는 정해진 창 밖에서 은닉 상태의 전달과 역전파를 모두 끊는다.</div>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in"><b>X</b> — 은닉 상태는 계속 앞으로 넘기고, 역전파만 창 안에서 합니다. (10)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 8 · 단답</div>
+  <div class="q">LSTM의 게이트 세 개의 이름과, 각 게이트가 하는 일을 한 줄씩 쓰시오.</div>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in"><b>망각</b> = 필요 없는 정보를 지움, <b>입력</b> = 새 정보를 더함, <b>출력</b> = 갱신된 셀 상태를 은닉 상태로 내보냄. (14)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 9 · 옳지 않은 것</div>
+  <div class="q">LSTM에 대한 설명으로 옳지 않은 것은?</div>
+  <ol class="ch">
+    <li>① 망각 게이트 값이 1에 가까울수록 과거 셀 상태를 많이 남긴다.</li>
+    <li>② 후보값 C̃<sub>t</sub>는 tanh 층이 만든다.</li>
+    <li>③ 입력 게이트는 시그모이드로 0~1 값을 낸다.</li>
+    <li>④ 그림의 분홍 원(×, +)에도 학습되는 가중치가 있다.</li>
+  </ol>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">④ — 가중치는 노란 사각형(층)에만 있고, 분홍 원은 같은 자리끼리 곱하거나 더할 뿐입니다. (13, 15–16)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 10 · 모두 고르시오</div>
+  <div class="q">GRU에 대한 설명으로 옳은 것을 모두 고르시오.</div>
+  <ol class="ch">
+    <li>① 게이트는 리셋 게이트와 업데이트 게이트 2개다.</li>
+    <li>② 출력 게이트로 h<sub>t</sub>를 걸러 출력한다.</li>
+    <li>③ LSTM의 두 상태 C<sub>t</sub>, h<sub>t</sub>를 하나의 h<sub>t</sub>로 합쳤다.</li>
+    <li>④ 리셋 게이트 r<sub>t</sub> = 0이면 과거 정보를 버린다.</li>
+  </ol>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">①③④ — GRU에는 출력 게이트가 없습니다. (19)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 11 · OX</div>
+  <div class="q">문자 단위 언어 모델은 테스트 때 매 시점 확률이 가장 큰 글자를 고르고, 정답 글자를 다음 입력으로 넣는다.</div>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in"><b>X</b> — 확률에 따라 샘플링하고, 자기가 뽑은 글자를 다음 입력으로 넣습니다. (24)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 12 · 가장 적절한 것</div>
+  <div class="q">Seq2Seq와 어텐션에 대한 설명으로 가장 적절한 것은?</div>
+  <ol class="ch">
+    <li>① 디코더가 원문을 읽고 인코더가 번역문을 만든다.</li>
+    <li>② Seq2Seq의 문맥 벡터는 입력이 길수록 커진다.</li>
+    <li>③ 어텐션은 출력 단어마다 인코더의 모든 상태에 대한 가중치를 새로 계산한다.</li>
+    <li>④ 어텐션 가중치는 합이 1이 아니어도 된다.</li>
+  </ol>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">③ — ① 역할 반대, ② 고정 크기, ④ softmax라 합 1입니다. (27–29)</span></div>
+</section>
+
+<!-- 교수님 언급 모음 -->
+<section class="slide" data-sec="◆" data-name="교수님 언급 모음">
+  <h2>「교수님 언급」 모음 <span class="exam-mark" data-sec="prof"></span></h2>
+  <div class="body">
+    <div class="box" style="margin-bottom:.7em"><div class="h">이 교안과 직접 관련</div>
+      <p style="margin:0">이 교안(2026.11.30 게시)에 대한 수업 필기와 교수님 말씀 기록은 아직 없습니다.</p></div>
+    <div class="box"><div class="h">시험 방식 전반</div>
+      <ul style="margin:0">
+        <li>중간고사 때: "식 계산보다 개념, 식은 뜻 위주." 실제로 계산·수식 문제 없었음</li>
+        <li>기말 계산 문제는 대체로 없음. 예외: 역전파 계산 그래프(2026.11.12, P3). BPTT도 역전파라 이어질 수 있음 (추측)</li>
+        <li>2026.12.14 (월) 수업에서 출제 범위 정리 예정. 기말고사 2026.12.17 (목) 15:00</li>
+      </ul></div>
+  </div>
+</section>
+
+<section class="slide cover" data-name="끝">
+  <div class="big" aria-hidden="true">끝</div>
+  <div class="course">기말 범위 6장 · 순환 신경망 · 쉬운 슬라이드</div>
+  <h1>다음은 P7 트랜스포머</h1>
+  <div class="meta"><span>식과 계산은 <a href="rnn.html">자세한 정리 슬라이드</a></span><span>M 키로 목차</span></div>
+</section>
+
+
+
+
+</div>
+</main>
+
+<nav class="nav" aria-label="슬라이드 이동">
+  <button type="button" id="prev" aria-label="이전 장">◀</button>
+  <div class="track"><i id="prog"></i></div>
+  <label class="cnt" title="장 번호를 입력하고 Enter"><input type="number" id="go" min="1" inputmode="numeric" aria-label="이동할 장 번호"><span id="tot"></span></label>
+  <button type="button" id="next" aria-label="다음 장">▶</button>
+</nav>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const stage = document.getElementById('stage'), view = document.getElementById('view'), toc = document.getElementById('toc');
+  let i = 0;
+  const go = document.getElementById('go'), KEY = 'deck:' + location.pathname;
+
+  // 장 번호와 섹션 표시
+  slides.forEach((s, k) => {
+    const p = document.createElement('div'); p.className = 'pno'; p.textContent = k + 1; s.appendChild(p);
+    if (s.dataset.sec && !s.classList.contains('opener')) {
+      const w = document.createElement('div'); w.className = 'where'; w.innerHTML = `<b>${s.dataset.sec}</b>${s.dataset.name}`; s.prepend(w);
+    }
+  });
+
+  // 교안 PDF 버튼(위 막대, 목차 왼쪽): 지금 장의 "교안 이름 - p.쪽". 누르면 그 쪽으로 열린다
+  const DOCS = JSON.parse(document.getElementById('docs')?.textContent || '{}');
+  const pdfBtn = document.getElementById('pdfBtn'), missing = new Set();
+  if (location.protocol.startsWith('http')) {
+    [...new Set(Object.values(DOCS).map(d => d.file))].forEach(f =>
+      fetch(f, { method: 'HEAD' }).then(r => { if (!r.ok) throw 0; }).catch(() => { missing.add(f); show(i); }));
+  }
+  function setPdf(s) {
+    const d = DOCS[s.dataset.doc];
+    if (!d || !s.dataset.pg) { pdfBtn.hidden = true; return; }
+    // offset: 교안 쪽 번호(슬라이드 아래 번호)와 PDF 쪽 번호의 차이 (표지 때문에 보통 1)
+    const first = s.dataset.pg.split(/[–-]/)[0], gone = missing.has(d.file);
+    pdfBtn.hidden = false;
+    pdfBtn.textContent = `${d.name} - p.${s.dataset.pg}` + (gone ? ' (PDF 준비 중)' : '');
+    pdfBtn.classList.toggle('missing', gone);
+    if (gone) { pdfBtn.removeAttribute('href'); pdfBtn.title = '이 교안 PDF는 아직 올라오지 않았습니다'; }
+    else { pdfBtn.href = `${d.file}#page=${+first + (d.offset || 0)}`; pdfBtn.title = '교안 PDF를 이 쪽에서 엽니다'; }
+  }
+
+  // 넘치는 장은 글자 기준 크기를 조금씩 줄여 16:9 안에 맞춘다 (최소 18px)
+  function fitText() {
+    slides.forEach(s => {
+      const was = s.classList.contains('on'); s.classList.add('on');
+      // 지금 보이는 다시 그린 그림(SVG)들: 기준 높이(--mh)에서 시작
+      const figs = [...s.querySelectorAll('.swap:not(.show-orig) .rd svg, .plain-fig > svg')].map(g => {
+        const base = parseFloat(getComputedStyle(g.closest('.swap,.plain-fig')).getPropertyValue('--mh')) || 360;
+        g.style.height = base + 'px'; return { g, base, h: base };
+      });
+      const over = () => s.scrollHeight > s.clientHeight + 1;
+      const setH = (f, h) => { f.h = h; f.g.style.height = h + 'px'; };
+      let fs = 24; s.style.fontSize = fs + 'px';
+      // 넘치면 그림을 먼저 75%까지 줄이고, 그래도 넘치면 글자를 줄인다 (글자 최소 18px)
+      while (over()) {
+        const f = figs.find(f => f.h > f.base * .75);
+        if (f) setH(f, f.h - 10);
+        else if (fs > 18) { fs -= .5; s.style.fontSize = fs + 'px'; }
+        else break;
+      }
+      // 여백이 남으면 그림을 키워 그림 속 글자를 읽기 쉽게 한다 (최대 1.5배, 칸 너비를 넘지 않게)
+      if (fs === 24) figs.forEach(f => {
+        while (f.h < f.base * 1.5) {
+          const w = f.g.getBoundingClientRect().width, pw = f.g.parentElement.getBoundingClientRect().width;
+          if (w >= pw - 2) break;
+          setH(f, f.h + 10);
+          if (over() || f.g.getBoundingClientRect().width > pw + 1) { setH(f, f.h - 10); break; }
+        }
+      });
+      s.dataset.fit = fs;
+      if (!was) s.classList.remove('on');
+    });
+  }
+
+  // 목차
+  let html = '', last = null;
+  slides.forEach((s, k) => {
+    const t = s.querySelector('h2,h1')?.textContent.trim() || s.querySelector('.who,.qn')?.textContent.trim() || s.dataset.name;
+    const key = s.dataset.sec || s.dataset.name;
+    const rg = (DOCS[s.dataset.doc] && s.dataset.pg) ? `<em>${DOCS[s.dataset.doc].name} · p.${s.dataset.pg}</em>` : '';
+    if (key !== last) { html += `<a href="#${k + 1}" class="sec" data-k="${k}"><span>${s.dataset.sec || '·'}</span>${s.dataset.name}${rg}</a>`; last = key; if (s.classList.contains('opener') || !s.dataset.sec) return; }
+    html += `<a href="#${k + 1}" data-k="${k}"><span>${k + 1}</span>${t}</a>`;
+  });
+  const head = Object.values(DOCS).map(d => `<a href="${d.file}" target="_blank" rel="noopener" class="doc">${d.name}</a>`).join('');
+  toc.innerHTML = `<div class="tochead"><b>${document.title}</b>${head ? '<span>교안</span>' + head : ''}</div>` + html;
+
+  function fit() {
+    const r = view.getBoundingClientRect();
+    const s = Math.min((r.width - 32) / 1280, (r.height - 20) / 720);
+    stage.style.transform = `translate(-50%,-50%) scale(${Math.max(.2, s)})`;
+  }
+  function show(k) {
+    i = Math.max(0, Math.min(slides.length - 1, k));
+    slides.forEach((s, n) => s.classList.toggle('on', n === i));
+    if (document.activeElement !== go) go.value = i + 1;
+    document.getElementById('tot').textContent = `/ ${slides.length}`;
+    // 마지막으로 본 장을 기억해 다음에 열 때 이어서 보여 준다 (저장이 막힌 브라우저면 그냥 넘어감)
+    try { localStorage.setItem(KEY, i + 1); } catch (e) {}
+    document.getElementById('prog').style.width = ((i + 1) / slides.length * 100) + '%';
+    toc.querySelectorAll('a').forEach(a => a.classList.toggle('on', +a.dataset.k === i));
+    setPdf(slides[i]);
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  const setToc = on => { document.body.classList.toggle('toc-on', on); document.getElementById('tocBtn').setAttribute('aria-pressed', on); };
+
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.getElementById('next').onclick = () => show(i + 1);
+  document.getElementById('tocBtn').onclick = () => setToc(!document.body.classList.contains('toc-on'));
+  document.getElementById('scrim').onclick = () => setToc(false);
+  toc.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); show(+a.dataset.k); setToc(false); });
+  // 정답 칸은 눌러서 열고 닫는다 (넘기지 않음)
+  // 다시 그린 그림 ↔ 교안 원본 전환 (눌러도 장은 넘어가지 않음)
+  const label = o => o ? '<b>교안 원본</b> · 누르면 다시 그린 그림' : '<b>다시 그린 그림</b> · 누르면 원본';
+  // 크게 보기 창 (그림이 작아 글자가 안 보일 때)
+  const zoomer = document.createElement('div'); zoomer.id = 'zoomer'; zoomer.hidden = true;
+  zoomer.innerHTML = '<div class="zbox"></div><p class="zhint">그림을 누르면 원본 ↔ 다시 그린 그림 · 바깥을 누르거나 Esc로 닫기</p>';
+  document.body.appendChild(zoomer);
+  const zbox = zoomer.querySelector('.zbox');
+  const closeZoom = () => { zoomer.hidden = true; zbox.innerHTML = ''; };
+  zoomer.addEventListener('click', e => { if (!e.target.closest('.swap')) closeZoom(); });
+  const openZoom = w => {
+    const c = w.cloneNode(true); c.removeAttribute('style');
+    const g = w.querySelector('.rd svg'), vb = g && g.viewBox.baseVal;
+    if (vb && vb.height) c.style.setProperty('--ar', vb.width / vb.height);   // 가로세로 비율대로 화면에 맞춘다
+    c.querySelector('.rd svg')?.removeAttribute('style');
+    c.addEventListener('click', () => c.classList.toggle('show-orig'));
+    zbox.innerHTML = ''; zbox.appendChild(c); zoomer.hidden = false;
+  };
+  // 다시 그린 그림 ↔ 교안 원본 전환 (눌러도 장은 넘어가지 않음)
+  document.querySelectorAll('.swap').forEach(w => {
+    const t = w.querySelector('.swap-tag');
+    t.innerHTML = `<span>${label(false)}</span><button type="button" class="zoom">크게 보기</button>`;
+    const txt = t.firstElementChild;
+    const flip = () => { txt.innerHTML = label(w.classList.toggle('show-orig')); fitText(); };
+    t.querySelector('.zoom').addEventListener('click', e => { e.stopPropagation(); openZoom(w); });
+    w.addEventListener('click', e => { e.stopPropagation(); flip(); });
+    w.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === w) { e.preventDefault(); e.stopPropagation(); flip(); } });
+  });
+  document.querySelectorAll('.quiz .ans').forEach(a => a.addEventListener('click', e => { e.stopPropagation(); a.classList.toggle('open'); }));
+  // 마우스 클릭: 왼쪽 1/3은 이전, 나머지는 다음 (글자를 드래그해 선택한 중이면 넘기지 않음)
+  stage.addEventListener('click', e => {
+    if (e.target.closest('a,button,.ans,.swap') || String(getSelection())) return;
+    const r = stage.getBoundingClientRect();
+    show(i + (e.clientX - r.left < r.width / 3 ? -1 : 1));
+  });
+  // 오른쪽 아래 장 번호 칸: 숫자를 넣고 Enter로 이동, Esc로 취소
+  go.max = slides.length;
+  go.addEventListener('focus', () => go.select());
+  go.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Enter') { const n = parseInt(go.value); if (n) show(n - 1); go.blur(); }
+    else if (e.key === 'Escape') { go.value = i + 1; go.blur(); }
+  });
+  go.addEventListener('blur', () => { go.value = i + 1; });
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea')) return;
+    if (!zoomer.hidden) { if (e.key === 'Escape') closeZoom(); return; }   // 크게 보기 중에는 장을 넘기지 않음
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); show(i + 1); }
+    else if (e.key === ' ') { e.preventDefault(); show(e.shiftKey ? i - 1 : i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'm' || e.key === 'M') setToc(!document.body.classList.contains('toc-on'));
+    else if (e.key === 'Escape') setToc(false);
+  });
+  let x0 = null;
+  view.addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
+  view.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1)); x0 = null; });
+  addEventListener('resize', fit);
+  // 주소 뒤 #: 장 번호(#12), 예전 화면의 섹션 주소(#s11 → 11번 섹션 첫 장), 이름표(#intro)
+  function fromHash() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (/^\d+$/.test(h)) return +h - 1;
+    const m = h.match(/^s(\d+)$/);
+    const k = m ? slides.findIndex(x => x.dataset.sec === m[1].padStart(2, '0')) : /^[A-Z]\d+$/.test(h) ? slides.findIndex(x => x.dataset.sec === h) : slides.findIndex(x => h && x.id === h);
+    return k >= 0 ? k : null;
+  }
+  addEventListener('hashchange', () => { const k = fromHash(); if (k !== null) show(k); });
+  let saved = 0; try { saved = parseInt(localStorage.getItem(KEY)) || 0; } catch (e) {}
+  fit(); { const k = fromHash(); show(k !== null ? k : (saved || 1) - 1); }
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fitText(); show(i); });
+  // 그림이 늦게 불러와지면 크기가 바뀌므로 다 불러온 뒤 한 번 더 맞춘다
+  addEventListener('load', () => { fitText(); show(i); });
+})();
+</script>
+<script>
+// 교안 원본 이미지가 아직 없는 그림: 전환 대신 "준비 중" 표시
+document.querySelectorAll('.swap.noorig').forEach(w => {
+  const sp = w.querySelector('.swap-tag span'); if (sp) sp.innerHTML = '<b>다시 그린 그림</b> · 교안 원본 준비 중';
+  w.addEventListener('click', e => { if (!e.target.closest('.zoom')) e.stopImmediatePropagation(); }, true);
+});
+</script>
+</body>
+</html>
