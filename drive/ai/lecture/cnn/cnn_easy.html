@@ -1,0 +1,1985 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>합성곱 신경망 — 쉬운 슬라이드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --desk:#D9DDE5;      /* 슬라이드 뒤 바탕 */
+  --paper:#FFFFFF;     /* 슬라이드 */
+  --ink:#1C2033;       /* 본문 */
+  --mute:#646A7B;      /* 보조 글자 */
+  --rule:#E3E6EC;      /* 선 */
+  --soft:#F4F5F8;      /* 옅은 칸 */
+  --violet:#5B3CF5;    /* 과목색: 번호·기호 */
+  --hl:#DCD2FF;        /* 보라 형광펜 */
+  --T:#14795A;         /* 참 */
+  --F:#C2410C;         /* 거짓 */
+  --sans:'IBM Plex Sans KR',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --latin:'Inter',system-ui,sans-serif;
+  /* 예전 화면에서 가져온 그림(SVG)이 쓰는 색 이름 */
+  --accent:var(--violet); --accent-soft:#EEEAFE; --surface:#FFFFFF; --ink-2:#4A5063; --ink-3:#8A90A2; --line:var(--rule); --font:var(--sans);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--desk);color:var(--ink);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+a{color:var(--violet)}
+
+/* 위 막대 */
+.bar{position:fixed;inset:0 0 auto 0;height:50px;display:flex;align-items:center;gap:10px;padding:0 16px;z-index:20}
+.bar .home{font-weight:600;font-size:15px;color:var(--ink);text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px}
+.bar .home::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--violet)}
+.bar button,.bar a.btn{font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:rgba(255,255,255,.75);border:1px solid rgba(28,32,51,.12);border-radius:8px;height:34px;padding:0 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.bar button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#pdfBtn{gap:7px;max-width:46vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#pdfBtn::before{content:"PDF";font-size:10.5px;font-weight:700;color:#fff;background:var(--violet);border-radius:4px;padding:1px 5px;flex:none}
+#pdfBtn[hidden]{display:none}
+#noteBtn{color:#fff;background:var(--violet);border-color:var(--violet)}
+#noteBtn:hover{background:#4A2EE0}
+#pdfBtn.missing{color:var(--mute);cursor:default}
+#pdfBtn.missing::before{background:var(--mute)}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+
+/* 무대: 1280×720 슬라이드를 화면 크기에 맞춰 확대·축소 */
+.view{position:fixed;top:50px;bottom:46px;left:0;right:0;overflow:hidden}
+.stage{width:1280px;height:720px;position:absolute;left:50%;top:50%;transform-origin:center center}
+.slide{position:absolute;inset:0;background:var(--paper);border-radius:6px;box-shadow:0 1px 0 rgba(28,32,51,.06),0 30px 60px -30px rgba(28,32,51,.35);
+  padding:78px 88px 58px;display:none;flex-direction:column;overflow:hidden;font-size:24px;cursor:pointer}
+.slide.on{display:flex}
+.slide .where{position:absolute;left:88px;top:30px;font-size:16px;color:var(--mute);font-weight:500}
+.slide .where b{color:var(--violet);font-weight:700;margin-right:10px;font-variant-numeric:tabular-nums}
+.slide .pno{position:absolute;right:36px;bottom:22px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.slide a,.slide table{cursor:auto}
+
+/* 글자 — 슬라이드 기준 크기(24px)의 배수. 넘치면 스크립트가 기준 크기를 줄인다 */
+h1{font-size:2.6em;line-height:1.16;font-weight:700;letter-spacing:-.03em;margin:0}
+h2{font-size:1.66em;line-height:1.25;font-weight:700;letter-spacing:-.025em;margin:0 0 .9em}
+p{font-size:1em;line-height:1.7;margin:0 0 .6em}
+li{font-size:1em;line-height:1.6;margin:0 0 .35em}
+ul,ol{margin:0 0 .6em;padding-left:1.2em}
+li::marker{color:var(--violet)}
+b{font-weight:600}
+mark{background:linear-gradient(transparent 52%,var(--hl) 52%);color:inherit;padding:0 .08em}
+.small{font-size:.8em;color:var(--mute);line-height:1.6}
+.mono{font-family:var(--mono);font-weight:600}
+.t{color:var(--T);font-family:var(--mono);font-weight:600}
+.f{color:var(--F);font-family:var(--mono);font-weight:600}
+.v{color:var(--violet)}
+.body{flex:1;min-height:0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.cols.wide-l{grid-template-columns:1.25fr 1fr}
+.cols.wide-r{grid-template-columns:1fr 1.2fr}
+.box{background:var(--soft);border-radius:8px;padding:.8em 1em}
+.box .h{font-size:.75em;font-weight:700;color:var(--violet);margin-bottom:.35em}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+figure{margin:0}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:.7em;color:var(--mute);margin-top:.4em;line-height:1.5}
+
+/* 영어 병기: 핵심 키워드만, 다른 글꼴로 작고 흐리게 */
+.en{font-family:var(--latin);font-weight:400;font-size:.7em;color:#8A90A2;letter-spacing:0;margin-left:.15em;white-space:nowrap}
+h1 .en,h2 .en{font-size:.5em;font-weight:400}
+.divider .en{color:#8F95AE}
+/* 그림 */
+figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--rule);border-radius:6px}
+figure.img{display:flex;flex-direction:column;align-items:center}
+.sv-acc{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.sv-ah{fill:var(--ink-2)}
+.sv-axis{stroke:var(--ink-3);stroke-width:1.2;fill:none}
+.sv-box{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.3}
+.sv-dash{stroke-dasharray:5 4}
+.sv-line{stroke:var(--ink-2);stroke-width:1.5;fill:none}
+.sv-s{fill:var(--ink-2);font-size:11px;font-family:var(--font)}
+.sv-t{fill:var(--ink);font-size:12.5px;font-weight:700;font-family:var(--font)}
+.sv-x{fill:var(--ink-3);font-size:10.5px;font-family:var(--font)}
+.code{font-family:var(--mono);font-size:.78em;line-height:1.6;background:#1C2033;color:#E6E8F0;border-radius:8px;padding:.8em 1em;white-space:pre;margin:0 0 .6em}
+.code .c{color:#8F95AE}
+.code .k{color:#C4B5FD}
+.tag2{display:inline-block;font-size:.62em;font-weight:700;color:var(--violet);border:1px solid #DDD5FF;background:#F3F0FF;border-radius:4px;padding:.05em .45em;vertical-align:.2em;margin-left:.4em}
+.warn{background:#FFF4E5;border-radius:8px;padding:.7em 1em}
+.warn .h{color:#B45309}
+
+/* 수식 */
+.fx{font-family:var(--sans);font-size:1.3em;text-align:center;background:var(--soft);border-radius:8px;padding:.45em .8em;margin:0 0 .7em;line-height:1.5}
+.fx.l{text-align:left}
+.fx .note{display:block;font-family:var(--sans);font-size:.6em;color:var(--mute);margin-top:.2em}
+.m{font-family:var(--sans);font-style:normal;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.25}
+.frac>span:last-child{border-top:1.5px solid currentColor;padding-top:.05em}
+.frac>span{padding:0 .2em}
+.big-sum{font-size:1.35em;vertical-align:-.12em}
+sub,sup{font-size:.68em;line-height:0}
+
+.swap{position:relative;cursor:zoom-in;display:block;width:100%;outline-offset:3px}
+.swap .rd svg,.plain-fig svg{display:block;height:var(--mh,360px);width:auto;max-width:100%;margin:0 auto}
+.plain-fig{display:block;width:100%}
+.swap .orig{display:none;max-height:var(--mh,360px)}
+.swap.show-orig .orig{display:block}
+.swap.show-orig .rd{display:none}
+.swap-tag{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:4px;font-size:12px;line-height:1.2;color:var(--mute)}
+.swap-tag .zoom{font:inherit;font-size:12px;color:var(--violet);background:#fff;border:1px solid var(--rule);border-radius:999px;padding:3px 10px;cursor:zoom-in}
+.swap-tag .zoom:hover{border-color:var(--violet)}
+/* 크게 보기: 그림 하나를 화면 가득 */
+#zoomer{position:fixed;inset:0;z-index:60;background:rgba(244,245,248,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px}
+#zoomer[hidden]{display:none}
+#zoomer .swap{width:auto;max-width:96vw;background:#fff;padding:12px;border-radius:8px;box-shadow:0 10px 40px -20px rgba(28,32,51,.4)}
+#zoomer .swap .rd svg{height:auto;width:min(94vw,calc(84vh * var(--ar,1.5)));max-height:84vh}
+#zoomer .swap .orig{max-height:84vh;max-width:94vw}
+#zoomer .swap-tag{display:none}
+#zoomer .zhint{font-size:14px;color:var(--mute)}
+.swap-tag b{color:var(--violet);font-weight:600}
+.swap.show-orig .swap-tag b{color:var(--F)}
+figure.img .swap + figcaption{text-align:center}
+
+/* 표지 */
+.cover{justify-content:flex-end;padding-bottom:84px}
+.cover .course{font-size:.9em;color:var(--mute);margin-bottom:1em}
+.cover .meta{font-size:.85em;color:var(--mute);margin-top:1.2em;display:flex;gap:1.4em;flex-wrap:wrap}
+.cover .big{position:absolute;right:72px;top:40px;font-size:220px;font-weight:700;letter-spacing:-.05em;color:#EEEAFE;line-height:1}
+.cover .how{position:absolute;left:88px;top:40px;font-size:.75em;color:var(--mute)}
+.cover .how .k{font-family:var(--mono);font-size:.9em;border:1px solid var(--rule);border-radius:5px;padding:.05em .4em;margin:0 .15em;background:var(--soft)}
+
+/* Part 구분 */
+.divider{justify-content:center;background:var(--ink);color:#fff}
+.divider .where{color:#9AA0B8}
+.divider .part{font-size:1em;color:#B9AEFF;margin-bottom:.8em;font-weight:600}
+.divider h1{font-size:2.9em}
+.divider .road{display:flex;margin-top:1.6em;font-size:.95em;color:#C8CCDA;flex-wrap:wrap;row-gap:.4em}
+.divider .road span{padding:0 1.1em;border-left:1px solid #3A3F57}
+.divider .road span:first-child{padding-left:0;border-left:0}
+.divider .road b{color:#fff;font-weight:600}
+.divider .pno{color:#9AA0B8}
+
+/* 섹션 첫 장 */
+.opener .num{font-size:6em;font-weight:700;color:var(--violet);line-height:.9;letter-spacing:-.05em;margin-bottom:.22em;font-variant-numeric:tabular-nums}
+.opener h1{font-size:2.5em;margin-bottom:.75em}
+
+/* 비교 칸 */
+.pane{border-top:4px solid var(--ink);padding-top:.8em}
+.pane.yes{border-color:var(--T)}.pane.no{border-color:var(--F)}
+.pane .tag{font-size:.8em;font-weight:700;margin-bottom:.4em}
+.pane.yes .tag{color:var(--T)}.pane.no .tag{color:var(--F)}
+.pane .say{font-size:1.35em;font-weight:600;line-height:1.35;margin-bottom:.45em}
+
+/* 흐름 */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:1.2em}
+.flow .st{padding:.2em 1em .4em;border-left:1px solid var(--rule)}
+.flow .st:first-child{border-left:0;padding-left:0}
+.flow .n{font-size:.75em;color:var(--violet);font-weight:700;font-variant-numeric:tabular-nums}
+.flow .k{font-size:1.3em;font-weight:700;margin:.15em 0 .25em}
+.flow .d{font-size:.8em;color:var(--mute);line-height:1.5}
+
+/* 규칙·식 */
+.rules{font-family:var(--mono);font-size:1em;line-height:1.75;background:var(--soft);border-radius:8px;padding:.7em 1em;margin:0 0 .8em;white-space:pre}
+.rules .kw{color:var(--violet)}
+.eqn{display:flex;align-items:center;gap:.6em;margin:0 0 1em;flex-wrap:wrap}
+.eqn .bx{border:2px solid var(--ink);border-radius:6px;padding:.4em .7em;font-size:.9em;font-weight:600;white-space:nowrap}
+.eqn .bx.out{background:var(--ink);color:#fff}
+.eqn .op{font-size:1.3em;color:var(--mute)}
+
+/* 표 */
+table{border-collapse:collapse;width:100%}
+.ops td{font-size:1em;padding:.5em .4em;border-bottom:1px solid var(--rule);vertical-align:baseline}
+.ops td:first-child{font-family:var(--mono);font-weight:600;width:6.2em;color:var(--violet)}
+.ops td:nth-child(2){width:7.6em;color:var(--mute);font-size:.85em}
+.ops tr:last-child td{border-bottom:0}
+.truth th,.truth td{font-family:var(--mono);font-size:1.15em;padding:.32em .7em;text-align:center}
+.truth th{font-size:1em;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink)}
+.truth td{border-bottom:1px solid var(--rule)}
+.truth .sep{border-left:2px solid var(--rule)}
+.truth .x{background:var(--hl);border-radius:4px}
+.mini td,.mini th{font-size:.85em;padding:.35em .4em;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.mini th{color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink)}
+.mini tr:last-child td{border-bottom:0}
+.mini td.mono{white-space:nowrap}
+.nw{white-space:nowrap}
+
+/* 단계 풀이 */
+.steps{list-style:none;padding:0;margin:0 0 .6em;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.1em 1fr;margin:0 0 .55em;align-items:baseline}
+.steps li::before{content:counter(s);font-size:.8em;font-weight:700;color:#fff;background:var(--violet);width:1.7em;height:1.7em;border-radius:50%;display:grid;place-items:center;font-variant-numeric:tabular-nums;transform:translateY(.15em)}
+.quote{font-size:1.35em;font-weight:600;line-height:1.4;margin:0 0 .7em}
+.answer{font-size:1.3em;font-weight:700}
+
+/* 교수님 말씀 */
+.prof{justify-content:center}
+.prof .who{font-size:.85em;color:var(--violet);font-weight:700;margin-bottom:.8em}
+.prof blockquote{margin:0 0 1em;font-size:1.6em;font-weight:600;line-height:1.4}
+
+/* 술어 그림 */
+.pred{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-bottom:1em}
+.pred .ex{font-family:var(--mono);font-size:1.6em;font-weight:600;margin-bottom:.25em}
+.pred .ex .p{color:var(--violet)}
+
+/* 정리 */
+.recap li{font-size:1.05em;margin:0 0 .65em}
+.recap .h2sub{font-size:.85em;color:var(--mute);margin:-.5em 0 1.1em}
+
+/* 문제 */
+.quiz .qn{font-size:.8em;font-weight:700;color:var(--violet);margin-bottom:.5em}
+.quiz .q{font-size:1.3em;font-weight:600;line-height:1.45;margin-bottom:.8em}
+.quiz ol.ch{padding-left:1.4em;margin-bottom:.8em}
+.quiz .ans{background:var(--soft);border-radius:8px;padding:.7em 1em;cursor:pointer}
+.quiz .ans .lab{font-weight:700;color:var(--violet);margin-right:.5em}
+.quiz .ans .in{display:none}
+.quiz .ans.open .in{display:inline}
+.quiz .ans:not(.open)::after{content:"눌러서 정답 보기";color:var(--mute);font-size:.85em}
+
+
+/* 아래 이동 막대 */
+.nav{position:fixed;left:0;right:0;bottom:0;height:46px;display:flex;align-items:center;gap:12px;padding:0 16px;z-index:20}
+.nav button{font:inherit;font-size:16px;border:0;background:transparent;color:var(--ink);width:40px;height:34px;border-radius:8px;cursor:pointer}
+.nav button:hover{background:rgba(255,255,255,.6)}
+.nav .track{flex:1;height:4px;background:rgba(28,32,51,.12);border-radius:4px;overflow:hidden}
+.nav .track i{display:block;height:100%;background:var(--violet);width:0}
+.nav .cnt{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px}
+.nav .cnt input{font:inherit;font-size:14px;font-weight:600;color:var(--ink);width:52px;height:28px;text-align:center;border:1px solid rgba(28,32,51,.18);border-radius:6px;background:rgba(255,255,255,.85);font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.nav .cnt input::-webkit-inner-spin-button,.nav .cnt input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.nav .cnt input:focus{outline:2px solid var(--violet);outline-offset:1px;background:#fff}
+
+/* 왼쪽 목차 (기본 접힘) */
+.toc{position:fixed;top:0;left:0;bottom:0;width:340px;background:var(--paper);border-right:1px solid var(--rule);z-index:30;padding:60px 0 24px;overflow-y:auto;transform:translateX(-100%);transition:transform .2s}
+body.toc-on .toc{transform:none;box-shadow:20px 0 60px -30px rgba(28,32,51,.4)}
+.toc a{display:grid;grid-template-columns:44px 1fr;padding:8px 22px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.45}
+.toc a span{color:var(--mute);font-variant-numeric:tabular-nums}
+.toc a.sec{font-weight:700;margin-top:10px}
+.toc a.sec span{color:var(--violet)}
+.toc .tochead{padding:0 22px 14px;border-bottom:1px solid var(--rule);margin-bottom:6px;font-size:14px;line-height:1.5}
+.toc .tochead b{display:block;font-size:15.5px;margin-bottom:8px}
+.toc .tochead span{display:block;font-size:12.5px;color:var(--mute);margin-bottom:2px}
+.toc .tochead a.doc{display:block;padding:2px 0;color:var(--violet);font-size:14px}
+.toc a em{grid-column:2;font-style:normal;font-weight:500;font-size:12.5px;color:var(--mute);margin-top:2px}
+.toc a:hover{background:var(--soft)}
+.toc a.on{background:#EEEAFE}
+.scrim{position:fixed;inset:0;background:rgba(28,32,51,.25);z-index:25;display:none}
+body.toc-on .scrim{display:block}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 인쇄: 슬라이드를 한 장씩 */
+@media print{
+  @page{size:1280px 720px;margin:0}
+  body{overflow:visible;background:#fff}
+  .bar,.nav,.toc,.scrim{display:none!important}
+  html,body{height:auto}
+  .view{position:static;overflow:visible}
+  .stage{position:static;transform:none!important;width:auto;height:auto}
+  .slide{position:relative;display:flex!important;width:1280px;height:720px;box-shadow:none;border-radius:0;page-break-after:always}
+  .quiz .ans .in{display:inline}
+  .quiz .ans::after{display:none!important}
+  /* 다시 그린 그림만 인쇄 (원본·전환 안내·크게 보기 단추는 빼기) */
+  .swap-tag,#zoomer{display:none!important}
+  .swap .orig{display:none!important}
+  .swap .rd{display:block!important}
+}
+.swap.noorig .orig{display:none!important}.swap.noorig.show-orig .rd{display:block!important}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="home" href="../">인공지능 · 합성곱 신경망 쉬운 슬라이드</a>
+  <a class="btn" id="pdfBtn" target="_blank" rel="noopener" hidden></a>
+  <a class="btn" id="pdfDl" href="cnn_easy-deck.pdf" target="_blank" rel="noopener" title="슬라이드 전체를 PDF로 — 아이패드 필기용">PDF 저장</a>
+  <button type="button" id="tocBtn" aria-pressed="false">목차</button>
+  <a class="btn" href="cnn.html">예전 화면</a>
+</header>
+
+<nav class="toc" id="toc" aria-label="목차"></nav>
+<div class="scrim" id="scrim"></div>
+
+<main class="view" id="view">
+<div class="stage" id="stage">
+<script type="application/json" id="docs">{"cn":{"name":"CNN","file":"cnn-slides.pdf","offset":1}}</script>
+<style>
+.exam-mark:empty{display:none}
+.step{display:inline-block;align-self:flex-start;font-size:.68em;font-weight:700;color:var(--violet);background:#F3F0FF;border:1px solid #DDD5FF;border-radius:999px;padding:.12em .75em;margin:0 0 .55em}
+.step.key{color:#fff;background:var(--violet);border-color:var(--violet)}
+.step.flip{color:#fff;background:var(--F);border-color:var(--F)}
+.step.fig{color:var(--ink);background:var(--soft);border-color:var(--rule)}
+.step.more{color:var(--mute);background:#fff;border-color:var(--rule)}
+.step.warn2{color:#B45309;background:#FFF4E5;border-color:#FCD9A8}
+.lead{font-size:1.1em;line-height:1.7;margin:0 0 .65em}
+.lead:last-child{margin-bottom:0}
+.e-list{margin:0;padding-left:1.2em}
+.e-list li{font-size:1.06em;line-height:1.6;margin:0 0 .45em}
+.e-key{background:#F3F0FF;border-left:6px solid var(--violet);border-radius:8px;padding:.9em 1.2em}
+.e-key p{font-size:1.15em;font-weight:600;line-height:1.55;margin:0 0 .7em}
+.e-key p:last-child{margin-bottom:0}
+.e-flip{list-style:none;padding:0;margin:0}
+.e-flip li{margin:0 0 1em;font-size:1.02em;line-height:1.5}
+.e-flip li:last-child{margin-bottom:0}
+.e-flip .x,.e-flip .o{display:block;position:relative;padding-left:1.5em}
+.e-flip .x::before,.e-flip .o::before{position:absolute;left:0;top:0}
+.e-flip .x{color:var(--F)}
+.e-flip .o{color:var(--T);margin-top:.2em}
+.e-flip .x::before{content:"✗";font-weight:700}
+.e-flip .o::before{content:"✓";font-weight:700}
+.e-flip .o{font-weight:600}
+.e-fig{display:flex;flex-direction:column;align-items:center}
+.e-fig a{display:block}
+.e-fig img{display:block;width:auto;max-width:100%;margin:0 auto;border:1px solid var(--rule);border-radius:6px}
+.e-fig figcaption{text-align:center}
+.e-read{font-size:1em}
+.e-read li{font-size:1em;line-height:1.55;margin:0 0 .45em}
+.pt{display:inline-block;font-size:.66em;font-weight:700;color:#B45309;background:#FFF4E5;border:1px solid #FCD9A8;border-radius:4px;padding:.05em .45em;vertical-align:.18em;margin-left:.3em;white-space:nowrap}
+.gs{display:inline-block;font-size:.62em;font-weight:600;color:var(--mute);border:1px solid var(--rule);border-radius:4px;padding:.02em .4em;vertical-align:.2em;margin-left:.3em;white-space:nowrap}
+.e-tbl td,.e-tbl th{font-size:.98em;padding:.42em .5em;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;line-height:1.45}
+.e-tbl th{color:var(--mute);font-weight:600;font-size:.82em;border-bottom:2px solid var(--ink)}
+.e-tbl tr:last-child td{border-bottom:0}
+.e-fx{font-size:1.3em;text-align:center;background:var(--soft);border-radius:8px;padding:.45em .8em;margin:0 0 .6em;line-height:1.55}
+.e-say{font-size:1.02em;line-height:1.65}
+.e-legend{display:grid;grid-template-columns:auto 1fr;gap:.55em 1em;align-items:baseline;font-size:1.02em;line-height:1.5}
+.e-legend .k{font-weight:700;white-space:nowrap}
+.e-legend .k.x{color:var(--F)}.e-legend .k.o{color:var(--T)}
+.e-links{display:flex;flex-wrap:wrap;gap:.5em .8em;margin-top:.2em}
+.e-links a{font-size:.85em;font-weight:600;text-decoration:none;border:1px solid #DDD5FF;background:#F3F0FF;border-radius:8px;padding:.3em .7em}
+.slide.prof .pt{font-size:.5em}
+.ss{display:inline-flex;flex-direction:column;vertical-align:.42em;line-height:1;margin-left:.04em}
+.ss sup,.ss sub{font-size:.62em;line-height:1.15;vertical-align:baseline;position:static}
+.e-fig figcaption{font-size:.78em}
+.quiz ol.ch{list-style:none;padding-left:.2em}
+.quiz ol.ch li{padding-left:1.6em;text-indent:-1.6em}
+.e-figrow{display:flex;gap:28px;justify-content:center;align-items:flex-start}
+.e-figrow .e-fig{min-width:0}
+.e-svg{overflow:visible}
+</style>
+
+<!-- ===================== 표지 ===================== -->
+<section class="slide cover" data-name="표지">
+  <div class="how">넘기기 <span class="k">←</span><span class="k">→</span> · <span class="k">Space</span> 다음 장 · 화면 클릭 (왼쪽 3분의 1은 이전) · <span class="k">M</span> 목차</div>
+  <div class="big" aria-hidden="true">P·5</div>
+  <div class="course">인공지능 · 기말 범위 5장 · 쉬운 슬라이드</div>
+  <h1>합성곱 신경망 CNN</h1>
+  <div class="meta"><span>교안 Convolutional Neural Networks 1–39쪽</span><span>2026.11.23 (월) 게시</span><span>강은송 교수님</span></div>
+</section>
+
+<section class="slide" data-name="시작">
+  <div class="step">시작</div>
+  <h2>이 교안에서 배우는 것</h2>
+  <div class="body">
+    <ol class="e-list">
+      <li>이미지가 숫자 배열(흑백 1장, 컬러 3채널)이라는 것, 완전연결 계층이 이미지의 공간 구조를 잃는 이유</li>
+      <li>합성곱: 필터가 입력 위를 움직이며 출력 칸을 하나씩 채우는 방법, 필터와 편향</li>
+      <li>패딩과 스트라이드가 필터의 움직임과 출력 크기를 어떻게 바꾸는지</li>
+      <li>여러 채널의 합성곱, 필터 개수와 출력 채널, 풀링</li>
+      <li>층이 깊어질수록 바뀌는 특징, 대표 CNN 네 가지(LeNet · AlexNet · VGGNet · ResNet)</li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide" data-name="시작">
+  <div class="step">시작</div>
+  <h2>이 슬라이드 읽는 법</h2>
+  <div class="body">
+    <p class="lead" style="margin-bottom:.8em">개념마다 <b>무엇인가 → 왜 필요한가 → 교안 그림 → 꼭 기억할 문장 → 반대로 바꾸면 틀리는 문장</b> 순서로 넘어갑니다.</p>
+    <div class="e-legend">
+      <span class="k x">✗ 빨간 줄</span><span>시험 보기처럼 말을 반대로 바꾼 <b>틀린 문장</b>입니다.</span>
+      <span class="k o">✓ 초록 줄</span><span>그 문장을 바르게 고친 것입니다.</span>
+      <span class="k"><span class="pt" style="margin:0">교수님 언급</span></span><span>수업 기록에 남은 교수님 말씀입니다. 이 교안에 대한 말씀은 아직 기록에 없습니다.</span>
+      <span class="k"><span class="gs" style="margin:0">보충</span></span><span>교안에 없는 설명을 덧붙인 것입니다.</span>
+    </div>
+    <p style="font-size:.85em;margin:.9em 0 .3em">보라 테두리 그림은 이 슬라이드에서 새로 그린 <b>움직임 그림</b>입니다. 오른쪽 위 <b>PDF</b> 버튼은 지금 장의 교안 쪽을 엽니다.</p>
+    <div class="e-links"><a href="cnn-slides.pdf" target="_blank" rel="noopener">교안 PDF</a><a href="cnn.html">자세한 정리 슬라이드 (계산 단계 포함)</a></div>
+  </div>
+</section>
+
+<!-- ===================== Part 1 ===================== -->
+<section class="slide divider" data-name="Part 1" data-doc="cn" data-pg="1–10">
+  <div class="part">Part 1 · 교안 1–10쪽</div>
+  <h1>이미지와 CNN의 큰 그림</h1>
+  <div class="road"><span><b>01</b> 컴퓨터 비전의 과제</span><span><b>02</b> 인식이 어려운 이유</span><span><b>03</b> 흑백 · 컬러 · 채널</span><span><b>04</b> CNN의 구조</span><span><b>05</b> 완전연결 계층의 한계</span></div>
+</section>
+
+<!-- 01 -->
+<section class="slide" data-sec="01" data-name="컴퓨터 비전의 과제" data-doc="cn" data-pg="1">
+  <div class="step">무엇인가 ①</div>
+  <h2>이미지 분류: 무엇이 있는지 답합니다 <span class="exam-mark" data-sec="s01"></span></h2>
+  <div class="body">
+    <p class="lead"><b>컴퓨터 비전</b><span class="en">computer vision</span>은 컴퓨터가 이미지와 영상을 보고 그 내용을 알아내게 하는 분야입니다 <span class="gs">보충</span>. 교안 1–3쪽은 대표 과제를 그림으로 보여 줍니다.</p>
+    <figure class="e-fig" style="margin-bottom:.5em"><a href="cnn-img/p01-image-classification.png" target="_blank" rel="noopener"><img src="cnn-img/p01-image-classification.png" alt="고양이와 개 사진과 분류 결과 Cat, Dog" style="max-height:230px"></a></figure>
+    <p class="e-say" style="margin:0"><b>이미지 분류</b><span class="en">Image classification</span>: 사진 전체를 보고 Cat ✓, Dog ✓처럼 <mark>무엇이 있는지(클래스)</mark>만 답합니다. 어디에 있는지는 답하지 않습니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="01" data-name="컴퓨터 비전의 과제" data-doc="cn" data-pg="2">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>객체 검출은 상자, 이미지 분할은 픽셀</h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.55em"><a href="cnn-img/p02-detection-segmentation.png" target="_blank" rel="noopener"><img src="cnn-img/p02-detection-segmentation.png" alt="왼쪽 바운딩 박스로 검출, 오른쪽 픽셀 단위로 칠한 분할" style="max-height:255px"></a></figure>
+    <ul class="e-read">
+      <li><b>왼쪽 · 객체 검출</b><span class="en">Object detection</span>: 물체가 무엇인지와 어디 있는지를 <mark>바운딩 박스</mark>(사각형)로 찾습니다.</li>
+      <li><b>오른쪽 · 이미지 분할</b><span class="en">Image segmentation</span>: <mark>픽셀마다</mark> 클래스 라벨을 붙여 이미지를 영역으로 나눕니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="01" data-name="컴퓨터 비전의 과제" data-doc="cn" data-pg="3">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>캡셔닝과 이미지 생성은 방향이 반대입니다</h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.35em"><a href="cnn-img/p03-image-captioning.png" target="_blank" rel="noopener"><img src="cnn-img/p03-image-captioning.png" alt="사진에서 모델을 거쳐 문장이 나오는 이미지 캡셔닝" style="max-height:120px"></a></figure>
+    <figure class="e-fig" style="margin-bottom:.45em"><a href="cnn-img/p03-text-to-image.png" target="_blank" rel="noopener"><img src="cnn-img/p03-text-to-image.png" alt="문장에서 모델을 거쳐 사진이 나오는 이미지 생성" style="max-height:120px"></a></figure>
+    <ul class="e-read" style="font-size:.95em">
+      <li><b>위 · 이미지 캡셔닝</b><span class="en">Image captioning</span>: 사진 → <b>문장</b>. 모델 안 앞부분이 <mark>CNN Encoder</mark>입니다.</li>
+      <li><b>아래 · 텍스트로 이미지 생성</b><span class="en">Text to image</span>: 문장 → <b>사진</b>.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="01" data-name="컴퓨터 비전의 과제" data-doc="cn" data-pg="1–3">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>01 · 과제 구분</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>분류 = 무엇이. 검출 = 무엇이 + 어디에(바운딩 박스). 분할 = 픽셀마다 클래스.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">객체 검출은 픽셀마다 클래스 라벨을 붙여 이미지를 영역으로 나눈다.</span><span class="o">그것은 이미지 분할입니다. 검출은 바운딩 박스로 위치를 찾습니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="slide" data-sec="02" data-name="이미지 인식이 어려운 이유" data-doc="cn" data-pg="4–5">
+  <div class="step">무엇인가</div>
+  <h2>같은 고양이도 조건에 따라 숫자가 다릅니다 <span class="exam-mark" data-sec="s02"></span></h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.55em"><a href="cnn-img/p05-recognition-challenges.png" target="_blank" rel="noopener"><img src="cnn-img/p05-recognition-challenges.png" alt="여러 조건에서 찍은 고양이 사진 7장" style="max-height:255px"></a></figure>
+    <p class="e-say" style="margin:0">사람에게는 일곱 장 모두 고양이지만, 컴퓨터가 받는 것은 <mark>숫자 배열</mark>(→ 03)입니다. 찍는 조건이 바뀌면 숫자가 크게 달라져서, 픽셀값마다 규칙을 정해서는 인식하기 어렵습니다 <span class="gs">보충</span>.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="02" data-name="이미지 인식이 어려운 이유" data-doc="cn" data-pg="4">
+  <div class="step">무엇인가 — 교안 4쪽 목록</div>
+  <h2>어려움 일곱 가지</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:.94em">
+      <tr><th style="width:42%">교안 항목</th><th>뜻 <span class="gs">보충</span></th></tr>
+      <tr><td><b>시점 변화</b> <span class="en">Viewpoint variation</span></td><td>보는 방향이 바뀌면 모양이 달라 보임</td></tr>
+      <tr><td><b>조명</b> <span class="en">Illumination</span></td><td>빛의 밝기·방향에 따라 픽셀값이 바뀜</td></tr>
+      <tr><td><b>배경 혼잡</b> <span class="en">Background clutter</span></td><td>대상이 배경과 비슷해 섞여 보임</td></tr>
+      <tr><td><b>가려짐</b> <span class="en">Occlusion</span></td><td>대상의 일부만 보임</td></tr>
+      <tr><td><b>변형</b> <span class="en">Deformation</span></td><td>대상 자체의 자세·모양이 바뀜</td></tr>
+      <tr><td><b>클래스 내 다양성</b> <span class="en">Intraclass variation</span></td><td>같은 클래스 안에서도 생김새가 다양함</td></tr>
+      <tr><td><b>맥락</b> <span class="en">Context</span></td><td>주변 맥락을 봐야 알 수 있음</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-sec="02" data-name="이미지 인식이 어려운 이유" data-doc="cn" data-pg="4">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>02 · 비슷한 짝을 바꾸면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">가려짐(Occlusion)은 대상이 다 보이지만 배경과 섞여 구분이 어려운 것이다.</span><span class="o">그것은 배경 혼잡입니다. 가려짐은 다른 물체에 가려 일부만 보이는 것입니다.</span></li>
+      <li><span class="x">변형(Deformation)은 보는 사람의 위치가 바뀌어 모양이 달라 보이는 것이다.</span><span class="o">그것은 시점 변화입니다. 변형은 대상 자체의 자세가 바뀌는 것입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="slide" data-sec="03" data-name="흑백 · 컬러 · 채널" data-doc="cn" data-pg="6">
+  <div class="step">무엇인가 ① · 교안 그림</div>
+  <h2>흑백 이미지 = 숫자 한 장 <span class="exam-mark" data-sec="s03"></span></h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.55em"><a href="cnn-img/p06-grayscale-pixels.png" target="_blank" rel="noopener"><img src="cnn-img/p06-grayscale-pixels.png" alt="흑백 사진 일부를 확대한 픽셀값 배열" style="max-height:250px"></a></figure>
+    <ul class="e-read">
+      <li><b>픽셀</b><span class="en">pixel</span> 하나의 밝기 = 숫자 하나. <mark>0이 검정, 255가 흰색</mark>입니다.</li>
+      <li>숫자들이 가로·세로로 놓인 <b>2차원 배열</b>입니다. 세로 길이가 높이 H, 가로 길이가 너비 W입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="03" data-name="흑백 · 컬러 · 채널" data-doc="cn" data-pg="7">
+  <div class="step">무엇인가 ② · 교안 그림</div>
+  <h2>컬러 이미지 = R · G · B 세 장</h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.55em"><a href="cnn-img/p07-rgb-channels.png" target="_blank" rel="noopener"><img src="cnn-img/p07-rgb-channels.png" alt="컬러 사진을 R, G, B 세 장으로 나눠 겹친 그림" style="max-height:235px"></a></figure>
+    <ul class="e-read">
+      <li>빨강·초록·파랑 세 장을 겹친 것입니다. 이 한 장 한 장을 <b>채널</b><span class="en">channel</span>이라고 부릅니다.</li>
+      <li>그래서 한 픽셀에 숫자가 <mark>3개</mark>입니다. 예: (R, G, B) = (230, 150, 70). 모양은 H × W × 3인 <b>3차원 텐서</b>입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="03" data-name="흑백 · 컬러 · 채널" data-doc="cn" data-pg="7">
+  <div class="step warn2">교안 표기 주의</div>
+  <h2>채널을 적는 자리가 바뀝니다</h2>
+  <div class="body">
+    <p class="lead">흑백은 채널 1장, 컬러는 채널 3장입니다. <b>채널 수 C</b>는 "숫자 배열이 몇 장 겹쳐 있나"입니다.</p>
+    <div class="warn"><div class="h">교안 7쪽 vs 20쪽</div>
+      <p style="margin:0 0 .4em">7쪽은 컬러 이미지를 <b>H × W × 3</b>(채널이 마지막)으로 씁니다.</p>
+      <p style="margin:0">20쪽부터는 <b>(C, H, W)</b> = (채널, 높이, 너비), 채널이 맨 앞입니다. 같은 데이터를 적는 순서만 다릅니다.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="03" data-name="흑백 · 컬러 · 채널" data-doc="cn" data-pg="6–7">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>03 · 이미지 표현</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>흑백 이미지는 픽셀 밝기 0(검정) ~ 255(흰색)의 2차원 배열입니다.</p>
+      <p>컬러 이미지는 R · G · B 세 채널로 이루어진 3차원 텐서입니다.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">흑백 이미지에서 0은 흰색, 255는 검정이다.</span><span class="o">0이 검정, 255가 흰색입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 04 -->
+<section class="slide" data-sec="04" data-name="CNN의 구조" data-doc="cn" data-pg="8">
+  <div class="step">먼저 — 지금까지의 신경망</div>
+  <h2>완전연결 계층 = Affine 계층 <span class="exam-mark" data-sec="s04"></span></h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.6em"><a href="cnn-img/p08-fc-network.png" target="_blank" rel="noopener"><img src="cnn-img/p08-fc-network.png" alt="Affine과 ReLU를 반복하고 마지막에 Softmax로 끝나는 신경망" style="max-height:170px"></a></figure>
+    <p class="lead">지금까지 본 신경망은 각 뉴런이 이웃 층의 <mark>모든 뉴런과 연결</mark>되어 있었습니다. 이것을 <b>완전연결 계층</b><span class="en">fully connected layer, FC</span>이라 하고, <b>Affine 계층</b>이라는 이름으로 구현했습니다.</p>
+    <p class="lead" style="color:var(--mute);font-size:.95em">그림 읽는 법: 입력 "2" → (Affine → ReLU)가 반복 → 마지막 (Affine → Softmax) → 출력.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="04" data-name="CNN의 구조" data-doc="cn" data-pg="9">
+  <div class="step">무엇인가 · 교안 그림</div>
+  <h2>CNN은 회색 계층 두 종류가 새로 들어갑니다</h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.6em"><a href="cnn-img/p09-cnn-network.png" target="_blank" rel="noopener"><img src="cnn-img/p09-cnn-network.png" alt="Conv, ReLU, Pooling이 반복되고 끝에 Affine과 Softmax가 오는 CNN" style="max-height:160px"></a></figure>
+    <ul class="e-read">
+      <li>회색 상자 = 새 계층: <b>합성곱 계층</b><span class="en">Conv</span>과 <b>풀링 계층</b><span class="en">Pooling</span></li>
+      <li>입력 쪽: <mark>Conv → ReLU → Pooling</mark>이 반복됩니다. 풀링은 생략될 수도 있습니다.</li>
+      <li>출력 쪽: 예전처럼 Affine → ReLU, 마지막은 Affine → Softmax입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="04" data-name="CNN의 구조" data-doc="cn" data-pg="8–9">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>04 · CNN의 구조</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>CNN에는 새로운 계층인 합성곱 계층과 풀링 계층이 추가됩니다.</p>
+      <p>출력에 가까운 층은 기존의 Affine(완전연결) 구조를 그대로 씁니다.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">CNN은 완전연결(Affine) 계층을 전혀 쓰지 않는다.</span><span class="o">출력 쪽에는 Affine → Softmax가 그대로 있습니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 05 -->
+<section class="slide" data-sec="05" data-name="완전연결 계층의 한계" data-doc="cn" data-pg="10">
+  <div class="step">무엇인가</div>
+  <h2>완전연결 계층은 이미지를 한 줄로 폅니다 <span class="exam-mark" data-sec="s05"></span></h2>
+  <div class="body">
+    <p class="lead">이미지는 본래 <b>3차원</b>(높이 × 너비 × 채널)입니다. 완전연결 계층에 넣으려면 먼저 1차원 한 줄로 펴야 합니다. 이것을 <b>평탄화</b><span class="en">flatten</span>라고 합니다.</p>
+    <svg class="e-svg" viewBox="0 0 596 160.0" role="img" aria-label="2×3 배열을 한 줄로 펴면 위아래로 붙어 있던 2와 5가 세 칸 떨어지는 그림" style="height:190px;max-width:100%;width:auto;display:block;margin:0 auto" font-family="IBM Plex Sans KR, system-ui, sans-serif"><text x="78.0" y="14" font-size="18" fill="#1F2333" font-weight="700" text-anchor="middle" dominant-baseline="central">2차원 (2×3)</text><rect x="0" y="32" width="52" height="52" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="26.0" y="59.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="52" y="32" width="52" height="52" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="78.0" y="59.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="104" y="32" width="52" height="52" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="130.0" y="59.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="0" y="84" width="52" height="52" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="26.0" y="111.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">4</text><rect x="52" y="84" width="52" height="52" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="78.0" y="111.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">5</text><rect x="104" y="84" width="52" height="52" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="130.0" y="111.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">6</text><line x1="78.0" y1="69.44" x2="78.0" y2="98.56" stroke="#5B3CF5" stroke-width="3"/><line x1="176" y1="84" x2="256" y2="84" stroke="#6B7185" stroke-width="3"/><path d="M254,77 L266,84 L254,91 Z" fill="#6B7185"/><text x="221" y="64" font-size="16" fill="#6B7185" font-weight="400" text-anchor="middle" dominant-baseline="central">평탄화</text><text x="436" y="14" font-size="18" fill="#1F2333" font-weight="700" text-anchor="middle" dominant-baseline="central">1차원 한 줄 (6칸)</text><rect x="280" y="58.0" width="52" height="52" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="306.0" y="85.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="332" y="58.0" width="52" height="52" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="358.0" y="85.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="384" y="58.0" width="52" height="52" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="410.0" y="85.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="436" y="58.0" width="52" height="52" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="462.0" y="85.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">4</text><rect x="488" y="58.0" width="52" height="52" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="514.0" y="85.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">5</text><rect x="540" y="58.0" width="52" height="52" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="566.0" y="85.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">6</text><path d="M358.0,118.0 L358.0,126.0 L514.0,126.0 L514.0,118.0" fill="none" stroke="#C2410C" stroke-width="2.5"/><text x="436" y="144.0" font-size="16" fill="#C2410C" font-weight="700" text-anchor="middle" dominant-baseline="central">위아래 이웃이던 2와 5가 세 칸 떨어짐</text></svg>
+    <p class="lead" style="margin-top:.5em">펴고 나면 어느 값이 어느 값의 위·아래 이웃이었는지 알 수 없습니다. 교안: 완전연결 계층은 <mark>데이터의 공간 구조를 무시</mark>합니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="05" data-name="완전연결 계층의 한계" data-doc="cn" data-pg="10">
+  <div class="step">무엇을 잃나 — 교안 10쪽</div>
+  <h2>평탄화하면 잃는 공간 정보 세 가지</h2>
+  <div class="body">
+    <table class="e-tbl">
+      <tr><th style="width:36%">교안 항목</th><th>뜻</th></tr>
+      <tr><td><b>국소 근접성</b><br><span class="en" style="margin:0">Local proximity</span></td><td>가까운 픽셀끼리 값이 비슷합니다.</td></tr>
+      <tr><td><b>채널 간 상관</b><br><span class="en" style="margin:0">Cross-channel correlations</span></td><td>R · G · B 채널이 서로 강하게 관련됩니다.</td></tr>
+      <tr><td><b>공간적 국소성</b><br><span class="en" style="margin:0">Spatial locality</span></td><td>에지·질감 같은 무늬는 이웃 픽셀들에 걸쳐 이어져 있습니다.</td></tr>
+    </table>
+    <p class="small" style="margin:.6em 0 0">한글 이름은 정리 슬라이드에서 붙인 번역입니다. 교안은 영어만 씁니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="05" data-name="완전연결 계층의 한계" data-doc="cn" data-pg="10">
+  <div class="step">그래서 합성곱 계층</div>
+  <h2>합성곱 계층은 3차원 그대로 받고 넘깁니다</h2>
+  <div class="body">
+    <p class="lead">합성곱 계층은 이미지를 <mark>3차원 데이터로 받고</mark>, 다음 층에도 <mark>같은 3차원 구조로 넘깁니다</mark>.</p>
+    <p class="lead">그래서 입력의 공간 구조(가로·세로 이웃 관계)를 <b>보존</b>합니다.</p>
+    <p class="lead">이것이 Part 2에서 배우는 합성곱이 필요한 이유입니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="05" data-name="완전연결 계층의 한계" data-doc="cn" data-pg="10">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>05 · 완전연결 vs 합성곱</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>완전연결 계층은 이미지를 1차원으로 평탄화해야 해서 공간 구조를 무시합니다.</p>
+      <p>합성곱 계층은 3차원으로 받아 3차원으로 넘겨 공간 구조를 보존합니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="05" data-name="완전연결 계층의 한계" data-doc="cn" data-pg="10">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>05 · 이렇게 나오면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">완전연결 계층은 이미지의 공간 구조를 보존한다.</span><span class="o">무시합니다. 보존하는 것은 합성곱 계층입니다.</span></li>
+      <li><span class="x">합성곱 계층은 입력을 1차원으로 평탄화해서 받는다.</span><span class="o">3차원 그대로 받고, 3차원으로 넘깁니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== Part 2 ===================== -->
+<section class="slide divider" data-name="Part 2" data-doc="cn" data-pg="11–17">
+  <div class="part">Part 2 · 교안 11–17쪽</div>
+  <h1>합성곱 — 필터가 움직이며 채운다</h1>
+  <div class="road"><span><b>06</b> 합성곱 연산</span><span><b>07</b> 필터와 편향</span><span><b>08</b> 패딩</span><span><b>09</b> 스트라이드</span><span><b>10</b> 출력 크기</span></div>
+</section>
+
+<!-- 06 -->
+<section class="slide" data-sec="06" data-name="합성곱 연산" data-doc="cn" data-pg="11">
+  <div class="step">무엇인가 ① · 교안 그림</div>
+  <h2>입력 ⊛ 필터 → 출력 <span class="exam-mark" data-sec="s06"></span></h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.55em"><a href="cnn-img/p11-conv-example.png" target="_blank" rel="noopener"><img src="cnn-img/p11-conv-example.png" alt="4×4 입력과 3×3 필터를 합성곱해 2×2 출력" style="max-height:200px"></a></figure>
+    <ul class="e-read">
+      <li>왼쪽 4×4 = 입력, 가운데 3×3 = <b>필터</b><span class="en">filter</span>, 오른쪽 2×2 = 출력. 필터는 <b>커널</b><span class="en">kernel</span>이라고도 부릅니다.</li>
+      <li>⊛ 는 합성곱 연산 기호입니다. 합성곱 계층의 입력·출력 데이터를 <mark>특징 맵</mark><span class="en">feature map</span>이라고 부릅니다(입력 특징 맵, 출력 특징 맵).</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="06" data-name="합성곱 연산" data-doc="cn" data-pg="12">
+  <div class="step">무엇인가 ② — 출력 한 칸</div>
+  <h2>같은 자리끼리 곱해 모두 더하면 한 칸</h2>
+  <div class="body">
+    <p class="lead">필터와 같은 크기의 <b>창</b><span class="en">window</span>을 입력 위에 겹칩니다.</p>
+    <svg class="e-svg" viewBox="0 0 738 178" role="img" aria-label="입력의 3×3 창과 필터를 같은 자리끼리 곱한 뒤 9개를 더해 15가 되는 그림" style="height:205px;max-width:100%;width:auto;display:block;margin:0 auto" font-family="IBM Plex Sans KR, system-ui, sans-serif"><text x="69.0" y="16" font-size="18" fill="#5B3CF5" font-weight="700" text-anchor="middle" dominant-baseline="central">입력의 창 (3×3)</text><rect x="0" y="34" width="46" height="46" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="23.0" y="58.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="46" y="34" width="46" height="46" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="69.0" y="58.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="92" y="34" width="46" height="46" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="115.0" y="58.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="0" y="80" width="46" height="46" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="23.0" y="104.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="46" y="80" width="46" height="46" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="69.0" y="104.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="92" y="80" width="46" height="46" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="115.0" y="104.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="0" y="126" width="46" height="46" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="23.0" y="150.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="46" y="126" width="46" height="46" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="69.0" y="150.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="92" y="126" width="46" height="46" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="115.0" y="150.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="0" y="34" width="138" height="138" fill="none" stroke="#5B3CF5" stroke-width="4.5" rx="3"/><text x="176" y="103.0" font-size="34" fill="#6B7185" font-weight="700" text-anchor="middle" dominant-baseline="central">×</text><text x="273.0" y="16" font-size="18" fill="#1F2333" font-weight="700" text-anchor="middle" dominant-baseline="central">필터 (3×3)</text><rect x="204" y="34" width="46" height="46" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="227.0" y="58.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="250" y="34" width="46" height="46" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="273.0" y="58.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="296" y="34" width="46" height="46" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="319.0" y="58.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="204" y="80" width="46" height="46" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="227.0" y="104.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="250" y="80" width="46" height="46" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="273.0" y="104.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="296" y="80" width="46" height="46" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="319.0" y="104.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="204" y="126" width="46" height="46" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="227.0" y="150.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="250" y="126" width="46" height="46" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="273.0" y="150.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="296" y="126" width="46" height="46" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="319.0" y="150.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><text x="380" y="103.0" font-size="34" fill="#6B7185" font-weight="700" text-anchor="middle" dominant-baseline="central">=</text><text x="477.0" y="16" font-size="18" fill="#1F2333" font-weight="700" text-anchor="middle" dominant-baseline="central">같은 자리끼리 곱한 값</text><rect x="408" y="34" width="46" height="46" fill="#F1F2F6" stroke="#B8BECD" stroke-width="1.2"/><text x="431.0" y="58.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="454" y="34" width="46" height="46" fill="#F1F2F6" stroke="#B8BECD" stroke-width="1.2"/><text x="477.0" y="58.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="500" y="34" width="46" height="46" fill="#F1F2F6" stroke="#B8BECD" stroke-width="1.2"/><text x="523.0" y="58.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="408" y="80" width="46" height="46" fill="#F1F2F6" stroke="#B8BECD" stroke-width="1.2"/><text x="431.0" y="104.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="454" y="80" width="46" height="46" fill="#F1F2F6" stroke="#B8BECD" stroke-width="1.2"/><text x="477.0" y="104.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="500" y="80" width="46" height="46" fill="#F1F2F6" stroke="#B8BECD" stroke-width="1.2"/><text x="523.0" y="104.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">4</text><rect x="408" y="126" width="46" height="46" fill="#F1F2F6" stroke="#B8BECD" stroke-width="1.2"/><text x="431.0" y="150.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="454" y="126" width="46" height="46" fill="#F1F2F6" stroke="#B8BECD" stroke-width="1.2"/><text x="477.0" y="150.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="500" y="126" width="46" height="46" fill="#F1F2F6" stroke="#B8BECD" stroke-width="1.2"/><text x="523.0" y="150.0" font-size="22" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><line x1="566" y1="103.0" x2="616" y2="103.0" stroke="#6B7185" stroke-width="3"/><path d="M614,96.0 L626,103.0 L614,110.0 Z" fill="#6B7185"/><text x="684" y="16" font-size="18" fill="#1F2333" font-weight="700" text-anchor="middle" dominant-baseline="central">9개를 모두 더함</text><rect x="638" y="80" width="92" height="46" fill="#E7E1FF" stroke="#5B3CF5" stroke-width="4"/><text x="684" y="104.0" font-size="26" fill="#1F2333" font-weight="700" text-anchor="middle" dominant-baseline="central">15</text><text x="684" y="161.0" font-size="16" fill="#6B7185" font-weight="400" text-anchor="middle" dominant-baseline="central">출력 한 칸</text></svg>
+    <p class="lead" style="margin-top:.55em">창 안 9칸과 필터 9칸을 <mark>같은 자리끼리 곱한 뒤 모두 더한 값 하나</mark>가 출력 한 칸입니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="06" data-name="합성곱 연산" data-doc="cn" data-pg="12–13">
+  <div class="step">무엇이 어떻게 움직이나</div>
+  <h2>창이 한 칸씩 옮겨 가며 출력을 채웁니다</h2>
+  <div class="body">
+    <svg class="e-svg" viewBox="0 0 854 332" role="img" aria-label="합성곱 창이 왼쪽 위에서 오른쪽, 아래 줄 순서로 움직이며 출력 칸을 하나씩 채우는 그림" style="height:330px;max-width:100%;width:auto;display:block;margin:0 auto" font-family="IBM Plex Sans KR, system-ui, sans-serif"><text x="80" y="14" font-size="18" fill="#5B3CF5" font-weight="700" text-anchor="middle" dominant-baseline="central">① 왼쪽 위에서 출발</text><rect x="0" y="34" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="20.0" y="55.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="40" y="34" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="60.0" y="55.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="80" y="34" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="100.0" y="55.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="120" y="34" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="140.0" y="55.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="0" y="74" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="20.0" y="95.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="40" y="74" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="60.0" y="95.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="80" y="74" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="100.0" y="95.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="120" y="74" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="140.0" y="95.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="0" y="114" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="20.0" y="135.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="40" y="114" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="60.0" y="135.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="80" y="114" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="100.0" y="135.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="120" y="114" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="140.0" y="135.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="0" y="154" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="20.0" y="175.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="40" y="154" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="60.0" y="175.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="80" y="154" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="100.0" y="175.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="120" y="154" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="140.0" y="175.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="0" y="34" width="120" height="120" fill="none" stroke="#5B3CF5" stroke-width="4.5" rx="3"/><line x1="80" y1="202" x2="80" y2="228" stroke="#6B7185" stroke-width="3"/><path d="M73,226 L80,238 L87,226 Z" fill="#6B7185"/><rect x="40" y="246" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="60.0" y="267.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">15</text><rect x="80" y="246" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="40" y="286" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="80" y="286" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="40" y="246" width="40" height="40" fill="none" stroke="#5B3CF5" stroke-width="4.5" rx="3"/><line x1="195" y1="34" x2="195" y2="326" stroke="#B8BECD" stroke-width="1.5" stroke-dasharray="5 5"/><text x="310" y="14" font-size="18" fill="#5B3CF5" font-weight="700" text-anchor="middle" dominant-baseline="central">② 오른쪽으로 한 칸</text><rect x="230" y="34" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="250.0" y="55.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="270" y="34" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="290.0" y="55.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="310" y="34" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="330.0" y="55.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="350" y="34" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="370.0" y="55.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="230" y="74" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="250.0" y="95.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="270" y="74" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="290.0" y="95.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="310" y="74" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="330.0" y="95.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="350" y="74" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="370.0" y="95.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="230" y="114" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="250.0" y="135.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="270" y="114" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="290.0" y="135.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="310" y="114" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="330.0" y="135.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="350" y="114" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="370.0" y="135.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="230" y="154" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="250.0" y="175.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="270" y="154" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="290.0" y="175.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="310" y="154" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="330.0" y="175.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="350" y="154" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="370.0" y="175.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="270" y="34" width="120" height="120" fill="none" stroke="#5B3CF5" stroke-width="4.5" rx="3"/><line x1="310" y1="202" x2="310" y2="228" stroke="#6B7185" stroke-width="3"/><path d="M303,226 L310,238 L317,226 Z" fill="#6B7185"/><rect x="270" y="246" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="290.0" y="267.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">15</text><rect x="310" y="246" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="330.0" y="267.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">16</text><rect x="270" y="286" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="310" y="286" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="310" y="246" width="40" height="40" fill="none" stroke="#5B3CF5" stroke-width="4.5" rx="3"/><line x1="425" y1="34" x2="425" y2="326" stroke="#B8BECD" stroke-width="1.5" stroke-dasharray="5 5"/><text x="540" y="14" font-size="18" fill="#5B3CF5" font-weight="700" text-anchor="middle" dominant-baseline="central">③ 한 줄 아래, 왼쪽 끝</text><rect x="460" y="34" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="480.0" y="55.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="500" y="34" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="520.0" y="55.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="540" y="34" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="560.0" y="55.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="580" y="34" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="600.0" y="55.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="460" y="74" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="480.0" y="95.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="500" y="74" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="520.0" y="95.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="540" y="74" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="560.0" y="95.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="580" y="74" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="600.0" y="95.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="460" y="114" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="480.0" y="135.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="500" y="114" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="520.0" y="135.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="540" y="114" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="560.0" y="135.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="580" y="114" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="600.0" y="135.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="460" y="154" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="480.0" y="175.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="500" y="154" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="520.0" y="175.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="540" y="154" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="560.0" y="175.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="580" y="154" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="600.0" y="175.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="460" y="74" width="120" height="120" fill="none" stroke="#5B3CF5" stroke-width="4.5" rx="3"/><line x1="540" y1="202" x2="540" y2="228" stroke="#6B7185" stroke-width="3"/><path d="M533,226 L540,238 L547,226 Z" fill="#6B7185"/><rect x="500" y="246" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="520.0" y="267.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">15</text><rect x="540" y="246" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="560.0" y="267.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">16</text><rect x="500" y="286" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="520.0" y="307.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">6</text><rect x="540" y="286" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="500" y="286" width="40" height="40" fill="none" stroke="#5B3CF5" stroke-width="4.5" rx="3"/><line x1="655" y1="34" x2="655" y2="326" stroke="#B8BECD" stroke-width="1.5" stroke-dasharray="5 5"/><text x="770" y="14" font-size="18" fill="#5B3CF5" font-weight="700" text-anchor="middle" dominant-baseline="central">④ 오른쪽으로 한 칸</text><rect x="690" y="34" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="710.0" y="55.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="730" y="34" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="750.0" y="55.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="770" y="34" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="790.0" y="55.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="810" y="34" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="830.0" y="55.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="690" y="74" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="710.0" y="95.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="730" y="74" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="750.0" y="95.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="770" y="74" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="790.0" y="95.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="810" y="74" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="830.0" y="95.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="690" y="114" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="710.0" y="135.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="730" y="114" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="750.0" y="135.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="770" y="114" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="790.0" y="135.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="810" y="114" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="830.0" y="135.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="690" y="154" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="710.0" y="175.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="730" y="154" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="750.0" y="175.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="770" y="154" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="790.0" y="175.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="810" y="154" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="830.0" y="175.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="730" y="74" width="120" height="120" fill="none" stroke="#5B3CF5" stroke-width="4.5" rx="3"/><line x1="770" y1="202" x2="770" y2="228" stroke="#6B7185" stroke-width="3"/><path d="M763,226 L770,238 L777,226 Z" fill="#6B7185"/><rect x="730" y="246" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="750.0" y="267.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">15</text><rect x="770" y="246" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="790.0" y="267.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">16</text><rect x="730" y="286" width="40" height="40" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="750.0" y="307.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">6</text><rect x="770" y="286" width="40" height="40" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="790.0" y="307.0" font-size="19" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">15</text><rect x="770" y="286" width="40" height="40" fill="none" stroke="#5B3CF5" stroke-width="4.5" rx="3"/></svg>
+    <ul class="e-read" style="font-size:.95em;margin-top:.6em">
+      <li>움직이는 것은 <b>창(필터)</b>입니다. 입력과 필터 값은 그대로입니다.</li>
+      <li>순서: <mark>왼쪽 → 오른쪽</mark>, 끝에 닿으면 <mark>한 줄 아래</mark> 왼쪽 끝부터.</li>
+      <li>창이 놓이는 자리 하나 = 출력 한 칸. 4×4 위의 3×3 창은 가로 2곳 × 세로 2곳이라 출력 2×2입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="06" data-name="합성곱 연산" data-doc="cn" data-pg="12–13">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>교안 12–13쪽: 같은 움직임을 네 단계로</h2>
+  <div class="body">
+    <div class="e-figrow" style="margin-bottom:.55em">
+      <figure class="e-fig"><a href="cnn-img/p12-conv-steps-1-2.png" target="_blank" rel="noopener"><img src="cnn-img/p12-conv-steps-1-2.png" alt="합성곱 1단계와 2단계" style="max-height:300px"></a></figure>
+      <figure class="e-fig"><a href="cnn-img/p13-conv-steps-3-4.png" target="_blank" rel="noopener"><img src="cnn-img/p13-conv-steps-3-4.png" alt="합성곱 3단계와 4단계" style="max-height:300px"></a></figure>
+    </div>
+    <ul class="e-read" style="font-size:.95em">
+      <li>회색 칸 = 지금 창이 놓인 자리, 출력의 회색 칸 = 지금 채우는 칸입니다.</li>
+      <li>왼쪽 그림이 1·2단계(15, 16), 오른쪽 그림이 3·4단계(6, 15)입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="06" data-name="합성곱 연산" data-doc="cn" data-pg="11–13">
+  <div class="step">왜 필요한가</div>
+  <h2>창은 이웃한 픽셀을 함께 봅니다</h2>
+  <div class="body">
+    <p class="lead">출력 한 칸은 입력의 <b>창 하나</b>, 즉 가로·세로로 이웃한 픽셀 묶음에서 나옵니다. 그래서 05에서 평탄화가 잃었던 <mark>이웃 관계를 그대로 씁니다</mark>.</p>
+    <p class="lead">그리고 <b>같은 필터</b>를 입력의 모든 자리에서 씁니다. 자리마다 필터를 따로 두지 않습니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="06" data-name="합성곱 연산" data-doc="cn" data-pg="11–13">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>06 · 합성곱 연산</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>합성곱은 필터의 창을 입력 위로 옮기며, 창과 필터를 같은 자리끼리 곱해 모두 더합니다.</p>
+      <p>합성곱 계층의 입력·출력 데이터를 특징 맵이라고 부릅니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="06" data-name="합성곱 연산" data-doc="cn" data-pg="11–13">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>06 · 이렇게 나오면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">합성곱의 출력 한 칸은 창과 필터의 행렬 곱이다.</span><span class="o">같은 자리끼리 곱해 모두 더한 값 하나입니다.</span></li>
+      <li><span class="x">4×4 입력에 3×3 필터(패딩 0, 스트라이드 1)를 쓰면 출력은 3×3이다.</span><span class="o">창이 놓이는 자리가 2 × 2이므로 출력은 2×2입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 07 -->
+<section class="slide" data-sec="07" data-name="필터와 편향" data-doc="cn" data-pg="14">
+  <div class="step">무엇인가</div>
+  <h2>필터 = 학습되는 가중치 <span class="exam-mark" data-sec="s07"></span></h2>
+  <div class="body">
+    <p class="lead">CNN에서 필터의 값은 <mark>학습되는 가중치</mark><span class="en">learnable weights</span>입니다. 교안 예의 필터 값은 설명용 예시이고, 실제로는 학습으로 정해집니다 <span class="gs">보충</span>.</p>
+    <p class="lead">필터마다 <b>편향</b><span class="en">bias</span>이 <mark>하나씩</mark> 딸려 있습니다. 편향은 숫자 하나이고, 출력의 모든 칸에 똑같이 더해집니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="07" data-name="필터와 편향" data-doc="cn" data-pg="14">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>편향 3이 네 칸 모두에 더해집니다</h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.55em"><a href="cnn-img/p14-conv-bias.png" target="_blank" rel="noopener"><img src="cnn-img/p14-conv-bias.png" alt="합성곱 결과에 편향 3을 더한 출력" style="max-height:175px"></a></figure>
+    <ul class="e-read">
+      <li>입력 ⊛ 필터 → 합성곱 결과 [15, 16 · 6, 15] (06과 같음)</li>
+      <li>+ Bias <b>3</b> → 출력 [18, 19 · 9, 18]. <mark>네 칸 모두 3씩</mark> 커졌습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="07" data-name="필터와 편향" data-doc="cn" data-pg="14">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>07 · 필터와 편향</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>필터는 학습되는 가중치이고, 필터마다 편향이 하나 있습니다.</p>
+      <p>편향은 합성곱 결과의 모든 칸에 같은 값으로 더해집니다.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">필터 값은 사람이 정해 두고 학습 중에 바뀌지 않는다.</span><span class="o">필터는 학습되는 가중치입니다.</span></li>
+      <li><span class="x">편향은 출력 칸마다 서로 다른 값이 더해진다.</span><span class="o">필터 하나당 값 하나를 모든 칸에 똑같이 더합니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 08 -->
+<section class="slide" data-sec="08" data-name="패딩" data-doc="cn" data-pg="15">
+  <div class="step">무엇인가</div>
+  <h2>패딩: 합성곱 전에 입력 둘레를 채웁니다 <span class="exam-mark" data-sec="s08"></span></h2>
+  <div class="body">
+    <p class="lead"><b>패딩</b><span class="en">padding</span>은 합성곱을 하기 <mark>전에</mark> 입력의 테두리 둘레에 여분의 값(<mark>보통 0</mark>)을 덧붙이는 것입니다.</p>
+    <p class="lead" style="margin-bottom:.3em">교안이 든 이유 두 가지:</p>
+    <ol class="steps" style="font-size:1.05em">
+      <li><span>출력 특징 맵의 <b>공간 크기를 유지</b>합니다.</span></li>
+      <li><span>입력 <b>가장자리 근처의 정보 손실</b>을 막습니다.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide" data-sec="08" data-name="패딩" data-doc="cn" data-pg="15">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>패딩 1이면 출력이 입력과 같은 4×4</h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.55em"><a href="cnn-img/p15-padding.png" target="_blank" rel="noopener"><img src="cnn-img/p15-padding.png" alt="점선 테두리 패딩을 두른 4×4 입력, 3×3 필터, 4×4 출력" style="max-height:255px"></a></figure>
+    <ul class="e-read">
+      <li>4×4 입력 둘레의 <b>점선 빈칸</b>이 패딩(값 0)입니다. "padding: 1"은 한 칸 폭이라는 뜻입니다.</li>
+      <li>같은 필터인데 출력이 (4, 4)입니다. 패딩이 없을 때는 (2, 2)였습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="08" data-name="패딩" data-doc="cn" data-pg="15">
+  <div class="step">무엇이 어떻게 움직이나 — 한 줄만 보기</div>
+  <h2>패딩을 두르면 창이 놓일 자리가 늘어납니다</h2>
+  <div class="body">
+    <svg class="e-svg" viewBox="0 0 660 180" role="img" aria-label="한 줄로 본 패딩: 패딩이 없으면 창이 2곳, 패딩 1이면 4곳에 놓인다" style="height:250px;max-width:100%;width:auto;display:block;margin:0 auto" font-family="IBM Plex Sans KR, system-ui, sans-serif"><text x="0" y="14" font-size="19" fill="#5B3CF5" font-weight="700" text-anchor="start" dominant-baseline="central">패딩 없음 → 자리 2곳</text><rect x="0" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="22.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="44" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="66.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="88" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="110.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="132" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="154.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">4</text><rect x="3" y="88" width="126" height="15" rx="7" fill="#5B3CF5" opacity="1"/><text x="190" y="96" font-size="15" fill="#6B7185" font-weight="400" text-anchor="start" dominant-baseline="central">자리 1</text><rect x="47" y="110" width="126" height="15" rx="7" fill="#5B3CF5" opacity="0.78"/><text x="190" y="118" font-size="15" fill="#6B7185" font-weight="400" text-anchor="start" dominant-baseline="central">자리 2</text><g transform="translate(316,0)"><text x="0" y="14" font-size="19" fill="#5B3CF5" font-weight="700" text-anchor="start" dominant-baseline="central">패딩 1(양 끝에 0) → 자리 4곳</text><rect x="0" y="34" width="44" height="44" fill="#ECEEF3" stroke="#6B7185" stroke-dasharray="4 3"/><text x="22.0" y="57.0" font-size="18" fill="#6B7185" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="44" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="66.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="88" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="110.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="132" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="154.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="176" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="198.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">4</text><rect x="220" y="34" width="44" height="44" fill="#ECEEF3" stroke="#6B7185" stroke-dasharray="4 3"/><text x="242.0" y="57.0" font-size="18" fill="#6B7185" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="3" y="88" width="126" height="15" rx="7" fill="#5B3CF5" opacity="1"/><text x="278" y="96" font-size="15" fill="#6B7185" font-weight="400" text-anchor="start" dominant-baseline="central">자리 1</text><rect x="47" y="110" width="126" height="15" rx="7" fill="#5B3CF5" opacity="0.78"/><text x="278" y="118" font-size="15" fill="#6B7185" font-weight="400" text-anchor="start" dominant-baseline="central">자리 2</text><rect x="91" y="132" width="126" height="15" rx="7" fill="#5B3CF5" opacity="0.78"/><text x="278" y="140" font-size="15" fill="#6B7185" font-weight="400" text-anchor="start" dominant-baseline="central">자리 3</text><rect x="135" y="154" width="126" height="15" rx="7" fill="#5B3CF5" opacity="0.78"/><text x="278" y="162" font-size="15" fill="#6B7185" font-weight="400" text-anchor="start" dominant-baseline="central">자리 4</text></g></svg>
+    <ul class="e-read" style="font-size:.95em;margin-top:.6em">
+      <li>보라 막대 = 3칸 창이 놓이는 자리입니다. 자리 수가 출력 칸 수입니다.</li>
+      <li>패딩이 없으면 1번 칸은 창 <b>하나</b>에만 들어갑니다. 패딩을 두르면 창이 가장자리에도 걸쳐 앉아, 가장자리 값이 <mark>더 많이 쓰입니다</mark>.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="08" data-name="패딩" data-doc="cn" data-pg="15">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>08 · 패딩</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>패딩은 합성곱 전에 입력 둘레에 값(보통 0)을 채우는 것입니다.</p>
+      <p>출력 크기를 유지하고, 가장자리 정보 손실을 막으려고 씁니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="08" data-name="패딩" data-doc="cn" data-pg="15">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>08 · 이렇게 나오면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">패딩은 합성곱을 한 뒤 출력의 둘레에 붙인다.</span><span class="o">합성곱 전에 입력의 둘레에 붙입니다.</span></li>
+      <li><span class="x">패딩을 넣으면 출력 크기가 작아진다.</span><span class="o">창이 놓일 자리가 늘어나 출력은 커지거나 유지됩니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 09 -->
+<section class="slide" data-sec="09" data-name="스트라이드" data-doc="cn" data-pg="16">
+  <div class="step">무엇인가</div>
+  <h2>스트라이드: 창을 옮기는 간격 <span class="exam-mark" data-sec="s09"></span></h2>
+  <div class="body">
+    <p class="lead"><b>스트라이드</b><span class="en">stride</span>는 필터를 적용하는 <mark>위치 사이의 간격</mark>입니다.</p>
+    <p class="lead">06–08은 모두 스트라이드 1, 한 칸씩 옮겼습니다.</p>
+    <p class="lead">스트라이드 2는 창을 <b>두 칸씩</b> 옮깁니다. 가로로도, 줄을 바꿀 때 세로로도 두 칸씩입니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="09" data-name="스트라이드" data-doc="cn" data-pg="16">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>"Stride: 2" — 오른쪽으로 두 칸</h2>
+  <div class="body cols" style="grid-template-columns:auto 1fr;gap:34px;align-items:center">
+    <figure class="e-fig"><a href="cnn-img/p16-stride-2.png" target="_blank" rel="noopener"><img src="cnn-img/p16-stride-2.png" alt="7×7 입력 위에서 창이 두 칸 옮겨 가는 스트라이드 2" style="max-height:420px"></a></figure>
+    <ul class="e-read" style="font-size:1em">
+      <li>입력 7×7, 필터는 06과 같은 3×3, 출력 3×3</li>
+      <li><b>위</b>: 창이 1–3열 → 출력 첫 칸 15</li>
+      <li><b>아래</b>: 곡선 화살표처럼 <mark>두 칸</mark> 옮겨 3–5열 → 두 번째 칸 17</li>
+      <li>나머지 칸은 그림에서 비어 있습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="09" data-name="스트라이드" data-doc="cn" data-pg="16">
+  <div class="step">무엇이 어떻게 움직이나 — 한 줄만 보기</div>
+  <h2>건너뛰면 창이 놓일 자리가 줄어듭니다</h2>
+  <div class="body">
+    <svg class="e-svg" viewBox="0 0 836 202" role="img" aria-label="한 줄로 본 스트라이드: 7칸에서 스트라이드 1이면 창이 5곳, 2이면 3곳에 놓인다" style="height:250px;max-width:100%;width:auto;display:block;margin:0 auto" font-family="IBM Plex Sans KR, system-ui, sans-serif"><text x="0" y="14" font-size="19" fill="#5B3CF5" font-weight="700" text-anchor="start" dominant-baseline="central">스트라이드 1 → 자리 5곳</text><rect x="0" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="22.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="44" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="66.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="88" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="110.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="132" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="154.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">4</text><rect x="176" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="198.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">5</text><rect x="220" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="242.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">6</text><rect x="264" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="286.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">7</text><rect x="3" y="88" width="126" height="15" rx="7" fill="#5B3CF5" opacity="1"/><text x="322" y="96" font-size="15" fill="#6B7185" font-weight="400" text-anchor="start" dominant-baseline="central">자리 1</text><rect x="47" y="110" width="126" height="15" rx="7" fill="#5B3CF5" opacity="0.78"/><text x="322" y="118" font-size="15" fill="#6B7185" font-weight="400" text-anchor="start" dominant-baseline="central">자리 2</text><rect x="91" y="132" width="126" height="15" rx="7" fill="#5B3CF5" opacity="0.78"/><text x="322" y="140" font-size="15" fill="#6B7185" font-weight="400" text-anchor="start" dominant-baseline="central">자리 3</text><rect x="135" y="154" width="126" height="15" rx="7" fill="#5B3CF5" opacity="0.78"/><text x="322" y="162" font-size="15" fill="#6B7185" font-weight="400" text-anchor="start" dominant-baseline="central">자리 4</text><rect x="179" y="176" width="126" height="15" rx="7" fill="#5B3CF5" opacity="0.78"/><text x="322" y="184" font-size="15" fill="#6B7185" font-weight="400" text-anchor="start" dominant-baseline="central">자리 5</text><g transform="translate(448,0)"><text x="0" y="14" font-size="19" fill="#5B3CF5" font-weight="700" text-anchor="start" dominant-baseline="central">스트라이드 2 → 자리 3곳</text><rect x="0" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="22.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="44" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="66.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="88" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="110.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="132" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="154.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">4</text><rect x="176" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="198.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">5</text><rect x="220" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="242.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">6</text><rect x="264" y="34" width="44" height="44" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><text x="286.0" y="57.0" font-size="18" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">7</text><rect x="3" y="88" width="126" height="15" rx="7" fill="#5B3CF5" opacity="1"/><text x="322" y="96" font-size="15" fill="#6B7185" font-weight="400" text-anchor="start" dominant-baseline="central">자리 1</text><rect x="91" y="110" width="126" height="15" rx="7" fill="#5B3CF5" opacity="0.78"/><text x="322" y="118" font-size="15" fill="#6B7185" font-weight="400" text-anchor="start" dominant-baseline="central">자리 2</text><rect x="179" y="132" width="126" height="15" rx="7" fill="#5B3CF5" opacity="0.78"/><text x="322" y="140" font-size="15" fill="#6B7185" font-weight="400" text-anchor="start" dominant-baseline="central">자리 3</text></g></svg>
+    <ul class="e-read" style="font-size:.95em;margin-top:.6em">
+      <li>7칸 위의 3칸 창: 한 칸씩이면 5곳, 두 칸씩이면 1–3, 3–5, 5–7칸 <b>3곳</b>입니다.</li>
+      <li>세로도 같으므로 출력은 5×5 → <mark>3×3</mark>으로 작아집니다. 교안 그림의 출력 3×3과 같습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="09" data-name="스트라이드" data-doc="cn" data-pg="15–16">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>09 · 스트라이드</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>스트라이드는 필터를 적용하는 위치 사이의 간격입니다.</p>
+      <p>스트라이드를 키우면 출력이 작아지고, 패딩을 넣으면 출력이 커집니다.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">스트라이드는 필터의 크기를 뜻한다.</span><span class="o">필터를 적용하는 위치 사이의 간격입니다.</span></li>
+      <li><span class="x">스트라이드를 키우면 출력 크기가 커진다.</span><span class="o">창이 듬성듬성 놓여 출력이 작아집니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-sec="10" data-name="출력 크기" data-doc="cn" data-pg="17">
+  <div class="step">식 하나만</div>
+  <h2>출력 크기 = 창이 놓이는 자리 수 <span class="exam-mark" data-sec="s10"></span></h2>
+  <div class="body">
+    <p class="lead">교안 17쪽은 패딩과 스트라이드를 넣은 출력 크기를 식 하나로 묶습니다(너비 OW도 같은 꼴).</p>
+    <div class="e-fx">OH = <span class="frac"><span>H + 2P − FH</span><span>S</span></span> + 1</div>
+    <p class="lead" style="font-size:1em;margin:0">H = 입력 높이 · FH = 필터 높이 · P = 패딩 · S = 스트라이드 · OH = 출력 높이</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="10" data-name="출력 크기" data-doc="cn" data-pg="17">
+  <div class="step">식을 말로 읽으면 <span class="gs">보충</span></div>
+  <h2>08 · 09의 한 줄 그림을 식으로 쓴 것입니다</h2>
+  <div class="body">
+    <ul class="e-list">
+      <li><b>H + 2P</b>: 패딩까지 넣은 길이입니다. 위아래(양 끝)에 P칸씩 붙으므로 <mark>2P</mark>입니다.</li>
+      <li><b>− FH</b>: 창이 첫 자리에서 움직일 수 있는 거리입니다.</li>
+      <li><b>S로 나눔</b>: S칸씩 옮기므로 옮기는 횟수입니다.</li>
+      <li><b>+ 1</b>: 처음 놓인 자리 한 곳을 더합니다.</li>
+    </ul>
+    <p class="lead" style="margin-top:.4em">그래서 <b>P가 커지면 출력이 커지고, S가 커지면 출력이 작아집니다</b>.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="10" data-name="출력 크기" data-doc="cn" data-pg="17">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>10 · 출력 크기</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>출력 크기는 입력 크기, 필터 크기, 패딩, 스트라이드로 정해집니다.</p>
+      <p>패딩은 양쪽에 붙어 2P로 들어가고, 스트라이드는 나누는 자리(S)에 들어갑니다.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">출력 크기 식에서 스트라이드 S가 커지면 출력 크기도 커진다.</span><span class="o">S는 나누는 자리에 있어 커질수록 출력이 작아집니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="10" data-name="출력 크기" data-doc="cn" data-pg="17">
+  <div class="step more">더 알고 싶으면 · 넘겨도 됩니다</div>
+  <h2>교안 17쪽의 예 두 개를 식에 넣어 보면</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:1em">
+      <tr><th style="width:36%">조건 (필터 3×3)</th><th>식</th><th style="width:16%">출력</th><th style="width:20%">교안 그림</th></tr>
+      <tr><td>입력 4×4, P = 1, S = 1</td><td><span class="frac"><span>4 + 2 − 3</span><span>1</span></span> + 1</td><td><b>4×4</b></td><td>15쪽 패딩</td></tr>
+      <tr><td>입력 7×7, P = 0, S = 2</td><td><span class="frac"><span>7 + 0 − 3</span><span>2</span></span> + 1</td><td><b>3×3</b></td><td>16쪽 스트라이드</td></tr>
+      <tr><td>입력 4×4, P = 0, S = 1</td><td><span class="frac"><span>4 + 0 − 3</span><span>1</span></span> + 1</td><td><b>2×2</b></td><td>11쪽 기본 예</td></tr>
+    </table>
+    <p class="small" style="margin:.6em 0 0">교안은 예만 적고 답은 적지 않았습니다. 더 많은 연습은 <a href="cnn.html#s11">자세한 정리 슬라이드</a>의 섹션 11에 있습니다.</p>
+  </div>
+</section>
+
+<!-- ===================== Part 3 ===================== -->
+<section class="slide divider" data-name="Part 3" data-doc="cn" data-pg="18–24">
+  <div class="part">Part 3 · 교안 18–24쪽</div>
+  <h1>채널과 풀링</h1>
+  <div class="road"><span><b>11</b> 여러 채널의 합성곱</span><span><b>12</b> 블록으로 보기 · 필터 개수</span><span><b>13</b> 풀링</span></div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-sec="11" data-name="여러 채널의 합성곱" data-doc="cn" data-pg="18">
+  <div class="step">무엇인가</div>
+  <h2>채널이 여러 장이면 채널마다 하고 더합니다 <span class="exam-mark" data-sec="s11"></span></h2>
+  <div class="body">
+    <p class="lead">컬러 이미지처럼 입력이 <b>채널 방향</b>으로 여러 장이면(3차원 데이터), 필터도 같은 장 수로 겹쳐 있습니다.</p>
+    <ol class="steps" style="font-size:1.05em">
+      <li><span>채널마다 <b>따로</b> 합성곱을 합니다(06과 같은 계산).</span></li>
+      <li><span>그 결과를 같은 위치끼리 <mark>더해서 출력 1장</mark>을 만듭니다.</span></li>
+    </ol>
+    <p class="lead" style="margin-top:.5em">그래서 <b>입력의 채널 수와 필터의 채널 수는 같아야</b> 합니다(교안 19쪽).</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="11" data-name="여러 채널의 합성곱" data-doc="cn" data-pg="18">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>입력 3장, 필터 3장 → 출력은 1장</h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.55em"><a href="cnn-img/p18-conv-3d.png" target="_blank" rel="noopener"><img src="cnn-img/p18-conv-3d.png" alt="3장 겹친 입력과 3장 겹친 필터를 합성곱해 2×2 출력 1장" style="max-height:245px"></a></figure>
+    <ul class="e-read">
+      <li>입력 4×4가 3장, 필터 3×3이 3장 앞뒤로 겹쳐 있습니다. 뒤의 두 장은 앞 장에 가려 숫자가 일부만 보입니다.</li>
+      <li>출력은 2×2 <mark>한 장</mark>(63, 55 · 18, 51)입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="11" data-name="여러 채널의 합성곱" data-doc="cn" data-pg="19">
+  <div class="step">무엇이 어떻게 움직이나</div>
+  <h2>세 채널의 창이 같은 자리에서 함께 움직입니다</h2>
+  <div class="body cols" style="grid-template-columns:auto 1fr;gap:30px;align-items:center">
+    <div><svg class="e-svg" viewBox="0 0 670 290" role="img" aria-label="세 채널에서 같은 위치의 창을 각자 필터와 계산한 뒤 세 값을 더해 출력 한 칸을 만드는 그림" style="height:320px;max-width:100%;width:auto;display:block;margin:0 auto" font-family="IBM Plex Sans KR, system-ui, sans-serif"><text x="40" y="54" font-size="18" fill="#1F2333" font-weight="700" text-anchor="middle" dominant-baseline="central">채널 1</text><rect x="90" y="10" width="22" height="22" fill="#FDE2E2" stroke="#B8BECD" stroke-width="1.2"/><rect x="112" y="10" width="22" height="22" fill="#FDE2E2" stroke="#B8BECD" stroke-width="1.2"/><rect x="134" y="10" width="22" height="22" fill="#FDE2E2" stroke="#B8BECD" stroke-width="1.2"/><rect x="156" y="10" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="90" y="32" width="22" height="22" fill="#FDE2E2" stroke="#B8BECD" stroke-width="1.2"/><rect x="112" y="32" width="22" height="22" fill="#FDE2E2" stroke="#B8BECD" stroke-width="1.2"/><rect x="134" y="32" width="22" height="22" fill="#FDE2E2" stroke="#B8BECD" stroke-width="1.2"/><rect x="156" y="32" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="90" y="54" width="22" height="22" fill="#FDE2E2" stroke="#B8BECD" stroke-width="1.2"/><rect x="112" y="54" width="22" height="22" fill="#FDE2E2" stroke="#B8BECD" stroke-width="1.2"/><rect x="134" y="54" width="22" height="22" fill="#FDE2E2" stroke="#B8BECD" stroke-width="1.2"/><rect x="156" y="54" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="90" y="76" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="112" y="76" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="134" y="76" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="156" y="76" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="90" y="10" width="66" height="66" fill="none" stroke="#5B3CF5" stroke-width="4.5" rx="3"/><text x="204" y="54" font-size="26" fill="#6B7185" font-weight="400" text-anchor="middle" dominant-baseline="central">⊛</text><rect x="230" y="21.0" width="22" height="22" fill="#FDE2E2" stroke="#B8BECD" stroke-width="1.2"/><rect x="252" y="21.0" width="22" height="22" fill="#FDE2E2" stroke="#B8BECD" stroke-width="1.2"/><rect x="274" y="21.0" width="22" height="22" fill="#FDE2E2" stroke="#B8BECD" stroke-width="1.2"/><rect x="230" y="43.0" width="22" height="22" fill="#FDE2E2" stroke="#B8BECD" stroke-width="1.2"/><rect x="252" y="43.0" width="22" height="22" fill="#FDE2E2" stroke="#B8BECD" stroke-width="1.2"/><rect x="274" y="43.0" width="22" height="22" fill="#FDE2E2" stroke="#B8BECD" stroke-width="1.2"/><rect x="230" y="65.0" width="22" height="22" fill="#FDE2E2" stroke="#B8BECD" stroke-width="1.2"/><rect x="252" y="65.0" width="22" height="22" fill="#FDE2E2" stroke="#B8BECD" stroke-width="1.2"/><rect x="274" y="65.0" width="22" height="22" fill="#FDE2E2" stroke="#B8BECD" stroke-width="1.2"/><line x1="310" y1="54" x2="370" y2="54" stroke="#6B7185" stroke-width="3"/><path d="M368,47 L380,54 L368,61 Z" fill="#6B7185"/><rect x="390" y="34" width="40" height="40" fill="#FDE2E2" stroke="#1F2333" stroke-width="1.6"/><text x="410" y="55" font-size="16" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">값</text><text x="40" y="146" font-size="18" fill="#1F2333" font-weight="700" text-anchor="middle" dominant-baseline="central">채널 2</text><rect x="90" y="102" width="22" height="22" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><rect x="112" y="102" width="22" height="22" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><rect x="134" y="102" width="22" height="22" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><rect x="156" y="102" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="90" y="124" width="22" height="22" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><rect x="112" y="124" width="22" height="22" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><rect x="134" y="124" width="22" height="22" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><rect x="156" y="124" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="90" y="146" width="22" height="22" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><rect x="112" y="146" width="22" height="22" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><rect x="134" y="146" width="22" height="22" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><rect x="156" y="146" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="90" y="168" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="112" y="168" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="134" y="168" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="156" y="168" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="90" y="102" width="66" height="66" fill="none" stroke="#5B3CF5" stroke-width="4.5" rx="3"/><text x="204" y="146" font-size="26" fill="#6B7185" font-weight="400" text-anchor="middle" dominant-baseline="central">⊛</text><rect x="230" y="113.0" width="22" height="22" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><rect x="252" y="113.0" width="22" height="22" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><rect x="274" y="113.0" width="22" height="22" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><rect x="230" y="135.0" width="22" height="22" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><rect x="252" y="135.0" width="22" height="22" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><rect x="274" y="135.0" width="22" height="22" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><rect x="230" y="157.0" width="22" height="22" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><rect x="252" y="157.0" width="22" height="22" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><rect x="274" y="157.0" width="22" height="22" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><line x1="310" y1="146" x2="370" y2="146" stroke="#6B7185" stroke-width="3"/><path d="M368,139 L380,146 L368,153 Z" fill="#6B7185"/><rect x="390" y="126" width="40" height="40" fill="#DDF2EA" stroke="#1F2333" stroke-width="1.6"/><text x="410" y="147" font-size="16" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">값</text><text x="40" y="238" font-size="18" fill="#1F2333" font-weight="700" text-anchor="middle" dominant-baseline="central">채널 3</text><rect x="90" y="194" width="22" height="22" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><rect x="112" y="194" width="22" height="22" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><rect x="134" y="194" width="22" height="22" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><rect x="156" y="194" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="90" y="216" width="22" height="22" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><rect x="112" y="216" width="22" height="22" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><rect x="134" y="216" width="22" height="22" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><rect x="156" y="216" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="90" y="238" width="22" height="22" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><rect x="112" y="238" width="22" height="22" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><rect x="134" y="238" width="22" height="22" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><rect x="156" y="238" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="90" y="260" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="112" y="260" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="134" y="260" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="156" y="260" width="22" height="22" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="90" y="194" width="66" height="66" fill="none" stroke="#5B3CF5" stroke-width="4.5" rx="3"/><text x="204" y="238" font-size="26" fill="#6B7185" font-weight="400" text-anchor="middle" dominant-baseline="central">⊛</text><rect x="230" y="205.0" width="22" height="22" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><rect x="252" y="205.0" width="22" height="22" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><rect x="274" y="205.0" width="22" height="22" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><rect x="230" y="227.0" width="22" height="22" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><rect x="252" y="227.0" width="22" height="22" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><rect x="274" y="227.0" width="22" height="22" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><rect x="230" y="249.0" width="22" height="22" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><rect x="252" y="249.0" width="22" height="22" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><rect x="274" y="249.0" width="22" height="22" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><line x1="310" y1="238" x2="370" y2="238" stroke="#6B7185" stroke-width="3"/><path d="M368,231 L380,238 L368,245 Z" fill="#6B7185"/><rect x="390" y="218" width="40" height="40" fill="#E3EEFB" stroke="#1F2333" stroke-width="1.6"/><text x="410" y="239" font-size="16" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">값</text><line x1="436" y1="54" x2="490" y2="146" stroke="#6B7185" stroke-width="2.5"/><line x1="436" y1="146" x2="490" y2="146" stroke="#6B7185" stroke-width="2.5"/><line x1="436" y1="238" x2="490" y2="146" stroke="#6B7185" stroke-width="2.5"/><circle cx="508" cy="146" r="18" fill="#fff" stroke="#1F2333" stroke-width="2"/><text x="508" y="147" font-size="26" fill="#1F2333" font-weight="700" text-anchor="middle" dominant-baseline="central">+</text><line x1="528" y1="146" x2="570" y2="146" stroke="#6B7185" stroke-width="3"/><path d="M568,139 L580,146 L568,153 Z" fill="#6B7185"/><rect x="590" y="112" width="34" height="34" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><rect x="624" y="112" width="34" height="34" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="590" y="146" width="34" height="34" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="624" y="146" width="34" height="34" fill="#fff" stroke="#B8BECD" stroke-width="1.2"/><rect x="590" y="112" width="34" height="34" fill="none" stroke="#5B3CF5" stroke-width="4.5" rx="3"/><text x="624" y="202" font-size="17" fill="#1F2333" font-weight="700" text-anchor="middle" dominant-baseline="central">출력 1장</text></svg></div>
+    <ul class="e-read" style="font-size:1em">
+      <li>창은 세 채널 모두 <b>같은 위치</b>에 놓입니다.</li>
+      <li>채널마다 값이 하나씩 나오고, <mark>세 값을 더한 것</mark>이 출력 한 칸입니다.</li>
+      <li>그다음 세 창이 <b>함께</b> 한 칸 옮겨 갑니다. 채널 방향으로는 움직이지 않습니다 <span class="gs">보충</span>.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="11" data-name="여러 채널의 합성곱" data-doc="cn" data-pg="19">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>교안 19쪽: 네 단계로 출력을 채웁니다</h2>
+  <div class="body">
+    <div class="e-figrow" style="margin-bottom:.55em">
+      <figure class="e-fig"><a href="cnn-img/p19-conv-3d-steps-1-2.png" target="_blank" rel="noopener"><img src="cnn-img/p19-conv-3d-steps-1-2.png" alt="3채널 합성곱 1단계와 2단계" style="max-height:300px"></a></figure>
+      <figure class="e-fig"><a href="cnn-img/p19-conv-3d-steps-3-4.png" target="_blank" rel="noopener"><img src="cnn-img/p19-conv-3d-steps-3-4.png" alt="3채널 합성곱 3단계와 4단계" style="max-height:300px"></a></figure>
+    </div>
+    <ul class="e-read" style="font-size:.95em">
+      <li>회색 창이 세 장 모두에서 같은 자리입니다. 움직이는 순서는 06과 같습니다(왼쪽 → 오른쪽 → 아래 줄).</li>
+      <li>출력은 63 → 55 → 18 → 51 순서로 한 장에 채워집니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="11" data-name="여러 채널의 합성곱" data-doc="cn" data-pg="18–19">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>11 · 여러 채널의 합성곱</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>채널마다 따로 합성곱한 뒤, 결과를 더해 출력 1장을 만듭니다.</p>
+      <p>입력의 채널 수와 필터의 채널 수는 같아야 합니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="11" data-name="여러 채널의 합성곱" data-doc="cn" data-pg="18–19">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>11 · 이렇게 나오면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">입력이 3채널이고 필터가 1개이면 출력도 3채널이다.</span><span class="o">채널별 결과를 더해 출력은 1장(1채널)입니다.</span></li>
+      <li><span class="x">입력의 채널 수와 필터의 채널 수는 달라도 된다.</span><span class="o">같아야 합니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-sec="12" data-name="블록으로 보기 · 필터 개수" data-doc="cn" data-pg="20">
+  <div class="step">무엇인가 ① · 교안 그림</div>
+  <h2>데이터를 직육면체 블록으로 그립니다 <span class="exam-mark" data-sec="s12"></span></h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.5em"><a href="cnn-img/p20-blocks-single-filter.png" target="_blank" rel="noopener"><img src="cnn-img/p20-blocks-single-filter.png" alt="입력 블록 (C,H,W), 필터 블록 (C,FH,FW), 출력 판 (1,OH,OW)" style="max-height:245px"></a></figure>
+    <ul class="e-read" style="font-size:.95em">
+      <li>3차원 데이터는 <b>(C, H, W)</b> = (채널, 높이, 너비) 순서로 씁니다.</li>
+      <li>큰 블록 = 입력, 작은 블록 = 필터(깊이 C가 같음), 얇은 판 = 출력. 필터가 1개면 출력은 <mark>(1, OH, OW)</mark>, 한 장입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="12" data-name="블록으로 보기 · 필터 개수" data-doc="cn" data-pg="21">
+  <div class="step">무엇인가 ② · 교안 그림</div>
+  <h2>필터를 FN개 쓰면 출력이 FN장</h2>
+  <div class="body cols" style="grid-template-columns:1.15fr 1fr;gap:30px;align-items:center">
+    <figure class="e-fig"><a href="cnn-img/p21-blocks-fn-filters.png" target="_blank" rel="noopener"><img src="cnn-img/p21-blocks-fn-filters.png" alt="필터 FN개를 써서 출력이 FN장 겹친 판이 되는 그림" style="max-height:330px"></a></figure>
+    <ul class="e-read" style="font-size:1em">
+      <li>필터 하나 → 출력 한 장(11). 필터 <b>FN개</b> → 출력 <mark>FN장</mark>.</li>
+      <li>필터 묶음은 (FN, C, FH, FW), 출력은 (FN, OH, OW)입니다.</li>
+      <li>그래서 <b>출력의 채널 수 = 필터의 개수</b>입니다. FN은 원하는 값으로 정할 수 있습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="12" data-name="블록으로 보기 · 필터 개수" data-doc="cn" data-pg="22">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>편향 (FN, 1, 1)을 더해도 모양은 그대로</h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.5em"><a href="cnn-img/p22-blocks-bias.png" target="_blank" rel="noopener"><img src="cnn-img/p22-blocks-bias.png" alt="합성곱 결과 (FN,OH,OW)에 편향 (FN,1,1)을 더해 출력 (FN,OH,OW)" style="max-height:225px"></a></figure>
+    <ul class="e-read" style="font-size:.95em">
+      <li>가는 막대 = 편향. 필터 하나에 값 하나라서 모두 FN개, 모양 (FN, 1, 1)입니다.</li>
+      <li>각 출력 장의 모든 칸에 그 장의 편향 값이 더해집니다(07과 같은 규칙). 출력 모양은 <mark>(FN, OH, OW) 그대로</mark>입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="12" data-name="블록으로 보기 · 필터 개수" data-doc="cn" data-pg="21">
+  <div class="step warn2">교안 표기 주의</div>
+  <h2>FN은 필터의 "크기"가 아니라 "개수"</h2>
+  <div class="body">
+    <div class="warn"><div class="h">교안 21쪽 문장</div>
+      <p style="margin:0 0 .4em">"The size of the filter (FN) can be set to any desired value."</p>
+      <p style="margin:0">그림 라벨은 "FN개"입니다. FN은 <b>필터의 개수</b>로 읽습니다. 필터 한 장의 높이·너비는 <b>FH, FW</b>입니다.</p></div>
+    <p class="lead" style="margin-top:.8em">기호 정리: C = 채널 수, H · W = 입력 높이·너비, FH · FW = 필터 높이·너비, FN = 필터 개수, OH · OW = 출력 높이·너비</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="12" data-name="블록으로 보기 · 필터 개수" data-doc="cn" data-pg="20–22">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>12 · 블록으로 보기</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>(C, H, W) ⊛ (FN, C, FH, FW) → (FN, OH, OW)</p>
+      <p>출력의 채널 수는 필터의 개수 FN과 같습니다. 편향의 모양은 (FN, 1, 1)입니다.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">출력의 채널 수는 입력의 채널 수 C와 같다.</span><span class="o">필터의 개수 FN과 같습니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="12" data-name="블록으로 보기 · 필터 개수" data-doc="cn" data-pg="20–22">
+  <div class="step more">더 알고 싶으면 · 넘겨도 됩니다 <span class="gs">보충</span></div>
+  <h2>합성곱 계층의 학습되는 값은 몇 개인가</h2>
+  <div class="body">
+    <p class="lead">학습되는 값은 필터와 편향뿐입니다. 블록 그림의 모양을 그대로 곱합니다.</p>
+    <div class="e-fx">필터 FN × C × FH × FW &nbsp;+&nbsp; 편향 FN</div>
+    <p class="lead">입력 크기 H, W는 들어가지 않습니다. 같은 필터를 모든 위치에서 다시 쓰기 때문입니다. 교안에는 없는 내용이고, 계산 예는 <a href="cnn.html#s13">자세한 정리 슬라이드</a> 섹션 13에 있습니다.</p>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-sec="13" data-name="풀링" data-doc="cn" data-pg="23">
+  <div class="step">무엇인가</div>
+  <h2>풀링: 영역을 값 하나로 요약해 줄입니다 <span class="exam-mark" data-sec="s13"></span></h2>
+  <div class="body">
+    <p class="lead"><b>풀링</b><span class="en">pooling</span>은 한 영역의 값을 하나로 요약해 특징 맵의 <mark>공간 크기(높이·너비)를 줄이는</mark> 연산입니다.</p>
+    <ul class="e-list">
+      <li><b>최대 풀링</b><span class="en">max pooling</span>: 창 안의 <b>최댓값</b>을 고릅니다. 교안 그림이 이것입니다.</li>
+      <li><b>평균 풀링</b><span class="en">average pooling</span>: 창 안의 <b>평균</b>을 냅니다.</li>
+    </ul>
+    <p class="lead">곱셈이 없고, 비교(또는 평균)만 합니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="13" data-name="풀링" data-doc="cn" data-pg="23">
+  <div class="step">무엇이 어떻게 움직이나</div>
+  <h2>2×2 창이 두 칸씩, 겹치지 않게 움직입니다</h2>
+  <div class="body cols" style="grid-template-columns:auto 1fr;gap:34px;align-items:center">
+    <div><svg class="e-svg" viewBox="0 0 476 262" role="img" aria-label="4×4 입력을 겹치지 않는 2×2 창 네 개로 나누고 창마다 최댓값을 골라 2×2 출력을 만드는 그림" style="height:300px;max-width:100%;width:auto;display:block;margin:0 auto" font-family="IBM Plex Sans KR, system-ui, sans-serif"><text x="112" y="14" font-size="18" fill="#1F2333" font-weight="700" text-anchor="middle" dominant-baseline="central">입력 4×4 (창 2×2, 스트라이드 2)</text><rect x="0" y="32" width="56" height="56" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="28.0" y="61.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="56" y="32" width="56" height="56" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="84.0" y="61.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="112" y="32" width="56" height="56" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><text x="140.0" y="61.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="168" y="32" width="56" height="56" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><text x="196.0" y="61.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="0" y="88" width="56" height="56" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="28.0" y="117.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="56" y="88" width="56" height="56" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="84.0" y="117.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="112" y="88" width="56" height="56" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><text x="140.0" y="117.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="168" y="88" width="56" height="56" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><text x="196.0" y="117.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="0" y="144" width="56" height="56" fill="#FFF0DA" stroke="#B8BECD" stroke-width="1.2"/><text x="28.0" y="173.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="56" y="144" width="56" height="56" fill="#FFF0DA" stroke="#B8BECD" stroke-width="1.2"/><text x="84.0" y="173.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="112" y="144" width="56" height="56" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><text x="140.0" y="173.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="168" y="144" width="56" height="56" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><text x="196.0" y="173.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="0" y="200" width="56" height="56" fill="#FFF0DA" stroke="#B8BECD" stroke-width="1.2"/><text x="28.0" y="229.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="56" y="200" width="56" height="56" fill="#FFF0DA" stroke="#B8BECD" stroke-width="1.2"/><text x="84.0" y="229.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">4</text><rect x="112" y="200" width="56" height="56" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><text x="140.0" y="229.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text><rect x="168" y="200" width="56" height="56" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><text x="196.0" y="229.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">1</text><rect x="58" y="34" width="52" height="52" fill="none" stroke="#C2410C" stroke-width="3.5"/><rect x="170" y="90" width="52" height="52" fill="none" stroke="#C2410C" stroke-width="3.5"/><rect x="58" y="202" width="52" height="52" fill="none" stroke="#C2410C" stroke-width="3.5"/><rect x="170" y="146" width="52" height="52" fill="none" stroke="#C2410C" stroke-width="3.5"/><line x1="112" y1="32" x2="112" y2="256" stroke="#1F2333" stroke-width="3"/><line x1="0" y1="144" x2="224" y2="144" stroke="#1F2333" stroke-width="3"/><line x1="244" y1="144" x2="334" y2="144" stroke="#6B7185" stroke-width="3"/><path d="M332,137 L344,144 L332,151 Z" fill="#6B7185"/><text x="294" y="122" font-size="16" fill="#6B7185" font-weight="400" text-anchor="middle" dominant-baseline="central">창마다 최댓값</text><text x="414" y="14" font-size="18" fill="#1F2333" font-weight="700" text-anchor="middle" dominant-baseline="central">출력 2×2</text><rect x="358" y="88" width="56" height="56" fill="#E7E1FF" stroke="#B8BECD" stroke-width="1.2"/><text x="386.0" y="117.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text><rect x="414" y="88" width="56" height="56" fill="#DDF2EA" stroke="#B8BECD" stroke-width="1.2"/><text x="442.0" y="117.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">3</text><rect x="358" y="144" width="56" height="56" fill="#FFF0DA" stroke="#B8BECD" stroke-width="1.2"/><text x="386.0" y="173.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">4</text><rect x="414" y="144" width="56" height="56" fill="#E3EEFB" stroke="#B8BECD" stroke-width="1.2"/><text x="442.0" y="173.0" font-size="24" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text></svg></div>
+    <ul class="e-read" style="font-size:1em">
+      <li>창 2×2, 스트라이드 2라서 창 네 개(색 네 가지)가 <b>겹치지 않습니다</b>.</li>
+      <li>창마다 가장 큰 값(빨간 테두리)을 골라 같은 색 칸에 적습니다.</li>
+      <li>4×4 → <mark>2×2</mark>로 줄었습니다. 움직이는 순서는 합성곱과 같습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="13" data-name="풀링" data-doc="cn" data-pg="23">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>교안 23쪽: 최대 풀링 네 단계</h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.55em"><a href="cnn-img/p23-max-pooling-steps.png" target="_blank" rel="noopener"><img src="cnn-img/p23-max-pooling-steps.png" alt="2×2 최대 풀링 네 단계" style="max-height:255px"></a></figure>
+    <ul class="e-read">
+      <li>회색 = 지금 창, 굵은 테두리 = 그 창의 최댓값입니다.</li>
+      <li>왼쪽 위 → 오른쪽 위 → 왼쪽 아래 → 오른쪽 아래 순서로 2, 3, 4, 2가 채워집니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="13" data-name="풀링" data-doc="cn" data-pg="24">
+  <div class="step">풀링 계층의 특징 — 교안 24쪽</div>
+  <h2>세 가지 특징</h2>
+  <div class="body">
+    <ol class="steps" style="font-size:1.05em">
+      <li><span><b>학습할 매개변수가 없습니다.</b> 최댓값이나 평균을 고르기만 하므로 가중치·편향이 없습니다.</span></li>
+      <li><span><b>채널 수가 그대로입니다.</b> 채널마다 따로 풀링합니다.</span></li>
+      <li><span><b>입력의 작은 변화에 덜 민감합니다.</b> 입력이 조금 바뀌어도 출력이 크게 바뀌지 않습니다.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide" data-sec="13" data-name="풀링" data-doc="cn" data-pg="18–24">
+  <div class="step">헷갈리는 짝 — 채널이 어떻게 되나</div>
+  <h2>합성곱은 채널을 더하고, 풀링은 채널을 그대로 둡니다</h2>
+  <div class="body">
+    <svg class="e-svg" viewBox="0 0 880 252" role="img" aria-label="합성곱은 3채널을 더해 1장을 만들고, 풀링은 채널마다 따로 해서 3장이 그대로 남는 비교 그림" style="height:280px;max-width:100%;width:auto;display:block;margin:0 auto" font-family="IBM Plex Sans KR, system-ui, sans-serif"><text x="220" y="16" font-size="22" fill="#5B3CF5" font-weight="700" text-anchor="middle" dominant-baseline="central">합성곱 (필터 1개)</text><rect x="52" y="58" width="110" height="110" fill="#E3EEFB" stroke="#1F2333" stroke-width="1.6"/><rect x="36" y="74" width="110" height="110" fill="#DDF2EA" stroke="#1F2333" stroke-width="1.6"/><rect x="20" y="90" width="110" height="110" fill="#FDE2E2" stroke="#1F2333" stroke-width="1.6"/><text x="95" y="236" font-size="17" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">입력 3채널</text><line x1="182" y1="120" x2="258" y2="120" stroke="#6B7185" stroke-width="3"/><path d="M256,113 L268,120 L256,127 Z" fill="#6B7185"/><text x="225" y="82" font-size="15" fill="#6B7185" font-weight="400" text-anchor="middle" dominant-baseline="central">채널마다 계산</text><text x="225" y="160" font-size="15" fill="#6B7185" font-weight="400" text-anchor="middle" dominant-baseline="central">같은 자리끼리</text><text x="225" y="180" font-size="15" fill="#6B7185" font-weight="400" text-anchor="middle" dominant-baseline="central">더함</text><rect x="282" y="74" width="92" height="92" fill="#E7E1FF" stroke="#5B3CF5" stroke-width="3"/><text x="328" y="120" font-size="22" fill="#5B3CF5" font-weight="700" text-anchor="middle" dominant-baseline="central">1장</text><text x="328" y="236" font-size="17" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">출력 1채널</text><line x1="430" y1="10" x2="430" y2="250" stroke="#B8BECD" stroke-width="2" stroke-dasharray="6 5"/><text x="660" y="16" font-size="22" fill="#14795A" font-weight="700" text-anchor="middle" dominant-baseline="central">풀링</text><rect x="502" y="58" width="110" height="110" fill="#E3EEFB" stroke="#1F2333" stroke-width="1.6"/><rect x="486" y="74" width="110" height="110" fill="#DDF2EA" stroke="#1F2333" stroke-width="1.6"/><rect x="470" y="90" width="110" height="110" fill="#FDE2E2" stroke="#1F2333" stroke-width="1.6"/><text x="545" y="236" font-size="17" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">입력 3채널</text><line x1="632" y1="120" x2="702" y2="120" stroke="#6B7185" stroke-width="3"/><path d="M700,113 L712,120 L700,127 Z" fill="#6B7185"/><text x="672" y="82" font-size="15" fill="#6B7185" font-weight="400" text-anchor="middle" dominant-baseline="central">채널마다 따로</text><rect x="758" y="92" width="62" height="62" fill="#E3EEFB" stroke="#1F2333" stroke-width="1.6"/><rect x="744" y="106" width="62" height="62" fill="#DDF2EA" stroke="#1F2333" stroke-width="1.6"/><rect x="730" y="120" width="62" height="62" fill="#FDE2E2" stroke="#1F2333" stroke-width="1.6"/><text x="790" y="236" font-size="17" fill="#1F2333" font-weight="400" text-anchor="middle" dominant-baseline="central">출력 3채널</text></svg>
+    <p class="lead" style="margin-top:.6em">합성곱의 출력 채널 수는 <b>필터 개수</b>가 정합니다(12). 풀링은 <mark>입력 채널 수 그대로</mark>이고, 줄어드는 것은 높이·너비뿐입니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="13" data-name="풀링" data-doc="cn" data-pg="24">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>3채널 → 3채널, 한 칸 밀어도 같은 출력</h2>
+  <div class="body">
+    <div class="e-figrow" style="align-items:center;margin-bottom:.5em">
+      <figure class="e-fig"><a href="cnn-img/p24-pooling-channels.png" target="_blank" rel="noopener"><img src="cnn-img/p24-pooling-channels.png" alt="3채널 4×4 입력을 풀링해 3채널 2×2 출력" style="max-height:175px"></a></figure>
+      <figure class="e-fig"><a href="cnn-img/p24-pooling-robustness.png" target="_blank" rel="noopener"><img src="cnn-img/p24-pooling-robustness.png" alt="입력을 한 칸 밀어도 3×3 최대 풀링 결과가 같은 그림" style="max-height:150px"></a></figure>
+    </div>
+    <ul class="e-read" style="font-size:.93em">
+      <li><b>왼쪽</b>: 입력 3장 → 출력 3장. 채널 수가 그대로입니다.</li>
+      <li><b>오른쪽</b>: 6×6 입력을 한 칸 오른쪽으로 밀어도 3×3 최대 풀링 결과가 둘 다 [9, 7 · 6, 8]입니다. 최댓값이 <mark>같은 창 안에 남기</mark> 때문입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="13" data-name="풀링" data-doc="cn" data-pg="23–24">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>13 · 풀링</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>풀링은 영역의 값을 최댓값이나 평균으로 요약해 높이·너비를 줄입니다.</p>
+      <p>학습할 매개변수가 없고, 채널 수가 그대로이며, 입력의 작은 변화에 덜 민감합니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="13" data-name="풀링" data-doc="cn" data-pg="23–24">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>13 · 이렇게 나오면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">풀링 계층은 필터처럼 학습되는 가중치를 가진다.</span><span class="o">학습할 매개변수가 없습니다.</span></li>
+      <li><span class="x">풀링을 하면 채널 수가 줄어든다.</span><span class="o">채널 수는 그대로이고, 높이·너비가 줄어듭니다.</span></li>
+      <li><span class="x">풀링은 입력이 조금만 바뀌어도 출력이 크게 바뀐다.</span><span class="o">작은 변화에 덜 민감합니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== Part 4 ===================== -->
+<section class="slide divider" data-name="Part 4" data-doc="cn" data-pg="25–27">
+  <div class="part">Part 4 · 교안 25–27쪽</div>
+  <h1>CNN이 보는 것</h1>
+  <div class="road"><span><b>14</b> 층이 깊어지며 바뀌는 특징</span><span><b>15</b> 사람 뇌의 시각 체계</span></div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-sec="14" data-name="층이 깊어지며 바뀌는 특징" data-doc="cn" data-pg="25">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>1층 필터: 학습 전은 잡음, 학습 후는 무늬 <span class="exam-mark" data-sec="s14"></span></h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.5em"><a href="cnn-img/p25-first-layer-weights.png" target="_blank" rel="noopener"><img src="cnn-img/p25-first-layer-weights.png" alt="1층 필터 30개의 학습 전과 학습 후 모습" style="max-height:200px"></a></figure>
+    <ul class="e-read" style="font-size:.95em">
+      <li>필터 값(실수)을 가장 작은 값 = 0(<b>검정</b>), 가장 큰 값 = 255(<b>흰색</b>)로 맞춰 흑백 그림으로 그렸습니다.</li>
+      <li><b>왼쪽 학습 전</b>: 규칙 없는 잡음. <b>오른쪽 학습 후</b>: <mark>에지</mark>(색이 바뀌는 경계)와 <mark>블롭</mark>(덩어리) 같은 무늬 <span class="gs">보충</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="14" data-name="층이 깊어지며 바뀌는 특징" data-doc="cn" data-pg="26">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>깊어질수록 복잡하고 추상적인 특징</h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.5em"><a href="cnn-img/p26-feature-hierarchy.png" target="_blank" rel="noopener"><img src="cnn-img/p26-feature-hierarchy.png" alt="low-level, mid-level, high-level 특징 시각화" style="max-height:230px"></a></figure>
+    <ul class="e-read" style="font-size:.95em">
+      <li>합성곱 계층을 여러 겹 쌓으면 점점 <mark>복잡하고 추상적인 특징</mark>을 뽑습니다(교안 26쪽).</li>
+      <li>low-level(앞쪽 층) = 에지·색 경계 → mid-level = 질감·부분 모양 → high-level(뒤쪽 층) = 눈·바퀴 같은 물체의 부분</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="14" data-name="층이 깊어지며 바뀌는 특징" data-doc="cn" data-pg="25–26">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>14 · 층과 특징</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>학습한 1층 필터는 에지·블롭 같은 단순한 무늬를 봅니다.</p>
+      <p>층이 깊어질수록 저수준(에지)에서 고수준(물체)으로, 복잡하고 추상적인 특징을 뽑습니다.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">앞쪽 층일수록 추상적인 고수준 특징을 뽑는다.</span><span class="o">앞쪽은 에지 같은 저수준, 뒤쪽이 고수준입니다.</span></li>
+      <li><span class="x">학습 전 1층 필터는 에지 무늬, 학습 후는 무작위 잡음처럼 보인다.</span><span class="o">학습 전이 잡음, 학습 후가 에지·블롭입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-sec="15" data-name="사람 뇌의 시각 체계" data-doc="cn" data-pg="27">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>뇌도 단계적으로 복잡한 특징을 뽑습니다 <span class="exam-mark" data-sec="s15"></span></h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.5em"><a href="cnn-img/p27-human-visual-system.png" target="_blank" rel="noopener"><img src="cnn-img/p27-human-visual-system.png" alt="눈에서 V1, V2, V4, IT로 가는 뇌 시각 경로와 수용 영역" style="max-height:230px"></a></figure>
+    <ul class="e-read" style="font-size:.93em">
+      <li>눈 → V1 → V2 → V4 → IT. V1은 edges and lines, V2·V4는 shapes, IT는 faces and objects를 봅니다.</li>
+      <li>위 단계로 갈수록 <b>수용 영역</b><span class="en">receptive field</span>(뉴런 하나가 반응하는 시야 범위)이 <mark>커집니다</mark>.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="15" data-name="사람 뇌의 시각 체계" data-doc="cn" data-pg="27">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>15 · 뇌와 CNN</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>사람의 시각 체계도 계층적으로 처리하며 점점 복잡한 특징을 뽑습니다. CNN이 동작하는 방식과 비슷합니다.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">뇌의 시각 경로에서 위 단계로 갈수록 수용 영역이 좁아진다.</span><span class="o">V1에서 IT로 갈수록 수용 영역이 넓어집니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== Part 5 ===================== -->
+<section class="slide divider" data-name="Part 5" data-doc="cn" data-pg="28–39">
+  <div class="part">Part 5 · 교안 28–39쪽</div>
+  <h1>대표 CNN</h1>
+  <div class="road"><span><b>16</b> ImageNet 대회</span><span><b>17</b> LeNet</span><span><b>18</b> AlexNet</span><span><b>19</b> VGGNet</span><span><b>20</b> ResNet</span></div>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-sec="16" data-name="ImageNet 대회" data-doc="cn" data-pg="28">
+  <div class="step">무엇인가</div>
+  <h2>ImageNet: 사람이 라벨을 붙인 대규모 이미지 <span class="exam-mark" data-sec="s16"></span></h2>
+  <div class="body">
+    <ul class="e-list">
+      <li>페이페이 리(Fei-Fei Li)는 AI에 사람이 가진 <b>풍부한 시각 경험</b>이 없다고 보았습니다.</li>
+      <li><b>2007년</b> ImageNet 프로젝트를 시작했습니다. 기계가 학습할 수 있는 라벨 붙은 대규모 데이터셋입니다.</li>
+      <li><b>2009년</b>까지 이미지 <mark>1,500만 장</mark>을 <mark>2만 2,000개</mark> 클래스로 모았습니다.</li>
+      <li>모든 이미지는 <b>사람이 직접</b> 라벨을 붙였고(manually labeled), 누구나 쓸 수 있게 <b>공개</b>했습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="16" data-name="ImageNet 대회" data-doc="cn" data-pg="28">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>대회 우승 모델의 오류율이 해마다 줄었습니다</h2>
+  <div class="body cols" style="grid-template-columns:1.1fr 1fr;gap:30px;align-items:center">
+    <figure class="e-fig"><a href="cnn-img/p28-ilsvrc-top5-error.png" target="_blank" rel="noopener"><img src="cnn-img/p28-ilsvrc-top5-error.png" alt="ILSVRC 우승 모델 Top-5 error 막대그래프" style="max-height:330px"></a></figure>
+    <ul class="e-read" style="font-size:.95em">
+      <li>막대 = 해마다 우승 모델의 <b>Top-5 error</b>(상위 5개 예측에 정답이 없는 비율, 작을수록 좋음) <span class="gs">보충</span></li>
+      <li>2012년 <b>AlexNet</b> 16.4%로 크게 떨어졌습니다(전년 25.8%).</li>
+      <li>2014년 VGG 7.3% · GoogLeNet 6.7%, 2015년 <b>ResNet 3.5%</b></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="16" data-name="ImageNet 대회" data-doc="cn" data-pg="28">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>16 · ImageNet</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>ImageNet은 1,500만 장, 2만 2,000개 클래스이고, 모든 라벨을 사람이 직접 붙였습니다.</p>
+      <p>2012년 AlexNet에서 오류율이 크게 떨어졌고, 2015년 ResNet은 3.5%입니다.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">ImageNet의 라벨은 모델이 자동으로 붙였다.</span><span class="o">모두 사람이 직접 붙였습니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide" data-sec="17" data-name="LeNet" data-doc="cn" data-pg="29">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>LeNet (LeCun 등, 1998) <span class="exam-mark" data-sec="s17"></span></h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.5em"><a href="cnn-img/p29-lenet-architecture.png" target="_blank" rel="noopener"><img src="cnn-img/p29-lenet-architecture.png" alt="LeNet 구조도: 입력 32×32에서 출력 10까지" style="max-height:250px"></a></figure>
+    <ul class="e-read" style="font-size:.95em">
+      <li>손글씨 글자 한 장(32×32, 흑백) → 합성곱 → 풀링 → 합성곱 → 풀링 → 완전연결 → 출력 10개</li>
+      <li>"6@28x28" = 28×28 특징 맵이 6장. Convolutions = 합성곱, <b>Subsampling = 풀링</b>, Full Connection = 완전연결</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="17" data-name="LeNet" data-doc="cn" data-pg="30">
+  <div class="step">교안 30쪽 표에서 볼 것</div>
+  <h2>5×5 합성곱 · 평균 풀링 · tanh</h2>
+  <div class="body cols" style="grid-template-columns:1.05fr 1fr;gap:30px;align-items:center">
+    <figure class="e-fig"><a href="cnn-img/p30-lenet-table.png" target="_blank" rel="noopener"><img src="cnn-img/p30-lenet-table.png" alt="LeNet 층 구성 표" style="max-height:360px"></a></figure>
+    <ul class="e-read" style="font-size:.98em">
+      <li>합성곱 필터 <b>5×5</b>, 풀링은 <mark>평균 풀링</mark> 2×2</li>
+      <li>활성화 함수는 <mark>tanh</mark>, 출력만 softmax</li>
+      <li>크기: 32 → 28 → 14 → 10 → 5. 풀링 때마다 절반입니다.</li>
+      <li class="small">4행 "Avergae"는 Average의 오타입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="17" data-name="LeNet" data-doc="cn" data-pg="29–30">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>17 · LeNet</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>LeNet(1998)은 합성곱 → 풀링을 두 번 한 뒤 완전연결로 끝나는 구조입니다.</p>
+      <p>평균 풀링과 tanh를 씁니다.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">LeNet은 최대 풀링과 ReLU를 쓴다.</span><span class="o">평균 풀링과 tanh입니다. 최대 풀링과 ReLU는 AlexNet입니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="slide" data-sec="18" data-name="AlexNet" data-doc="cn" data-pg="31">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>AlexNet (Krizhevsky 등, 2012) <span class="exam-mark" data-sec="s18"></span></h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.5em"><a href="cnn-img/p31-alexnet-architecture.png" target="_blank" rel="noopener"><img src="cnn-img/p31-alexnet-architecture.png" alt="AlexNet 구조도: 위아래 두 갈래" style="max-height:255px"></a></figure>
+    <ul class="e-read" style="font-size:.95em">
+      <li>왼쪽 컬러 입력 → 오른쪽 출력 1,000개(ImageNet 대회의 클래스 수) <span class="gs">보충</span></li>
+      <li>위·아래 <mark>두 갈래</mark> = GPU 두 대에 나눠 계산한 것입니다(교안 33쪽 5번).</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="18" data-name="AlexNet" data-doc="cn" data-pg="32">
+  <div class="step">교안 32쪽 표에서 볼 것</div>
+  <h2>합성곱 5개 + 완전연결 3개</h2>
+  <div class="body cols" style="grid-template-columns:1.15fr 1fr;gap:28px;align-items:center">
+    <figure class="e-fig"><a href="cnn-img/p32-alexnet-table.png" target="_blank" rel="noopener"><img src="cnn-img/p32-alexnet-table.png" alt="AlexNet 층 구성 표" style="max-height:330px"></a></figure>
+    <ul class="e-read" style="font-size:.95em">
+      <li>첫 합성곱 필터가 <b>11×11</b>로 크고, 스트라이드 4입니다.</li>
+      <li><mark>최대 풀링</mark> 3×3, 활성화는 <mark>ReLU</mark></li>
+      <li>9,216 = 마지막 풀링 출력 6 × 6 × 256을 한 줄로 편 길이입니다.</li>
+      <li class="small">교안 표기 주의: 그림은 입력 224, 표는 227입니다. 출력 55가 맞아떨어지는 쪽은 227입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="18" data-name="AlexNet" data-doc="cn" data-pg="33">
+  <div class="step">무엇이 새로웠나 — 교안 33쪽</div>
+  <h2>AlexNet의 핵심 혁신 다섯 가지</h2>
+  <div class="body">
+    <ol class="steps" style="font-size:1em">
+      <li><span><b>ReLU</b>를 써서 더 빨리 수렴하고 기울기 소실 문제를 줄였습니다.</span></li>
+      <li><span><mark>완전연결 층</mark>에 <b>드롭아웃</b>을 써서 과적합을 줄였습니다(훈련 중 뉴런을 무작위로 끔).</span></li>
+      <li><span><b>데이터 증강</b><span class="en">data augmentation</span>으로 훈련 데이터를 다양하게 만들어 일반화를 높였습니다.</span></li>
+      <li><span><b>겹치는 풀링</b>과 <b>국소 응답 정규화</b>(LRN)를 도입했습니다.</span></li>
+      <li><span>모델을 <b>여러 GPU</b>(원래 구현은 2대, GTX 580)에 나눠 큰 신경망을 학습했습니다.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide" data-sec="18" data-name="AlexNet" data-doc="cn" data-pg="31–33">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>18 · AlexNet</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>AlexNet(2012)은 ReLU, 완전연결 층의 드롭아웃, 데이터 증강, 겹치는 풀링·LRN, GPU 2대를 썼습니다.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">AlexNet은 합성곱 층에만 드롭아웃을 넣어 과적합을 줄였다.</span><span class="o">드롭아웃은 완전연결 층에 넣었습니다.</span></li>
+      <li><span class="x">AlexNet은 LeNet처럼 tanh를 써서 수렴을 빠르게 했다.</span><span class="o">ReLU를 썼습니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 19 -->
+<section class="slide" data-sec="19" data-name="VGGNet" data-doc="cn" data-pg="34">
+  <div class="step fig">교안 그림 · 그림 읽는 법</div>
+  <h2>VGGNet (Simonyan &amp; Zisserman, 2014) <span class="exam-mark" data-sec="s19"></span></h2>
+  <div class="body cols" style="grid-template-columns:1.1fr 1fr;gap:30px;align-items:center">
+    <figure class="e-fig"><a href="cnn-img/p34-vggnet16.png" target="_blank" rel="noopener"><img src="cnn-img/p34-vggnet16.png" alt="VGG16 블록 구조도" style="max-height:350px"></a></figure>
+    <ul class="e-read" style="font-size:.98em">
+      <li>파랑 = 합성곱, 빨강 = 풀링, 초록 = 완전연결</li>
+      <li>풀링 때마다 가로·세로는 <mark>절반</mark>(224 → 112 → 56 → 28 → 14 → 7), 채널은 <mark>두 배</mark>(64 → 128 → 256 → 512)</li>
+      <li>합성곱 13층 + 완전연결 3층 = <b>16</b> → VGG16</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="19" data-name="VGGNet" data-doc="cn" data-pg="36">
+  <div class="step">무엇이 새로웠나 — 교안 36쪽</div>
+  <h2>작은 3×3 필터를 깊게 쌓았습니다</h2>
+  <div class="body">
+    <ol class="steps" style="font-size:1.05em">
+      <li><span>큰 필터 대신 아주 작은 <mark>3×3 필터</mark>를 여러 번 쌓아 씁니다.</span></li>
+      <li><span>가중치 층 <b>16개 또는 19개</b>의 깊은 구조로, <mark>깊이가 성능을 높인다</mark>는 것을 보였습니다.</span></li>
+    </ol>
+    <p class="lead" style="margin-top:.5em">"가중치 층"은 학습하는 값이 있는 층(합성곱 + 완전연결)만 셉니다. 풀링은 세지 않습니다 <span class="gs">보충</span>.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="19" data-name="VGGNet" data-doc="cn" data-pg="35">
+  <div class="step warn2">교안 표기 주의 — 35쪽 표</div>
+  <h2>표와 그림이 다른 곳 두 군데</h2>
+  <div class="body cols" style="grid-template-columns:1.1fr 1fr;gap:28px;align-items:center">
+    <figure class="e-fig"><a href="cnn-img/p35-vggnet-table.png" target="_blank" rel="noopener"><img src="cnn-img/p35-vggnet-table.png" alt="VGGNet 층 구성 표" style="max-height:380px"></a></figure>
+    <ul class="e-read" style="font-size:.95em">
+      <li>Layer 5 "2 X Convolution": 34쪽 그림과 원 논문은 <b>3번</b>입니다. 표대로면 합성곱이 12개가 됩니다.</li>
+      <li>Max Pooling 3×3, 스트라이드 2: 원 논문은 <b>2×2</b>, 스트라이드 2입니다. 그래야 크기가 정확히 절반이 됩니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="19" data-name="VGGNet" data-doc="cn" data-pg="34–36">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>19 · VGGNet</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>VGGNet(2014)은 3×3 필터만 깊게 쌓은 구조입니다. 가중치 층은 16개 또는 19개입니다.</p>
+    </div>
+    <div style="height:1.1em"></div>
+    <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+    <ul class="e-flip">
+      <li><span class="x">VGGNet은 11×11처럼 큰 필터를 써서 층 수를 줄였다.</span><span class="o">작은 3×3 필터를 여러 번 쌓아 깊게 만들었습니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 20 -->
+<section class="slide" data-sec="20" data-name="ResNet" data-doc="cn" data-pg="38">
+  <div class="step">왜 필요한가 · 교안 그림</div>
+  <h2>깊게 쌓기만 하면 오히려 나빠집니다 <span class="exam-mark" data-sec="s20"></span></h2>
+  <div class="body">
+    <figure class="e-fig" style="margin-bottom:.5em"><a href="cnn-img/p38-depth-degradation.png" target="_blank" rel="noopener"><img src="cnn-img/p38-depth-degradation.png" alt="20층과 56층 신경망의 훈련 오류와 시험 오류 곡선" style="max-height:210px"></a></figure>
+    <ul class="e-read" style="font-size:.93em">
+      <li>왼쪽 = 훈련 오류, 오른쪽 = 시험 오류. 빨강 56층이 노랑 20층보다 <mark>둘 다 높습니다</mark>.</li>
+      <li>기존 구조는 깊이가 늘면 결국 <b>성능 저하</b><span class="en">degradation</span>를 겪습니다. 훈련 오류까지 높으니 과적합이 아닙니다 <span class="gs">보충</span>.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="20" data-name="ResNet" data-doc="cn" data-pg="39">
+  <div class="step">무엇인가 · 교안 그림</div>
+  <h2>잔차 블록: 입력을 건너뛰어 더합니다</h2>
+  <div class="body cols" style="grid-template-columns:auto 1fr;gap:34px;align-items:center">
+    <figure class="e-fig"><a href="cnn-img/p39-residual-block.png" target="_blank" rel="noopener"><img src="cnn-img/p39-residual-block.png" alt="잔차 블록: weight layer 두 개와 x identity 지름길" style="max-height:300px"></a></figure>
+    <ul class="e-read" style="font-size:1em">
+      <li>x가 weight layer 두 개를 거친 값 = <b>F(x)</b></li>
+      <li>오른쪽 곡선 <b>x identity</b> = 입력 x를 그대로 보내는 지름길, <mark>스킵 연결</mark><span class="en">skip connection</span></li>
+      <li>둘을 더한 F(x) + x에 ReLU를 씌운 것이 블록의 출력입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="20" data-name="ResNet" data-doc="cn" data-pg="37–39">
+  <div class="step">무엇을 해결하나</div>
+  <h2>스킵 연결은 앞의 정보를 다시 쓰게 합니다</h2>
+  <div class="body">
+    <p class="lead">교안 39쪽: 스킵 연결은 신경망이 <mark>앞의 정보를 다시 쓰게</mark> 해서, 깊은 모델이 중요한 신호를 잃지 않고 학습하도록 돕습니다.</p>
+    <p class="lead">교안 37쪽은 VGG-19, 34층 일반 구조(plain), 34층 잔차 구조(residual)를 나란히 그립니다. plain과 residual은 <b>층이 똑같고 지름길만 다릅니다</b>.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="20" data-name="ResNet" data-doc="cn" data-pg="37–39">
+  <div class="step key">꼭 기억할 문장</div>
+  <h2>20 · ResNet</h2>
+  <div class="body">
+    <div class="e-key">
+      <p>기존 구조는 깊어지면 훈련 오류까지 높아지는 성능 저하를 겪습니다.</p>
+      <p>ResNet은 잔차 블록의 스킵 연결(F(x) + x)로 이 문제를 극복했습니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="20" data-name="ResNet" data-doc="cn" data-pg="37–39">
+  <div class="step flip">반대로 바꾸면 틀리는 문장</div>
+  <h2>20 · 이렇게 나오면 틀립니다</h2>
+  <div class="body">
+    <ul class="e-flip">
+      <li><span class="x">일반 구조에서 56층이 20층보다 오류가 높은 것은 과적합 때문이다.</span><span class="o">훈련 오류까지 높으므로 과적합이 아니라 성능 저하입니다.</span></li>
+      <li><span class="x">34층 residual은 34층 plain보다 층이 더 많다.</span><span class="o">층 수는 같고, 스킵 연결만 더했습니다.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-sec="20" data-name="ResNet" data-doc="cn" data-pg="39">
+  <div class="step more">더 알고 싶으면 · 넘겨도 됩니다 <span class="gs">보충</span></div>
+  <h2>스킵 연결이 왜 도움이 되나</h2>
+  <div class="body">
+    <p class="lead">블록이 F(x) = 0을 배우면 출력은 ReLU(x), 입력이 거의 그대로 넘어갑니다. 층을 더 쌓아도 최소한 앞의 결과는 지킬 수 있습니다.</p>
+    <p class="lead">역전파에서 덧셈 노드는 기울기를 그대로 양쪽으로 보냅니다(P3). 그래서 지름길을 따라 기울기가 줄지 않고 앞 층까지 전해집니다.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="20" data-name="ResNet" data-doc="cn" data-pg="28–39">
+  <div class="step">네 모델 나란히</div>
+  <h2>대표 CNN 한눈에</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:.9em">
+      <tr><th style="width:15%">모델</th><th style="width:11%">연도</th><th>무엇이 특징인가</th></tr>
+      <tr><td><b>LeNet</b></td><td>1998</td><td>합성곱 → 풀링 두 번 + 완전연결. 5×5 필터, 평균 풀링, tanh</td></tr>
+      <tr><td><b>AlexNet</b></td><td>2012</td><td>ILSVRC 오류율 급감. ReLU, 드롭아웃(완전연결 층), 데이터 증강, 겹치는 풀링·LRN, GPU 2대</td></tr>
+      <tr><td><b>VGGNet</b></td><td>2014</td><td>3×3 필터만 깊게(가중치 층 16 · 19). 깊이가 성능을 높임</td></tr>
+      <tr><td><b>ResNet</b></td><td>2016</td><td>잔차 블록 · 스킵 연결로 깊어질 때의 성능 저하를 해결. Top-5 error 3.5%</td></tr>
+    </table>
+    <p class="small" style="margin:.5em 0 0">ResNet은 교안이 단 논문 표기(He et al., 2016)를 따른 연도이고, 그래프에는 2015년 대회 결과로 나옵니다.</p>
+  </div>
+</section>
+
+<!-- ===================== 마무리 ===================== -->
+<section class="slide divider" data-name="마무리">
+  <div class="part">마무리</div>
+  <h1>정리하고 스스로 확인하기</h1>
+  <div class="road"><span><b>한눈에 정리</b></span><span><b>헷갈리는 짝</b></span><span><b>확인 질문 12</b></span><span><b>교수님 언급 모음</b></span></div>
+</section>
+
+<section class="slide recap" data-sec="◆" data-name="한눈에 정리">
+  <h2>한눈에 정리 ① — 01–07</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:.93em">
+      <tr><th style="width:20%">개념</th><th>한 줄 정의</th><th style="width:11%">교안</th></tr>
+      <tr><td>비전 과제</td><td>분류 = 무엇이, 검출 = + 어디에(박스), 분할 = 픽셀마다 클래스</td><td>p.1–3</td></tr>
+      <tr><td>인식의 어려움</td><td>시점, 조명, 배경 혼잡, 가려짐, 변형, 클래스 내 다양성, 맥락</td><td>p.4–5</td></tr>
+      <tr><td>이미지 표현</td><td>흑백 = 0(검정)~255(흰색) 2차원 배열, 컬러 = R · G · B 3채널</td><td>p.6–7</td></tr>
+      <tr><td>CNN 구조</td><td>Conv → ReLU → Pooling 반복, 끝은 Affine → Softmax</td><td>p.8–9</td></tr>
+      <tr><td>FC의 한계</td><td>평탄화로 공간 구조 무시. 합성곱 계층은 3차원 그대로 보존</td><td>p.10</td></tr>
+      <tr><td>합성곱</td><td>창을 옮기며 같은 자리끼리 곱해 모두 더함. 입출력 = 특징 맵</td><td>p.11–13</td></tr>
+      <tr><td>필터 · 편향</td><td>필터 = 학습되는 가중치, 편향은 필터마다 1개를 모든 칸에</td><td>p.14</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide recap" data-sec="◆" data-name="한눈에 정리">
+  <h2>한눈에 정리 ② — 08–14</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:.93em">
+      <tr><th style="width:20%">개념</th><th>한 줄 정의</th><th style="width:11%">교안</th></tr>
+      <tr><td>패딩</td><td>합성곱 전 입력 둘레를 0으로 채움. 크기 유지, 가장자리 보존</td><td>p.15</td></tr>
+      <tr><td>스트라이드</td><td>필터 적용 위치 사이의 간격. 키우면 출력이 작아짐</td><td>p.16</td></tr>
+      <tr><td>출력 크기</td><td>창이 놓이는 자리 수. 패딩 2P, 스트라이드는 나누는 자리, 끝에 + 1</td><td>p.17</td></tr>
+      <tr><td>여러 채널</td><td>채널마다 합성곱 → 더해서 1장. 입력 채널 수 = 필터 채널 수</td><td>p.18–19</td></tr>
+      <tr><td>블록</td><td>(C, H, W) ⊛ (FN, C, FH, FW) → (FN, OH, OW), 편향 (FN, 1, 1)</td><td>p.20–22</td></tr>
+      <tr><td>풀링</td><td>최댓값·평균으로 높이·너비 축소. 매개변수 0, 채널 유지, 덜 민감</td><td>p.23–24</td></tr>
+      <tr><td>층과 특징</td><td>학습 후 1층 = 에지·블롭. 깊을수록 복잡·추상적</td><td>p.25–26</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide recap" data-sec="◆" data-name="한눈에 정리">
+  <h2>한눈에 정리 ③ — 15–20</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:.93em">
+      <tr><th style="width:20%">개념</th><th>한 줄 정의</th><th style="width:11%">교안</th></tr>
+      <tr><td>뇌의 시각</td><td>V1 에지 → V2 · V4 모양 → IT 물체·얼굴, 수용 영역이 커짐</td><td>p.27</td></tr>
+      <tr><td>ImageNet</td><td>1,500만 장 · 2만 2,000 클래스, 사람이 라벨. 2012 AlexNet 오류 급감</td><td>p.28</td></tr>
+      <tr><td>LeNet</td><td>1998. 5×5 합성곱, 평균 풀링, tanh</td><td>p.29–30</td></tr>
+      <tr><td>AlexNet</td><td>2012. ReLU, FC 드롭아웃, 증강, 겹치는 풀링·LRN, GPU 2대</td><td>p.31–33</td></tr>
+      <tr><td>VGGNet</td><td>2014. 3×3 필터만 깊게, 가중치 층 16 · 19</td><td>p.34–36</td></tr>
+      <tr><td>ResNet</td><td>깊어질 때의 성능 저하를 잔차 블록 · 스킵 연결로 해결</td><td>p.37–39</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-sec="◆" data-name="헷갈리는 짝">
+  <h2>자주 헷갈리는 짝 ①</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:.95em">
+      <tr><th style="width:30%">짝</th><th>구분하는 법</th></tr>
+      <tr><td>검출 vs 분할</td><td>검출 = 바운딩 박스, 분할 = 픽셀마다 라벨</td></tr>
+      <tr><td>가려짐 vs 배경 혼잡</td><td>가려짐 = 일부만 보임, 배경 혼잡 = 다 보이지만 섞임</td></tr>
+      <tr><td>완전연결 vs 합성곱</td><td>완전연결 = 평탄화, 공간 구조 무시. 합성곱 = 3차원 그대로 보존</td></tr>
+      <tr><td>패딩 vs 스트라이드</td><td>패딩 = 둘레 채우기, 출력 커짐. 스트라이드 = 옮기는 간격, 출력 작아짐</td></tr>
+      <tr><td>FN vs FH · FW</td><td>FN = 필터 개수(출력 채널 수), FH · FW = 필터 높이·너비</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-sec="◆" data-name="헷갈리는 짝">
+  <h2>자주 헷갈리는 짝 ②</h2>
+  <div class="body">
+    <table class="e-tbl" style="font-size:.95em">
+      <tr><th style="width:30%">짝</th><th>구분하는 법</th></tr>
+      <tr><td>합성곱 vs 풀링 (채널)</td><td>합성곱 = 채널을 더해 필터 하나에 1장. 풀링 = 채널마다 따로, 장 수 그대로</td></tr>
+      <tr><td>합성곱 vs 풀링 (학습)</td><td>합성곱 = 필터·편향을 학습. 풀링 = 학습할 값 없음</td></tr>
+      <tr><td>최대 vs 평균 풀링</td><td>창 안의 가장 큰 값 vs 창 안의 평균</td></tr>
+      <tr><td>LeNet vs AlexNet</td><td>LeNet = 평균 풀링 · tanh, AlexNet = 최대 풀링 · ReLU</td></tr>
+      <tr><td>성능 저하 vs 과적합</td><td>성능 저하 = 훈련 오류도 높음. 과적합 = 훈련 오류는 낮고 시험 오류만 높음</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 확인 질문 -->
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 1 · 가장 적절한 것 <span class="exam-mark" data-sec="quiz"></span></div>
+  <div class="q">컴퓨터 비전 과제에 대한 설명으로 가장 적절한 것은?</div>
+  <ol class="ch">
+    <li>① 이미지 분류는 물체의 위치를 바운딩 박스로 표시한다.</li>
+    <li>② 객체 검출은 픽셀마다 클래스 라벨을 붙인다.</li>
+    <li>③ 이미지 분할은 픽셀마다 클래스 라벨을 붙여 이미지를 영역으로 나눈다.</li>
+    <li>④ 이미지 캡셔닝은 문장을 입력받아 이미지를 만든다.</li>
+  </ol>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">③ — ①은 검출, ②는 분할의 설명, ④는 텍스트로 이미지 생성입니다. (01)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 2 · OX</div>
+  <div class="q">흑백 이미지에서 각 픽셀의 밝기는 0(흰색)부터 255(검정) 사이의 값으로 2차원 배열에 담긴다.</div>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in"><b>X</b> — 0이 검정, 255가 흰색입니다. (03)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 3 · 옳지 않은 것</div>
+  <div class="q">완전연결 계층을 이미지에 쓸 때의 한계에 대한 설명으로 옳지 않은 것은?</div>
+  <ol class="ch">
+    <li>① 이미지를 1차원 벡터로 평탄화해야 해서 공간 구조를 무시한다.</li>
+    <li>② 가까운 픽셀끼리 값이 비슷하다는 정보를 잃는다.</li>
+    <li>③ R · G · B 채널 사이의 상관관계 정보를 잃는다.</li>
+    <li>④ 합성곱 계층도 입력을 1차원으로 펴서 받으므로 같은 한계가 있다.</li>
+  </ol>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">④ — 합성곱 계층은 3차원으로 받아 3차원으로 넘겨 공간 구조를 보존합니다. (05)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 4 · 모두 고르시오</div>
+  <div class="q">합성곱 계층에 대한 설명으로 옳은 것을 모두 고르시오.</div>
+  <ol class="ch">
+    <li>① 합성곱 계층의 입력·출력 데이터를 특징 맵이라고 한다.</li>
+    <li>② 필터 값은 사람이 정해 두고 학습 중에 바뀌지 않는다.</li>
+    <li>③ 편향은 필터마다 하나씩 있고, 모든 칸에 같은 값을 더한다.</li>
+    <li>④ 출력 한 칸은 창과 필터를 같은 자리끼리 곱해 모두 더한 값이다.</li>
+  </ol>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">①③④ — 필터는 학습되는 가중치입니다. (06, 07)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 5 · OX</div>
+  <div class="q">패딩은 합성곱을 한 뒤 출력의 둘레에 0을 붙여 출력 크기를 키우는 것이다.</div>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in"><b>X</b> — 합성곱 <b>전에 입력</b>의 둘레에 붙입니다. 출력 크기 유지와 가장자리 정보 보존이 목적입니다. (08)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 6 · 단답</div>
+  <div class="q">필터를 적용하는 위치 사이의 간격을 무엇이라 하는지 쓰고, 이 값을 키우면 출력 크기가 어떻게 되는지 쓰시오.</div>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in"><b>스트라이드(stride)</b>. 키우면 출력 크기가 <b>작아집니다</b>. (09, 10)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 7 · 모두 고르시오</div>
+  <div class="q">입력 (C, H, W)에 필터 (FN, C, FH, FW)를 적용하는 합성곱에 대해 옳은 것을 모두 고르시오.</div>
+  <ol class="ch">
+    <li>① 입력의 채널 수와 필터의 채널 수는 같아야 한다.</li>
+    <li>② 필터 하나의 결과는 채널마다 따로 남아 C장이 된다.</li>
+    <li>③ 출력의 채널 수는 필터의 개수 FN과 같다.</li>
+    <li>④ FN은 필터 한 장의 높이를 뜻한다.</li>
+  </ol>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">①③ — ② 채널별 결과를 더해 1장, ④ FN은 필터의 개수이고 높이는 FH입니다. (11, 12)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 8 · 옳지 않은 것</div>
+  <div class="q">풀링 계층의 특징으로 옳지 않은 것은?</div>
+  <ol class="ch">
+    <li>① 학습해야 하는 매개변수가 없다.</li>
+    <li>② 풀링을 하면 채널 수가 절반으로 줄어든다.</li>
+    <li>③ 입력이 조금 바뀌어도 출력이 크게 바뀌지 않는다.</li>
+    <li>④ 영역의 값을 최댓값이나 평균으로 요약해 높이·너비를 줄인다.</li>
+  </ol>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">② — 채널마다 따로 하므로 채널 수는 그대로입니다. (13)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 9 · 가장 적절한 것</div>
+  <div class="q">CNN의 시각화와 사람 뇌의 시각 체계에 대한 설명으로 가장 적절한 것은?</div>
+  <ol class="ch">
+    <li>① 학습 전 1층 필터는 에지 모양, 학습 후는 잡음처럼 보인다.</li>
+    <li>② 층이 깊어질수록 더 복잡하고 추상적인 특징을 뽑는다.</li>
+    <li>③ 앞쪽 층일수록 물체 수준의 고수준 특징을 뽑는다.</li>
+    <li>④ 뇌의 시각 경로는 위 단계로 갈수록 수용 영역이 좁아진다.</li>
+  </ol>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">② — ① 학습 전이 잡음, ③ 앞쪽은 저수준, ④ 위로 갈수록 넓어집니다. (14, 15)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 10 · OX</div>
+  <div class="q">ImageNet은 1,500만 장의 이미지를 2만 2,000개 클래스로 모은 데이터셋이며, 라벨은 모델이 자동으로 붙였다.</div>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in"><b>X</b> — 앞부분은 맞지만, 모든 라벨은 사람이 직접(manually) 붙였습니다. (16)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 11 · 옳지 않은 것</div>
+  <div class="q">AlexNet의 핵심 혁신(교안 33쪽)으로 옳지 않은 것은?</div>
+  <ol class="ch">
+    <li>① ReLU를 써서 수렴을 빠르게 하고 기울기 소실을 줄였다.</li>
+    <li>② 합성곱 층에만 드롭아웃을 넣어 과적합을 줄였다.</li>
+    <li>③ 데이터 증강으로 일반화를 높였다.</li>
+    <li>④ 모델을 GPU 두 대에 나눠 학습했다.</li>
+  </ol>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">② — 드롭아웃은 완전연결 층에 넣었습니다. (18)</span></div>
+</section>
+
+<section class="slide quiz" data-sec="Q" data-name="스스로 확인 질문">
+  <div class="qn">확인 질문 12 · 모두 고르시오</div>
+  <div class="q">VGGNet과 ResNet에 대해 옳은 것을 모두 고르시오.</div>
+  <ol class="ch">
+    <li>① VGGNet은 작은 3×3 필터를 여러 번 쌓았다.</li>
+    <li>② 일반 구조에서 56층이 20층보다 오류가 높은 것은 과적합 때문이다.</li>
+    <li>③ 잔차 블록은 F(x)에 입력 x를 더한다(스킵 연결).</li>
+    <li>④ 34층 residual은 34층 plain보다 층이 더 많다.</li>
+  </ol>
+  <div class="body"></div>
+  <div class="ans"><span class="lab">정답</span><span class="in">①③ — ② 훈련 오류까지 높아 성능 저하, ④ 층 수는 같고 지름길만 더함. (19, 20)</span></div>
+</section>
+
+<!-- 교수님 언급 모음 -->
+<section class="slide" data-sec="◆" data-name="교수님 언급 모음">
+  <h2>「교수님 언급」 모음 <span class="exam-mark" data-sec="prof"></span></h2>
+  <div class="body">
+    <div class="box" style="margin-bottom:.7em"><div class="h">이 교안과 직접 관련</div>
+      <p style="margin:0">이 교안(2026.11.23 게시)에 대한 수업 필기와 교수님 말씀은 아직 기록에 없습니다. 그래서 출력 크기 식은 뜻만 넣고, 계산 연습은 "더 알고 싶으면"으로 접었습니다.</p></div>
+    <div class="box"><div class="h">시험 방식 전반</div>
+      <ul style="margin:0">
+        <li>중간고사 때: "식 계산보다 개념, 식은 뜻 위주." 실제로 계산·수식 문제 없었음</li>
+        <li>기말 계산 문제는 대체로 없음. 예외: 역전파 계산 그래프(2026.11.12, P3)</li>
+        <li>2026.12.14 (월) 수업에서 출제 범위 정리 예정. 기말고사 2026.12.17 (목) 15:00</li>
+      </ul></div>
+  </div>
+</section>
+
+<section class="slide cover" data-name="끝">
+  <div class="big" aria-hidden="true">끝</div>
+  <div class="course">기말 범위 5장 · 합성곱 신경망 · 쉬운 슬라이드</div>
+  <h1>다음은 P6 순환 신경망 RNN</h1>
+  <div class="meta"><span>계산 단계는 <a href="cnn.html">자세한 정리 슬라이드</a></span><span>M 키로 목차</span></div>
+</section>
+
+
+
+
+</div>
+</main>
+
+<nav class="nav" aria-label="슬라이드 이동">
+  <button type="button" id="prev" aria-label="이전 장">◀</button>
+  <div class="track"><i id="prog"></i></div>
+  <label class="cnt" title="장 번호를 입력하고 Enter"><input type="number" id="go" min="1" inputmode="numeric" aria-label="이동할 장 번호"><span id="tot"></span></label>
+  <button type="button" id="next" aria-label="다음 장">▶</button>
+</nav>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const stage = document.getElementById('stage'), view = document.getElementById('view'), toc = document.getElementById('toc');
+  let i = 0;
+  const go = document.getElementById('go'), KEY = 'deck:' + location.pathname;
+
+  // 장 번호와 섹션 표시
+  slides.forEach((s, k) => {
+    const p = document.createElement('div'); p.className = 'pno'; p.textContent = k + 1; s.appendChild(p);
+    if (s.dataset.sec && !s.classList.contains('opener')) {
+      const w = document.createElement('div'); w.className = 'where'; w.innerHTML = `<b>${s.dataset.sec}</b>${s.dataset.name}`; s.prepend(w);
+    }
+  });
+
+  // 교안 PDF 버튼(위 막대, 목차 왼쪽): 지금 장의 "교안 이름 - p.쪽". 누르면 그 쪽으로 열린다
+  const DOCS = JSON.parse(document.getElementById('docs')?.textContent || '{}');
+  const pdfBtn = document.getElementById('pdfBtn'), missing = new Set();
+  if (location.protocol.startsWith('http')) {
+    [...new Set(Object.values(DOCS).map(d => d.file))].forEach(f =>
+      fetch(f, { method: 'HEAD' }).then(r => { if (!r.ok) throw 0; }).catch(() => { missing.add(f); show(i); }));
+  }
+  function setPdf(s) {
+    const d = DOCS[s.dataset.doc];
+    if (!d || !s.dataset.pg) { pdfBtn.hidden = true; return; }
+    // offset: 교안 쪽 번호(슬라이드 아래 번호)와 PDF 쪽 번호의 차이 (표지 때문에 보통 1)
+    const first = s.dataset.pg.split(/[–-]/)[0], gone = missing.has(d.file);
+    pdfBtn.hidden = false;
+    pdfBtn.textContent = `${d.name} - p.${s.dataset.pg}` + (gone ? ' (PDF 준비 중)' : '');
+    pdfBtn.classList.toggle('missing', gone);
+    if (gone) { pdfBtn.removeAttribute('href'); pdfBtn.title = '이 교안 PDF는 아직 올라오지 않았습니다'; }
+    else { pdfBtn.href = `${d.file}#page=${+first + (d.offset || 0)}`; pdfBtn.title = '교안 PDF를 이 쪽에서 엽니다'; }
+  }
+
+  // 넘치는 장은 글자 기준 크기를 조금씩 줄여 16:9 안에 맞춘다 (최소 18px)
+  function fitText() {
+    slides.forEach(s => {
+      const was = s.classList.contains('on'); s.classList.add('on');
+      // 지금 보이는 다시 그린 그림(SVG)들: 기준 높이(--mh)에서 시작
+      const figs = [...s.querySelectorAll('.swap:not(.show-orig) .rd svg, .plain-fig > svg')].map(g => {
+        const base = parseFloat(getComputedStyle(g.closest('.swap,.plain-fig')).getPropertyValue('--mh')) || 360;
+        g.style.height = base + 'px'; return { g, base, h: base };
+      });
+      const over = () => s.scrollHeight > s.clientHeight + 1;
+      const setH = (f, h) => { f.h = h; f.g.style.height = h + 'px'; };
+      let fs = 24; s.style.fontSize = fs + 'px';
+      // 넘치면 그림을 먼저 75%까지 줄이고, 그래도 넘치면 글자를 줄인다 (글자 최소 18px)
+      while (over()) {
+        const f = figs.find(f => f.h > f.base * .75);
+        if (f) setH(f, f.h - 10);
+        else if (fs > 18) { fs -= .5; s.style.fontSize = fs + 'px'; }
+        else break;
+      }
+      // 여백이 남으면 그림을 키워 그림 속 글자를 읽기 쉽게 한다 (최대 1.5배, 칸 너비를 넘지 않게)
+      if (fs === 24) figs.forEach(f => {
+        while (f.h < f.base * 1.5) {
+          const w = f.g.getBoundingClientRect().width, pw = f.g.parentElement.getBoundingClientRect().width;
+          if (w >= pw - 2) break;
+          setH(f, f.h + 10);
+          if (over() || f.g.getBoundingClientRect().width > pw + 1) { setH(f, f.h - 10); break; }
+        }
+      });
+      s.dataset.fit = fs;
+      if (!was) s.classList.remove('on');
+    });
+  }
+
+  // 목차
+  let html = '', last = null;
+  slides.forEach((s, k) => {
+    const t = s.querySelector('h2,h1')?.textContent.trim() || s.querySelector('.who,.qn')?.textContent.trim() || s.dataset.name;
+    const key = s.dataset.sec || s.dataset.name;
+    const rg = (DOCS[s.dataset.doc] && s.dataset.pg) ? `<em>${DOCS[s.dataset.doc].name} · p.${s.dataset.pg}</em>` : '';
+    if (key !== last) { html += `<a href="#${k + 1}" class="sec" data-k="${k}"><span>${s.dataset.sec || '·'}</span>${s.dataset.name}${rg}</a>`; last = key; if (s.classList.contains('opener') || !s.dataset.sec) return; }
+    html += `<a href="#${k + 1}" data-k="${k}"><span>${k + 1}</span>${t}</a>`;
+  });
+  const head = Object.values(DOCS).map(d => `<a href="${d.file}" target="_blank" rel="noopener" class="doc">${d.name}</a>`).join('');
+  toc.innerHTML = `<div class="tochead"><b>${document.title}</b>${head ? '<span>교안</span>' + head : ''}</div>` + html;
+
+  function fit() {
+    const r = view.getBoundingClientRect();
+    const s = Math.min((r.width - 32) / 1280, (r.height - 20) / 720);
+    stage.style.transform = `translate(-50%,-50%) scale(${Math.max(.2, s)})`;
+  }
+  function show(k) {
+    i = Math.max(0, Math.min(slides.length - 1, k));
+    slides.forEach((s, n) => s.classList.toggle('on', n === i));
+    if (document.activeElement !== go) go.value = i + 1;
+    document.getElementById('tot').textContent = `/ ${slides.length}`;
+    // 마지막으로 본 장을 기억해 다음에 열 때 이어서 보여 준다 (저장이 막힌 브라우저면 그냥 넘어감)
+    try { localStorage.setItem(KEY, i + 1); } catch (e) {}
+    document.getElementById('prog').style.width = ((i + 1) / slides.length * 100) + '%';
+    toc.querySelectorAll('a').forEach(a => a.classList.toggle('on', +a.dataset.k === i));
+    setPdf(slides[i]);
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  const setToc = on => { document.body.classList.toggle('toc-on', on); document.getElementById('tocBtn').setAttribute('aria-pressed', on); };
+
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.getElementById('next').onclick = () => show(i + 1);
+  document.getElementById('tocBtn').onclick = () => setToc(!document.body.classList.contains('toc-on'));
+  document.getElementById('scrim').onclick = () => setToc(false);
+  toc.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); show(+a.dataset.k); setToc(false); });
+  // 정답 칸은 눌러서 열고 닫는다 (넘기지 않음)
+  // 다시 그린 그림 ↔ 교안 원본 전환 (눌러도 장은 넘어가지 않음)
+  const label = o => o ? '<b>교안 원본</b> · 누르면 다시 그린 그림' : '<b>다시 그린 그림</b> · 누르면 원본';
+  // 크게 보기 창 (그림이 작아 글자가 안 보일 때)
+  const zoomer = document.createElement('div'); zoomer.id = 'zoomer'; zoomer.hidden = true;
+  zoomer.innerHTML = '<div class="zbox"></div><p class="zhint">그림을 누르면 원본 ↔ 다시 그린 그림 · 바깥을 누르거나 Esc로 닫기</p>';
+  document.body.appendChild(zoomer);
+  const zbox = zoomer.querySelector('.zbox');
+  const closeZoom = () => { zoomer.hidden = true; zbox.innerHTML = ''; };
+  zoomer.addEventListener('click', e => { if (!e.target.closest('.swap')) closeZoom(); });
+  const openZoom = w => {
+    const c = w.cloneNode(true); c.removeAttribute('style');
+    const g = w.querySelector('.rd svg'), vb = g && g.viewBox.baseVal;
+    if (vb && vb.height) c.style.setProperty('--ar', vb.width / vb.height);   // 가로세로 비율대로 화면에 맞춘다
+    c.querySelector('.rd svg')?.removeAttribute('style');
+    c.addEventListener('click', () => c.classList.toggle('show-orig'));
+    zbox.innerHTML = ''; zbox.appendChild(c); zoomer.hidden = false;
+  };
+  // 다시 그린 그림 ↔ 교안 원본 전환 (눌러도 장은 넘어가지 않음)
+  document.querySelectorAll('.swap').forEach(w => {
+    const t = w.querySelector('.swap-tag');
+    t.innerHTML = `<span>${label(false)}</span><button type="button" class="zoom">크게 보기</button>`;
+    const txt = t.firstElementChild;
+    const flip = () => { txt.innerHTML = label(w.classList.toggle('show-orig')); fitText(); };
+    t.querySelector('.zoom').addEventListener('click', e => { e.stopPropagation(); openZoom(w); });
+    w.addEventListener('click', e => { e.stopPropagation(); flip(); });
+    w.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === w) { e.preventDefault(); e.stopPropagation(); flip(); } });
+  });
+  document.querySelectorAll('.quiz .ans').forEach(a => a.addEventListener('click', e => { e.stopPropagation(); a.classList.toggle('open'); }));
+  // 마우스 클릭: 왼쪽 1/3은 이전, 나머지는 다음 (글자를 드래그해 선택한 중이면 넘기지 않음)
+  stage.addEventListener('click', e => {
+    if (e.target.closest('a,button,.ans,.swap') || String(getSelection())) return;
+    const r = stage.getBoundingClientRect();
+    show(i + (e.clientX - r.left < r.width / 3 ? -1 : 1));
+  });
+  // 오른쪽 아래 장 번호 칸: 숫자를 넣고 Enter로 이동, Esc로 취소
+  go.max = slides.length;
+  go.addEventListener('focus', () => go.select());
+  go.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Enter') { const n = parseInt(go.value); if (n) show(n - 1); go.blur(); }
+    else if (e.key === 'Escape') { go.value = i + 1; go.blur(); }
+  });
+  go.addEventListener('blur', () => { go.value = i + 1; });
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea')) return;
+    if (!zoomer.hidden) { if (e.key === 'Escape') closeZoom(); return; }   // 크게 보기 중에는 장을 넘기지 않음
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); show(i + 1); }
+    else if (e.key === ' ') { e.preventDefault(); show(e.shiftKey ? i - 1 : i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'm' || e.key === 'M') setToc(!document.body.classList.contains('toc-on'));
+    else if (e.key === 'Escape') setToc(false);
+  });
+  let x0 = null;
+  view.addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
+  view.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1)); x0 = null; });
+  addEventListener('resize', fit);
+  // 주소 뒤 #: 장 번호(#12), 예전 화면의 섹션 주소(#s11 → 11번 섹션 첫 장), 이름표(#intro)
+  function fromHash() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (/^\d+$/.test(h)) return +h - 1;
+    const m = h.match(/^s(\d+)$/);
+    const k = m ? slides.findIndex(x => x.dataset.sec === m[1].padStart(2, '0')) : /^[A-Z]\d+$/.test(h) ? slides.findIndex(x => x.dataset.sec === h) : slides.findIndex(x => h && x.id === h);
+    return k >= 0 ? k : null;
+  }
+  addEventListener('hashchange', () => { const k = fromHash(); if (k !== null) show(k); });
+  let saved = 0; try { saved = parseInt(localStorage.getItem(KEY)) || 0; } catch (e) {}
+  fit(); { const k = fromHash(); show(k !== null ? k : (saved || 1) - 1); }
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fitText(); show(i); });
+  // 그림이 늦게 불러와지면 크기가 바뀌므로 다 불러온 뒤 한 번 더 맞춘다
+  addEventListener('load', () => { fitText(); show(i); });
+})();
+</script>
+<script>
+// 교안 원본 이미지가 아직 없는 그림: 전환 대신 "준비 중" 표시
+document.querySelectorAll('.swap.noorig').forEach(w => {
+  const sp = w.querySelector('.swap-tag span'); if (sp) sp.innerHTML = '<b>다시 그린 그림</b> · 교안 원본 준비 중';
+  w.addEventListener('click', e => { if (!e.target.closest('.zoom')) e.stopImmediatePropagation(); }, true);
+});
+</script>
+</body>
+</html>
