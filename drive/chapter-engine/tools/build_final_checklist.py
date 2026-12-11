@@ -17,6 +17,7 @@ for sid, title, body in re.findall(r'<section id="([^"]+)" aria-labelledby="[^"]
             name = H.unescape(re.search(r'<strong>(.*?)</strong>', inner).group(1))
             sub = re.search(r'</strong><span>(.*?)</span>', inner)
             sub = H.unescape(sub.group(1)) if sub else ''
+            if 'final-check' in href: continue          # 이 페이지 자신은 빼기
             key = (href, sub)
             if key in seen: continue
             seen.add(key)
