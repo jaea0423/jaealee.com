@@ -117,3 +117,35 @@ render();
 '''
 open(OUT, 'w', encoding='utf-8').write(PAGE.replace('__DATA__', json.dumps(SECS, ensure_ascii=False)))
 print('ok', OUT, sum(len(x['items']) for x in SECS), 'items')
+
+# ── 인쇄용 PDF (lecture/final-check.pdf) — A4 한 장, 2단. 손으로 동그라미 · 점수를 적는 용도 ──
+import subprocess, html as _h
+PDF = OUT.replace('.html', '.pdf')
+TAG = {'노트': '노트', '문제지': '문제', '모의고사': '모의', '필기': '필기'}
+def sec_html(sec):
+    rows = ''.join(f'''<tr><td class="k">{TAG.get(it["k"], "")}</td><td class="n">{_h.escape(it["name"])}{f'<small>{_h.escape(it["sub"])}</small>' if it["sub"] else ''}</td>
+      <td class="c"><i></i></td><td class="c"><i></i></td><td class="s">{'<u></u>' if it["score"] else ''}</td><td class="c"><b>☆</b></td></tr>''' for it in sec['items'])
+    return f'<section><h2>{_h.escape(sec["title"])}<span>&nbsp;/ {len(sec["items"])}</span></h2><table><thead><tr><th></th><th>자료</th><th>1차</th><th>2차</th><th>점수</th><th>다시</th></tr></thead><tbody>{rows}</tbody></table></section>'
+order = {x['id']: x for x in SECS}
+left = [order[k] for k in ('all', 'dp', 'greedy', 'final-mock') if k in order]   # 왼쪽 단 / 오른쪽 단 — 항목 수가 비슷하게
+right = [x for x in SECS if x not in left]
+PRINT = f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>알고리즘 기말 진도 체크</title><style>
+@page{{size:A4;margin:12mm}}*{{box-sizing:border-box}}
+body{{margin:0;font-family:"Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#222;font-size:8.6pt}}
+header{{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.4pt solid #222;padding-bottom:2mm;margin-bottom:4mm}}
+h1{{margin:0;font-size:15pt;letter-spacing:-.02em}}header p{{margin:0;font-size:8pt;color:#555;text-align:right;line-height:1.5}}
+.cols{{display:grid;grid-template-columns:1fr 1fr;gap:6mm}}
+h2{{font-size:10pt;margin:0 0 1mm;padding:1mm 1.5mm;background:#ECF1FC;border-left:1.2mm solid #2966b1}}h2 span{{font-weight:400;color:#666;font-size:8pt}}
+section{{margin-bottom:3.2mm;break-inside:avoid}}table{{width:100%;border-collapse:collapse}}
+th{{font-size:7pt;font-weight:500;color:#666;text-align:center;padding:.6mm 0;border-bottom:.5pt solid #999}}th:nth-child(2){{text-align:left}}
+td{{border-bottom:.4pt solid #ddd;padding:.75mm .5mm;vertical-align:middle}}
+td.k{{width:7mm;color:#888;font-size:7pt}}td.n{{line-height:1.25}}td.n small{{color:#888;font-size:6.6pt;margin-left:1.5mm}}
+td.c{{width:8mm;text-align:center}}td.c i{{display:inline-block;width:4.6mm;height:4.6mm;border:.7pt solid #777;border-radius:50%}}
+td.c b{{font-weight:400;color:#999;font-size:9pt}}td.s{{width:11mm;text-align:center}}td.s u{{display:inline-block;width:9mm;border-bottom:.6pt solid #777;height:3.6mm}}
+</style></head><body><header><h1>알고리즘 기말 진도 체크</h1><p>12/17 16:30 ~ 18:30 · 공학6호관 690호<br>1차 · 2차 = 읽기 / 풀기 회차 · 점수 = 100점 만점 · 다시 = 다시 볼 것</p></header>
+<div class="cols"><div>{"".join(sec_html(x) for x in left)}</div><div>{"".join(sec_html(x) for x in right)}</div></div></body></html>'''
+tmp = PDF.replace('.pdf', '.print.html'); open(tmp, 'w', encoding='utf-8').write(PRINT)
+subprocess.run(['node', '-e', f'''const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage();
+await p.goto('file://{tmp}',{{waitUntil:'load'}});await p.pdf({{path:'{PDF}',preferCSSPageSize:true,printBackground:true}});await b.close()}})()'''], check=True)
+os.remove(tmp)
+print('ok', PDF)
