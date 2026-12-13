@@ -4,7 +4,7 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gx_core import huffman, codes, cost, name, assign, best_count, jobs, tree_svg
-from bt_common import Bk, pre, ctab, page, sst_svg, ss_sst, queens_sst, sol2_all, knap_bt, knap_opt, knap_rows, frac, F_, xs, sub
+from bt_common import Bk, pre, ctab, page, sst_svg, ss_sst, queens_sst, sol2_all, knap_bt, knap_opt, knap_rows, frac, F_, xs, sub, KN_CODE, KN_NOTE, SAFE_DEF, SOL2_CODE
 from graph_common import *
 W = '2026년 12월 9일 작성'
 SRC = {
@@ -119,7 +119,7 @@ return T'''
 # ════════════════ final-1 ════════════════
 F1 = [
 dict(type='short', lv='하', unit='강의실 배정', pts=8,
- q='<p>강의 10개의 시작 시간 S 와 끝 시간 F 이다 (F 오름차순). 빨리 끝나는 강의부터 배정하는 수업 알고리즘의 결과 L 을 쓰시오.</p>' + ctab(['i'] + [str(i) for i in range(10)], [['S'] + list(map(str, RS)), ['F'] + list(map(str, RF))]),
+ q='<p>강의 10개의 시작 시간 S 와 끝 시간 F 이다 (F 오름차순). 빨리 끝나는 강의부터 배정하는 알고리즘의 결과 L (고른 강의 번호) 을 쓰시오.</p>' + ctab(['i'] + [str(i) for i in range(10)], [['S'] + list(map(str, RS)), ['F'] + list(map(str, RF))]),
  show=xs(RL), alt=['0, 1, 3, 6, 8', '0,1,3,6,8', '01368'],
  exp='시작 0번 (끝 3) → ' + ' → '.join(f'{i}번 (S {s} ≥ {fk})' for i, s, k, fk, ok in RTR if ok) + f' → L = {xs(RL)}, 5개 (최적과 같다).', src=src('room', 'roomex')),
 dict(type='table', lv='중', unit='Huffman', pts=12,
@@ -134,15 +134,15 @@ dict(type='short', lv='하', unit='N-Queens', pts=8,
  q='<p>6-Queens 를 0행부터, 각 행에서 0열부터 놓아 보는 백트래킹으로 풀 때 처음 찾는 해 X 를 쓰시오. (X[k] = k 행 퀸의 열)</p>',
  show=xs(Q6), alt=['1, 3, 5, 0, 2, 4', '1,3,5,0,2,4', '135024'], exp='X[0] = 0 아래는 모두 실패 → X[0] = 1 → [1, 3, 5, 0, 2, 4].', src=src('nq', 'safe')),
 dict(type='table', lv='중', unit='subsetsum_sol2', pts=8,
- q=f'<p>A = {xs(SA)}, S = {SS} 에 수업의 subsetsum_sol2 (X[k] = 1 을 먼저, 그다음 0) 를 돌린다. 출력되는 X 를 출력 순서대로 쓰시오.</p>', head=['순서', 'X'],
+ q=f'<p>A = {xs(SA)}, S = {SS}, n = {len(SA)} 에 아래 subsetsum_sol2 를 subsetsum_sol2(0) 부터 돌린다 (X[k] = 1 을 먼저, 그다음 0). 출력되는 X 를 출력 순서대로 쓰시오.</p>' + pre(SOL2_CODE), head=['순서', 'X'],
  rows=[[str(k + 1), LST(x)] for k, x in enumerate(SOL2)],
  exp='포함 (1) 가지를 먼저 끝까지 보므로 3 + 5 + 2 ([1, 1, 0, 0, 1]) 가 먼저, 그다음 3 + 7 ([1, 0, 0, 1, 0]).', src=src('sol2')),
 dict(type='table', lv='중', unit='0/1 knapsack', pts=12,
- q=f'<p>가치 P = {xs(KP)}, 무게 S = {xs(KS_)}, K = {KK} (가성비 내림차순). 수업 코드 (가지로 가기 전 상한 검사, MP 는 리프 · 용량이 0 일 때 갱신) 로 풀 때 빈칸을 채우시오.</p>',
+ q=f'<p>가치 P = {xs(KP)}, 무게 S = {xs(KS_)}, K = {KK} (가성비 내림차순). 아래 knapsack 코드 (가지로 가기 전 상한 검사, MP 는 리프 · 용량이 0 일 때 갱신) 로 풀 때 빈칸을 채우시오.</p>' + pre(KN_CODE) + KN_NOTE,
  head=['가지', '상한 (또는 이유)', '감 / 안 감'], rows=knap_rows(KP, KS_, KK) + [['결과 X, MP', Bk(f'{xs(KX)}, {KMP}', f'{xs(KX).replace(" ", "")}, {KMP}'), '']],
  exp=f'가성비 6, 4, 3, 2. MP = {KMP} (아이템 0, 1 = 30 + 28, 무게 12 로 꽉 참). 이후 제외 가지들의 상한은 모두 {KMP} 이하라 가지 않는다.', src=src('bound', 'kcode')),
 dict(type='table', lv='중', unit='Prim 코드 추적', pts=12,
- q='<p>다음 그래프에 수업의 Prim 코드 (cost[v], E[v], min heap) 를 적용한다 (1 이 먼저 꺼내짐). 차례마다 꺼낸 노드, key, 그 뒤 바뀐 노드를 쓰시오. (바뀐 노드는 이름순 "노드 = 새 cost", 없으면 "없음")</p>' + gsvg(P1, G1, maxw=100, title='graph'),
+ q='<p>다음 그래프에 아래 Prim 코드 (cost[v], E[v], min heap) 를 적용한다 (1 이 먼저 꺼내짐). 차례마다 꺼낸 노드, key, 그 뒤 바뀐 노드를 쓰시오. (바뀐 노드는 이름순 "노드 = 새 cost", 없으면 "없음")</p>' + gsvg(P1, G1, maxw=100, title='graph') + pre(PRIM_CODE),
  head=PRIM_HEAD, rows=prim_trace_rows(PR1), exp=prim_trace_exp(PR1) + f'<br>cost[4] 는 8 → 6 → 2, cost[6] 은 10 → 1 로 줄어든다. MST 합 {C1}.', src=src('pkey', 'pcode')),
 dict(type='table', lv='중', unit='Kruskal', pts=10,
  q='<p>같은 그래프에 Kruskal 을 적용한다. 비용 순서대로 각 간선을 추가하면 O, 건너뛰면 X 를 쓰시오 (멈추는 곳까지). 건너뛴 간선이 만드는 사이클도 쓰시오.</p>',
@@ -219,8 +219,8 @@ dict(type='table', lv='중', unit='Prim (컷)', pts=10,
  head=['단계', '간선', '비용'], rows=[[str(k + 1), EB(s['e']), NB(G2[s['e']])] for k, s in enumerate(PC2)] + [['합', '', NB(C2)]],
  exp=' → '.join(f'{es(s["e"])} ({G2[s["e"]]})' for s in PC2) + f' = {C2}. 두 번째 단계 컷 {{f, g}} 의 간선은 e − g 12, e − f 8, d − f 11, b − f 10 → e − f.', src=src('prim')),
 dict(type='table', lv='중', unit='Kruskal (기호 바꿈)', pts=12,
- q='<p>Kruskal 을 다른 이름으로 쓴 코드이다. 같은 그래프에 적용할 때 각 간선을 R 에 넣으면 O, 아니면 X 를 쓰시오 (멈추는 곳까지). 그리고 root, merge 가 수업 코드의 무엇인지 쓰시오.</p>' + pre(KR_C),
- head=['항목', '답'], rows=[[f'{es(s["e"])} ({G2[s["e"]]})', OXB(s['add'])] for s in KR2] + [['root', Bk('find')], ['merge', Bk('union')]],
+ q='<p>Kruskal 을 다른 이름으로 쓴 코드이다. 같은 그래프에 적용할 때 각 간선을 R 에 넣으면 O, 아니면 X 를 쓰시오 (멈추는 곳까지). 그리고 root, merge 가 하는 일을 쓰시오.</p>' + pre(KR_C),
+ head=['항목', '답'], rows=[[f'{es(s["e"])} ({G2[s["e"]]})', OXB(s['add'])] for s in KR2] + [['root', Bk('노드가 속한 집합 (트리) 의 대표를 찾는다 (find)')], ['merge', Bk('두 집합을 하나로 합친다 (union)')]],
  exp=' → '.join(f'{es(s["e"])} {"O" if s["add"] else "X"}' for s in KR2) + '. a − b: a − c − e − d − b 로 연결, b − c: 이미 연결 → 건너뜀. 6개에서 멈춤.', src=src('ktr', 'kuf')),
 dict(type='essay', lv='상', unit='행렬 곱셈 순서', pts=16,
  q=f'<p>행렬 A₁ ~ Aₙ 의 크기가 d = [d₀, d₁, …, dₙ] 으로 주어지고 Aᵢ 의 크기는 <b>d[i − 1] × d[i]</b> 이다. (1) Aᵢ × ⋯ × Aⱼ 의 최소 비용 M[i][j] 의 점화식과 바닥 조건을 쓰고, (2) d = {xs(DD2)} 일 때 테이블 M 을 채워 M[1][4] 를 구하시오.</p>',
@@ -243,7 +243,7 @@ dict(type='short', lv='하', unit='Huffman cost', pts=8,
  q=f'<p>빈도수 a 4, b 6, c 6, d 9, e 15 의 Huffman 트리의 cost(T) 를 쓰시오. (빈도가 같으면 새로 만든 노드를 먼저 꺼낸다)</p>', show='90', alt=[],
  exp=' → '.join(f'{name(x)} + {name(y)} = {s}' for x, y, s in HM3) + '. cost = 대표 빈도의 합 10 + 15 + 25 + 40 = 90 (보조 명제 2).', src=src('cost', 'lem2')),
 dict(type='table', lv='하', unit='is_safe', pts=10,
- q='<p>4-Queens 에서 X = [1, 3] 까지 정했다 (0행 1열, 1행 3열). 2행의 각 열 c 에 대해 is_safe(2, c) 의 결과와 이유를 쓰시오.</p>', head=['c', '결과', '이유'],
+ q='<p>4-Queens 에서 X = [1, 3] 까지 정했다 (0행 1열, 1행 3열). 2행의 각 열 c 에 대해 is_safe(2, c) 의 결과와 이유를 쓰시오. (' + SAFE_DEF + ')</p>', head=['c', '결과', '이유'],
  rows=[['0', Bk('True', 'O', '가능'), Bk('없음', '-', '충돌 없음')], ['1', Bk('False', 'X'), Bk('0행과 같은 열', '같은 열')], ['2', Bk('False', 'X'), Bk('1행과 대각선', '대각선')], ['3', Bk('False', 'X'), Bk('1행과 같은 열', '같은 열')]],
  exp='c = 1: X[0] = 1 같은 열. c = 2: |X[1] − 2| = 1 = |1 − 2| → 대각선. c = 3: X[1] = 3 같은 열. c = 0: |1 − 0| = 1 ≠ 2, |3 − 0| = 3 ≠ 1 → 안전.', src=src('safe')),
 dict(type='essay', lv='상', unit='한계함수', pts=10,

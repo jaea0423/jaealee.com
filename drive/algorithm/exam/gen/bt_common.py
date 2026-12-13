@@ -62,7 +62,9 @@ const EXAM = [
 
 def OX(unit, pts, q, items, s):
     KOR = 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊ'
-    return dict(type='ox', lv='기초', unit=unit, pts=pts, q=f'<p>{q} 각 문장이 맞으면 O, 틀리면 X 를 고르시오.</p>', items=[[a, b] for a, b, _ in items],
+    import re as _re   # 그림 · 코드가 붙은 머리글은 <p> 밖에 둔다 (<p> 안에 <svg> · <pre> 를 넣지 않음)
+    m = _re.search(r'<(svg|pre|figure|div)', q); text, extra = (q[:m.start()], q[m.start():]) if m else (q, '')
+    return dict(type='ox', lv='기초', unit=unit, pts=pts, q=f'<p>{text.strip()} 각 문장이 맞으면 O, 틀리면 X 를 고르시오.</p>{extra}', items=[[a, b] for a, b, _ in items],
                 exp='<br>'.join(f'<b>{KOR[i]} ({"O" if b else "X"})</b> {e}' for i, (_, b, e) in enumerate(items)), src=s)
 
 # ═════════ 백트래킹 계산 도우미 ═════════
@@ -317,3 +319,58 @@ def knap_tree(P, S, K):
     t = kn(0, K, 0, [], '')
     st['best'][2] = 'ans'
     return t, st['MP']
+
+# ═════════ 문제에 그대로 넣는 코드 · 정의 (문제만 보고 풀 수 있게) ═════════
+KN_CODE = '''
+def knapsack(i, size, profit):
+    if i >= n or size == 0:
+        update_best(profit); return
+    if S[i] <= size:
+        B = frac_knapsack(i + 1, size - S[i])
+        if profit + P[i] + B > MP:
+            X[i] = 1; knapsack(i + 1, size - S[i], profit + P[i]); X[i] = 0
+    B = frac_knapsack(i + 1, size)
+    if profit + B > MP:
+        X[i] = 0; knapsack(i + 1, size, profit)'''
+KN_NOTE = '<p>frac_knapsack(i, r) = 아이템 i ~ n − 1 을 남은 용량 r 에 쪼개 넣을 수 있다고 할 때의 최대 가치 (상한). update_best(p) = p &gt; MP 이면 MP = p 로 바꾸고 그때의 X 를 저장. 첫 호출은 knapsack(0, K, 0), 시작할 때 MP = 0.</p>'
+NQ_CODE = '''
+def nqueens(k):
+    if k == N:
+        print(X)
+        return
+    for c in range(N):
+        if is_safe(k, c):
+            X[k] = c
+            nqueens(k + 1)'''
+SAFE_DEF = 'is_safe(k, c) = k 행 c 열에 퀸을 놓아도 0 ~ k − 1 행의 퀸과 같은 열 · 같은 대각선에 있지 않으면 True'
+SS_CODE = '''
+def sol(k, cur):
+    if k == n:
+        if cur == T:
+            print(X)
+        return
+    if cur + arr[k] <= T:
+        X[k] = 1; sol(k + 1, cur + arr[k])
+    X[k] = 0; sol(k + 1, cur)'''
+SOL2_CODE = '''
+def subsetsum_sol2(k):
+    if k == n:
+        if sum(A[i] for i in range(n) if X[i] == 1) == S:
+            print(X)
+        return
+    X[k] = 1
+    subsetsum_sol2(k + 1)
+    X[k] = 0
+    subsetsum_sol2(k + 1)'''
+SOLA_CODE = '''
+def subsetsum_sol(A, S):
+    if S == 0:
+        return []
+    if S < 0 or len(A) == 0:
+        return None
+    z = A[0]
+    B = A[1:]
+    result = subsetsum_sol(B, S - z)
+    if result is not None:
+        return [z] + result
+    return subsetsum_sol(B, S)'''
