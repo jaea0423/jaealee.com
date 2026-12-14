@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인공지능 기말 모의고사 2회</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Gothic:wght@400;700;800&family=Nanum+Gothic+Coding&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../exam-engine/exam.css">
+<style>:root{ --subject:#5B3CF5; }  /* 과목 색 — 이 한 줄만 과목마다 다르다 */</style>
+<script src="../../exam-engine/exam.js"></script>
+</head>
+<body>
+<div id="engineMissing" style="max-width:560px;margin:60px auto;padding:18px 20px;border:1.5px solid #141414;background:#fff;font:14px/1.7 sans-serif">
+시험지 엔진을 불러오지 못했습니다. 이 파일은 drive/exam-engine/exam.css · exam.js 와 함께 있어야 열립니다.</div>
+<script>
+/* 문제 속 그림 도우미 (이 시험지에서만 씀) */
+const GR=m=>'<table style="border-collapse:collapse">'+m.map(r=>'<tr>'+r.map(v=>'<td style="border:1px solid #444;width:24px;height:24px;padding:0;text-align:center;font-family:var(--gothic);font-size:13px">'+v+'</td>').join('')+'</tr>').join('')+'</table>';
+const CAP=(t,g)=>'<div style="text-align:center"><div style="font-family:var(--gothic);font-size:11.5px;margin-bottom:3px">'+t+'</div>'+g+'</div>';
+const ROW=(...x)=>'<div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0">'+x.join('')+'</div>';
+const TB=(h,rows)=>'<table style="border-collapse:collapse;margin:6px auto;font-size:12.5px">'+(h?'<tr>'+h.map(c=>'<th style="border:1px solid #444;padding:3px 8px">'+c+'</th>').join('')+'</tr>':'')+rows.map(r=>'<tr>'+r.map(c=>'<td style="border:1px solid #444;padding:3px 8px;text-align:center">'+c+'</td>').join('')+'</tr>').join('')+'</table>';
+const BOX=t=>'<div style="border:1px solid #444;padding:4px 9px;margin:6px 0;font-size:12.6px;line-height:1.75"><b style="font-family:var(--gothic)">보기</b>&nbsp; '+t+'</div>';
+const CODE=s=>'<pre>'+s.replace(/^\n/,'')+'</pre>';
+const META = {
+  org:'Kangwon National University CSE',
+  subject:'인공지능',
+  title:'모의고사 2회',
+  written:'2026년 12월 14일 작성',
+  slug:'ai-final-mock-2',
+  mcMax:0.6,
+  scope:`기말 범위 P1–P7 + 과제 코드 — 12.14 복습 수업에서 짚은 쪽만 · 19문항 100점(배점 다름) · 표·OX는 칸마다 부분점수 · 난이도: 중간고사보다 어렵게(비슷한 용어 섞은 보기)`,
+  oxLabels:["O", "X"],
+  srcHref:"slides.html",
+  blankW:200
+};
+const EXAM = [
+{ type:'mc',
+   lv:'중',
+   unit:"P1 단일 퍼셉트론 · 활성화 함수",
+   pts:3,
+   q:`<p>퍼셉트론과 활성화 함수(Activation Function)에 대한 설명으로 옳지 <b>않은</b> 것은?</p>`,
+   choices:[`단일 퍼셉트론은 입력을 여러 개 받아 출력 하나를 낸다`,`각 입력에는 가중치(weight)가 곱해진 뒤 모두 더해진다`,`활성화 함수는 입력 신호의 총합이 활성화를 일으킬지 정한다`,`AND와 OR는 구조가 달라 매개변수만 바꿔서는 만들 수 없다`],
+   answer:[4],
+   exp:`AND · NAND · OR는 <b>같은 구조</b>의 퍼셉트론에서 매개변수(가중치·임계값)만 바꾸면 만들어집니다(교안 11쪽). 그래서 ④가 틀린 문장입니다.<br>① 교안 10쪽 왼쪽 그림: 입력 x는 여러 개, 출력은 하나(교수님 12.14 "x는 여러 개 될 수도 있고"). ② 입력 × 가중치를 모두 더한 값이 임계값을 넘으면 1. ③ 17쪽 문장입니다. 18쪽 활성화 함수 종류(시그모이드·tanh·ReLU)는 "이런 게 있다" 정도면 됩니다.`,
+   src:[["P1","9","단일 퍼셉트론"],["P1","10","AND · NAND · OR"],["P1","15","활성화 함수"]] },
+
+{ type:'table',
+   lv:'중',
+   unit:"P1 로젠블랫 인용문 · 영어",
+   pts:6,
+   q:`<p>로젠블랫(Frank Rosenblatt)은 퍼셉트론 논문에서 "고등 유기체의 지각적 인식, 일반화, 기억, 사고 능력을 이해하려면 먼저 세 가지 근본 질문에 답해야 한다"고 썼다. 아래 한국어에 해당하는 영어를 보기에서 골라 쓰시오.</p>`
+     +BOX('perceptual recognition · generalization · recall · memorization · classification · optimization'),
+   head:["한국어","영어"],
+   rows:[["지각적 인식",blank('perceptual recognition',['Perceptual recognition','Perceptual Recognition'])],["일반화",blank('generalization',['Generalization','generalisation'])],["기억",blank('recall',['Recall'])]],
+   rubric:[["perceptual recognition",2],["generalization",2],["recall",2]],
+   exp:`교안 9쪽 인용문의 네 단어: perceptual recognition(지각적 인식), generalization(일반화), recall(기억), thinking(사고). 교수님 12.14 "지각적 인식, 일반화, 기억".<br>함정: '기억'을 memorization으로 쓰면 틀립니다 — 교안 단어는 <b>recall</b>입니다. classification(분류)·optimization(최적화)은 인용문에 없는 말입니다.`,
+   src:[["P1","8","로젠블랫 인용문의 네 단어"]] },
+
+{ type:'mc',
+   lv:'상',
+   unit:"P1 소프트맥스 · 공통 분모",
+   pts:6,
+   q:`<p>세 클래스 분류 신경망의 출력층 값 x = [x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>]에 소프트맥스 σ(x<sub>j</sub>) = ${F('e<sup>x<sub>j</sub></sup>','e<sup>x<sub>1</sub></sup> + e<sup>x<sub>2</sub></sup> + e<sup>x<sub>3</sub></sup>')}를 적용한다. 다른 값은 그대로 두고 x<sub>1</sub>만 커지면 어떻게 되는가?</p>`,
+   choices:[`σ(x<sub>1</sub>)만 커지고 σ(x<sub>2</sub>), σ(x<sub>3</sub>)는 변하지 않는다`,`σ(x<sub>1</sub>)은 커지고 나머지 둘은 작아지며, 세 값의 합은 1이다`,`세 값이 모두 커지고, 세 값의 합도 1보다 커진다`,`분모는 그대로이고 σ(x<sub>1</sub>)의 분자만 커진다`],
+   answer:[2],
+   exp:`분모는 <b>모든 출력에 똑같이</b> 들어가는 합(e<sup>x<sub>1</sub></sup> + e<sup>x<sub>2</sub></sup> + e<sup>x<sub>3</sub></sup>)입니다. x<sub>1</sub>이 커지면 분모도 커지므로 σ(x<sub>2</sub>), σ(x<sub>3</sub>)는 작아지고, 합은 항상 1(확률)입니다.<br>예: x = [ln 2, ln 3, ln 5] → 2, 3, 5 → 0.2, 0.3, 0.5. x<sub>1</sub>만 ln 12로 바꾸면 12, 3, 5 → 분모 20 → 0.6, 0.15, 0.25(합 1).<br>①·④ 분모가 바뀌는 것을 놓친 함정. ③ 소프트맥스 출력의 합은 언제나 1입니다(교안 24쪽, 교수님 12.14 "값 합이 1임(확률값이라서)").`,
+   src:[["P1","17","소프트맥스"],["P1","18","분자는 내 값, 분모는 모든 값의 합"]] },
+
+{ type:'ox',
+   lv:'중',
+   unit:"P2 경사 하강법 식 · 기울기 반대 방향",
+   pts:6,
+   q:`<p>경사 하강법(Gradient Descent)의 갱신 식 w ← w − η ${F('∂L','∂w')}에 대한 설명이다(L은 손실, 손실 곡선은 아래로 볼록). 맞으면 O, 틀리면 X를 고르시오.</p>`,
+   items:[[`기울기 ${F('∂L','∂w')}가 양수인 지점에서 한 번 갱신하면 w는 커진다.`,false],
+          [`η는 학습률(learning rate)로, 한 번에 얼마나 움직일지를 정한다.`,true],
+          [`가중치가 여러 개일 때 각 w마다 따로 미분하는 것을 편미분(partial derivative)이라 한다.`,true]],
+   rubric:[["ㄱ 맞힘",2],["ㄴ 맞힘",2],["ㄷ 맞힘",2]],
+   exp:`ㄱ <b>X</b> — 식에서 기울기를 <b>빼므로</b>, 기울기가 양수면 w는 <b>작아집니다</b>(음수면 커짐). 기울기는 손실이 커지는 방향이라 그 반대로 가야 최소점에 가까워집니다(교안 18쪽 3번, 교수님 12.14 "기울기가 양수일 때는 w가 줄어들어야 하고 음수라면 w는 커져야 함").<br>ㄴ <b>O</b> — 교안 15쪽 η = 학습률. ㄷ <b>O</b> — 교수님 12.14 "각각의 w마다 미분을 하면 편미분".`,
+   src:[["P2","55","경사 하강법 식"],["P2","57","기울기가 양수이면"],["P2","59","빼기 = 반대 방향"]] },
+
+{ type:'mc',
+   lv:'중',
+   unit:"P2 손실 그릇 · iteration",
+   pts:3,
+   q:`<p>신경망 학습에 대한 설명으로 옳은 것은?</p>`,
+   choices:[`미니배치 하나를 보고 가중치를 갱신할 때마다 epoch이 1씩 늘어난다`,`미니배치 크기를 키우면 1 epoch의 iteration 수가 늘어난다`,`iteration 한 번마다 가중치를 한 번 업데이트한다`,`손실 L을 높이로 그린 그릇 모양 그래프에서 학습의 목표는 맨 위 지점이다`],
+   answer:[3],
+   exp:`iteration = 미니배치 하나를 보고 가중치를 <b>한 번</b> 업데이트하는 것(교안 8쪽).<br>① 미니배치 하나를 보고 한 번 갱신하는 것은 <b>iteration</b>입니다. epoch은 전체 데이터를 한 바퀴 다 보았을 때 1 늘어납니다(용어를 바꾼 함정). ② 미니배치가 클수록 묶음 수가 줄어 iteration은 <b>줄어듭니다</b>(1,000개: 100씩 → 10번, 10씩 → 100번). ④ 그릇 그래프(교안 14쪽)의 바닥 두 축은 가중치 w<sub>0</sub>, w<sub>1</sub>, 높이는 손실이고, 목표는 손실이 최소인 <b>맨 아래</b>입니다(교수님 12.14 "그 최소값의 위치는 저 그물 맨 아래").`,
+   src:[["P2","42","용어 네 개"],["P2","54","손실 그릇"]] },
+
+{ type:'table',
+   lv:'중',
+   unit:"P3 교안 8쪽 · 역전파 값 채우기",
+   pts:8,
+   q:`<p>사과 3개(개당 120원)와 귤 2개(개당 200원)를 사고 소비세 1.1을 곱하는 계산 그래프이다. 화살표 위 검은 숫자는 순전파 값, 아래 빨간 글씨는 역전파 값이다. 빈칸 (ㄱ)–(ㄹ)의 역전파 값을 쓰시오.</p><svg viewBox="0 0 400 290" style="width:100%;max-width:400px;display:block;margin:6px auto" font-family="Nanum Gothic, sans-serif" font-size="15"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs><text x="2" y="29" text-anchor="start" fill="#555" font-size="13">사과 개수</text><line x1="64" y1="24" x2="189" y2="55" stroke="#333" stroke-width="1.4" marker-end="url(#ah)"/><text x="111.5" y="26.78" text-anchor="middle" font-weight="700">3</text><text x="111.5" y="56.78" text-anchor="middle" fill="#C0392B" font-weight="700">(ㄴ)</text><text x="2" y="105" text-anchor="start" fill="#555" font-size="13">사과 가격</text><line x1="64" y1="100" x2="189" y2="69" stroke="#333" stroke-width="1.4" marker-end="url(#ah)"/><text x="111.5" y="79.22" text-anchor="middle" font-weight="700">120</text><text x="111.5" y="109.22" text-anchor="middle" fill="#C0392B" font-weight="700">(ㄱ)</text><text x="2" y="189" text-anchor="start" fill="#555" font-size="13">귤 가격</text><line x1="64" y1="184" x2="189" y2="215" stroke="#333" stroke-width="1.4" marker-end="url(#ah)"/><text x="111.5" y="186.78" text-anchor="middle" font-weight="700">200</text><text x="111.5" y="216.78" text-anchor="middle" fill="#C0392B" font-weight="700">2.2</text><text x="2" y="265" text-anchor="start" fill="#555" font-size="13">귤 개수</text><line x1="64" y1="260" x2="189" y2="229" stroke="#333" stroke-width="1.4" marker-end="url(#ah)"/><text x="111.5" y="239.22" text-anchor="middle" font-weight="700">2</text><text x="111.5" y="269.22" text-anchor="middle" fill="#C0392B" font-weight="700">(ㄷ)</text><line x1="216" y1="74" x2="273" y2="131" stroke="#333" stroke-width="1.4" marker-end="url(#ah)"/><text x="228.5" y="98.5" text-anchor="middle" font-weight="700">360</text><text x="266.5" y="106.5" text-anchor="middle" fill="#C0392B" font-weight="700">1.1</text><line x1="216" y1="210" x2="273" y2="153" stroke="#333" stroke-width="1.4" marker-end="url(#ah)"/><text x="226.5" y="193.5" text-anchor="middle" font-weight="700">400</text><text x="266.5" y="187.5" text-anchor="middle" fill="#C0392B" font-weight="700">1.1</text><line x1="301" y1="142" x2="332" y2="142" stroke="#333" stroke-width="1.4" marker-end="url(#ah)"/><text x="316.5" y="134.0" text-anchor="middle" font-weight="700">760</text><text x="316.5" y="163.0" text-anchor="middle" fill="#C0392B" font-weight="700">1.1</text><text x="348" y="286" text-anchor="middle" fill="#555" font-size="13">소비세</text><line x1="348" y1="268" x2="348" y2="158" stroke="#333" stroke-width="1.4" marker-end="url(#ah)"/><text x="341" y="222" text-anchor="end" font-weight="700">1.1</text><text x="355" y="222" fill="#C0392B" font-weight="700">(ㄹ)</text><line x1="364" y1="142" x2="397" y2="142" stroke="#333" stroke-width="1.4" marker-end="url(#ah)"/><text x="382.5" y="134.0" text-anchor="middle" font-weight="700">836</text><text x="382.5" y="163.0" text-anchor="middle" fill="#C0392B" font-weight="700">1</text><text x="397" y="114" text-anchor="end" fill="#555" font-size="13">지불 금액</text><circle cx="205" cy="62" r="16" fill="#fff" stroke="#333" stroke-width="1.5"/><text x="205" y="68" text-anchor="middle" font-size="18" font-weight="700">×</text><circle cx="205" cy="222" r="16" fill="#fff" stroke="#333" stroke-width="1.5"/><text x="205" y="228" text-anchor="middle" font-size="18" font-weight="700">×</text><circle cx="285" cy="142" r="16" fill="#fff" stroke="#333" stroke-width="1.5"/><text x="285" y="148" text-anchor="middle" font-size="18" font-weight="700">+</text><circle cx="348" cy="142" r="16" fill="#fff" stroke="#333" stroke-width="1.5"/><text x="348" y="148" text-anchor="middle" font-size="18" font-weight="700">×</text></svg>`,
+   head:["빈칸","역전파 값"],
+   rows:[["(ㄱ) 사과 가격",blank('3.3',[])],["(ㄴ) 사과 개수",B('132')],["(ㄷ) 귤 개수",B('220')],["(ㄹ) 소비세",B('760')]],
+   rubric:[["(ㄱ) 3.3",2],["(ㄴ) 132",2],["(ㄷ) 220",2],["(ㄹ) 760",2]],
+   exp:`오른쪽 끝 1에서 출발합니다. <b>곱셈 노드</b>는 받은 값에 <b>상대편 순전파 값</b>을 곱해 보내고, <b>덧셈 노드</b>는 받은 값을 그대로 보냅니다.<br>(ㄹ) 소비세 쪽: 1 × 상대편 760 = <b>760</b>. 덧셈 노드로는 1 × 1.1 = 1.1이 가고, 덧셈 노드는 양쪽에 1.1을 그대로 보냅니다.<br>(ㄱ) 사과 가격: 1.1 × 상대편 개수 3 = <b>3.3</b>. (ㄴ) 사과 개수: 1.1 × 상대편 가격 120 = <b>132</b>. (ㄷ) 귤 개수: 1.1 × 가격 200 = <b>220</b>(귤 가격은 1.1 × 2 = 2.2, 그림에 주어짐).<br>뜻: 사과가 1개 늘면 지불 금액이 132원 늘어납니다(교수님 12.14 110의 의미와 같은 이야기).`,
+   src:[["P3","73","8쪽 역전파 값 채우기"],["P3","74","오른쪽부터 한 노드씩"]] },
+
+{ type:'mc',
+   lv:'상',
+   unit:"P3 역전파 값의 의미 · 계산",
+   pts:5,
+   q:`<p>사과 1개 150원 × 2개 × 소비세 1.2 = 지불 금액 360원의 계산 그래프에서, 역전파로 '사과 개수'에 도착한 값은 180이다. 다른 값은 그대로 두고 사과를 5개 사면 지불 금액은?</p>`,
+   choices:[`900원`,`540원`,`1,080원`,`367.2원`],
+   answer:[1],
+   exp:`180 = "사과 개수가 1 늘면 지불 금액이 180원 늘어난다"는 뜻입니다(교수님 12.14). 2개 → 5개는 3개 증가이므로 360 + 3 × 180 = <b>900원</b>. 검산: 5 × 150 × 1.2 = 900.<br>② 540 = 1개만 늘린 값(360 + 180). ③ 1,080 = 4개를 늘린 값(5개를 '5개 증가'로 착각). ④ 367.2 = 사과 <b>가격</b>에 도착하는 값 2.4(= 1.2 × 2)를 개수 쪽에 쓴 값(360 + 3 × 2.4) — 가격과 개수를 바꾼 함정.`,
+   src:[["P3","76","개수에 도착한 값의 뜻"],["P3","78","W를 바꾸면"]] },
+
+{ type:'table',
+   lv:'중',
+   unit:"P4 25쪽 판서 · 배치 정규화 평균 방향",
+   pts:4,
+   q:`<p>MLP의 한 층에 미니배치 샘플 4개(S1–S4)가 들어왔고, 샘플마다 특징(feature)이 3칸이다. 배치 정규화(Batch Normalization)를 할 때 빈칸에 알맞은 수를 쓰시오.</p>`
+     +TB(['','특징 1','특징 2','특징 3'],[['S1','1','8','3'],['S2','3','4','3'],['S3','5','6','3'],['S4','7','2','3']]),
+   head:["구하는 것","값"],
+   rows:[["이 층에서 구하는 평균의 개수",blank('3',['3개'])],["특징 2에 대해 구하는 평균",B('5')]],
+   rubric:[["평균 3개",2],["특징 2의 평균 5",2]],
+   exp:`배치 정규화는 <b>같은 칸(같은 특징)끼리, 모든 샘플에 걸쳐</b> 평균·표준편차를 구합니다(교안 25쪽 판서, 교수님 12.14 "네 칸 중 1번 칸(모든 샘플의 첫 번째 특징)"). 그래서 평균은 특징 수만큼 <b>3개</b>입니다.<br>특징 2 = 세로 한 줄: ${F('8 + 4 + 6 + 2','4')} = ${F('20','4')} = <b>5</b>.<br>함정: S1 한 행의 평균 ${F('1 + 8 + 3','3')} = 4를 구하면 방향이 틀린 것이고, 그렇게 하면 평균이 샘플 수(4개)만큼 나옵니다.`,
+   src:[["P4","94","1번 칸 = 모든 샘플의 첫 특징"],["P4","96","세로로 평균"]] },
+
+{ type:'mc',
+   multi:true,
+   lv:'중',
+   unit:"P4 배치 정규화 · 드롭아웃",
+   pts:6,
+   q:`<p>배치 정규화와 드롭아웃에 대한 설명으로 옳은 것을 모두 고르시오. (모두 고르시오)</p>`,
+   choices:[`배치 정규화는 Affine 계층 다음, ReLU 활성화 함수 앞에 놓인다`,`배치 정규화는 층 중간에서 평균과 표준편차를 구해 값의 분포를 맞춘다`,`드롭아웃은 매 학습 단계에서 반드시 같은 뉴런을 0으로 만든다`,`드롭아웃은 훈련 데이터에만 너무 맞춰지는 과적합을 완화한다`,`배치 정규화는 한 샘플 안의 모든 특징을 모아 평균 하나를 구한다`],
+   answer:[1,2,4],
+   rubric:[["정답 보기(①·②·④)를 하나 고를 때마다 2점", 6], ["오답 보기(③·⑤)를 하나 고를 때마다 2점 감점 · 아무것도 고르지 않으면 0점 · 최저 0점 (실제 부분점수 방식은 공지되지 않아 추측)", null]],
+   exp:`① 24쪽 Affine → Batch Norm → ReLU. ② 22–23쪽(교수님 12.14 "평균 표준편차를 구해서 분포의 중심점들을 맞춰 주는 과정"). ④ 33쪽, 과적합(Overfitting) 완화.<br>③ "반드시 같은" 단정 함정 — 매번 무작위로 <b>다른</b> 뉴런을 0으로 만듭니다. ⑤ 한 샘플(한 행)의 특징을 모으는 것이 아니라 <b>같은 특징을 모든 샘플에 걸쳐</b> 모읍니다(25쪽 판서).`,
+   src:[["P4","90","배치 정규화란"],["P4","91","24쪽 순서"],["P4","98","드롭아웃"]] },
+
+{ type:'table',
+   lv:'상',
+   unit:"P5 스트라이드 · 패딩 · 풀링 결과 크기",
+   pts:8,
+   q:`<p>각 경우의 출력 크기를 쓰시오. (패딩 = 입력 둘레에 0을 붙이는 폭, 공식 없이 한 줄을 그려서 세면 된다)</p>`,
+   head:["조건","출력 크기"],
+   rows:[["입력 9×9 · 필터 3×3 · 스트라이드 3 · 패딩 0",blank('3×3',['3x3','3*3'])],
+         ["입력 5×5 · 필터 3×3 · 스트라이드 1 · 패딩 1",blank('5×5',['5x5','5*5'])],
+         ["입력 7×7 · 필터 3×3 · 스트라이드 2 · 패딩 1",blank('4×4',['4x4','4*4'])],
+         ["입력 8×8 · 최대 풀링 창 2×2 · 스트라이드 2",blank('4×4',['4x4','4*4'])]],
+   rubric:[["3×3",2],["5×5",2],["4×4",2],["4×4 (풀링)",2]],
+   exp:`한 줄만 그리고, 창(필터 길이)의 왼쪽 끝이 놓이는 칸을 셉니다(교안 17쪽 "공식 외울 필요 없음, 그려서 확인").<br>① 9칸, 창 3칸, 3칸씩 → 1·4·7번째 → <b>3×3</b>. ② 패딩 1로 7칸, 창 3칸, 1칸씩 → 1–5번째 → <b>5×5</b>(크기 유지). ③ 패딩 1로 9칸, 창 3칸, 2칸씩 → 1·3·5·7번째 → <b>4×4</b>. ④ 풀링도 창이 움직이는 방식은 같습니다: 8칸, 창 2칸, 2칸씩(겹치지 않음) → 1·3·5·7번째 → <b>4×4</b>.<br>스트라이드를 키우면 출력이 작아지고, 패딩을 하면 커집니다.`,
+   src:[["P5","131","결과 크기 세기"],["P5","137","패딩"],["P5","140","스트라이드"],["P5","150","풀링"]] },
+
+{ type:'mc',
+   lv:'중',
+   unit:"P5 3D 합성곱 · 필터 개수와 채널",
+   pts:5,
+   q:`<p>입력 (C, H, W) = (3, 6, 6)에 3×3×3 필터 4개를 스트라이드 1, 패딩 0으로 적용한다. 출력의 (C, H, W)는?</p>`,
+   choices:[`(3, 4, 4)`,`(12, 4, 4)`,`(4, 4, 4)`,`(4, 6, 6)`],
+   answer:[3],
+   exp:`필터 하나는 입력 채널 수(3)에 맞춘 3D이고, 채널마다 곱해 더한 뒤 <b>채널끼리 다시 더해 2D 한 장</b>이 나옵니다. 필터가 4개(FN = 4)면 4장 → 출력 채널 <b>4</b>(교안 20–21쪽, 교수님 12.14 "마지막 FN이 생겨서 3D가 되는 거임, 이게 채널축이 된 거고"). 크기: 6칸에 창 3칸, 1칸씩 → 4곳 → 4×4.<br>① 입력 채널 수를 그대로 둔 함정. ② 3채널 × 4개를 곱한 함정(채널끼리 더해서 한 장). ④ 패딩이 없으므로 6×6이 유지되지 않습니다. 다음 층의 필터는 3×3×4가 됩니다.`,
+   src:[["P5","144","3D 합성곱"],["P5","145","필터 FN개 → FN장"]] },
+
+{ type:'ox',
+   lv:'중',
+   unit:"P5 인식 어려움 · CNN이 나온 이유 · 블록도 · 풀링",
+   pts:8,
+   q:`<p>CNN에 대한 다음 문장이 맞으면 O, 틀리면 X를 고르시오.</p>`,
+   items:[[`같은 고양이라도 각도 · 조명 · 가림에 따라 픽셀 숫자가 크게 달라져서 컴퓨터가 인식하기 어렵다.`,true],
+          [`완전연결층(Fully Connected layer)은 입력을 1차원으로 펴기 때문에 이미지의 공간 정보를 잃는다.`,true],
+          [`CNN은 합성곱 계층과 풀링 계층을 새로 넣으면서 Affine(완전연결) 계층을 모두 없앤 구조이다.`,false],
+          [`풀링(Pooling) 계층은 창 안의 값에 곱할 가중치를 학습한다.`,false]],
+   rubric:[["ㄱ 맞힘",2],["ㄴ 맞힘",2],["ㄷ 맞힘",2],["ㄹ 맞힘",2]],
+   exp:`ㄱ <b>O</b> — 교안 5쪽. ㄴ <b>O</b> — 10쪽: 완전연결층은 평탄화(flatten)로 위·아래 이웃 픽셀이 멀어져 공간 정보가 사라지고, 그래서 CNN이 나왔습니다(교수님 12.14 "기존 mlp가 못한 거").<br>ㄷ <b>X</b> — 9쪽: CNN은 기존 신경망에 합성곱(Convolution)·풀링(Pooling) 계층이 <b>새로 추가된</b> 구조입니다. 9쪽 예시도 Conv → ReLU → Pooling을 반복한 뒤 끝은 <b>Affine → ReLU → Affine → Softmax</b>로, Affine 계층이 그대로 남아 있습니다.<br>ㄹ <b>X</b> — 풀링은 <b>학습하지 않습니다</b>(학습할 매개변수 없음). 이미 나온 값으로 최댓값이나 평균만 구합니다(23–24쪽, 교수님 "풀링은 학습하지 않음").`,
+   src:[["P5","122","이미지와 숫자"],["P5","123","CNN이 나온 이유"],["P5","151","풀링 특징"]] },
+
+{ type:'table',
+   lv:'중',
+   unit:"P6 LSTM 셀 상태 갱신",
+   pts:6,
+   q:`<p>LSTM의 셀 상태 갱신 식 C<sub>t</sub> = f<sub>t</sub> × C<sub>t−1</sub> + i<sub>t</sub> × C̃<sub>t</sub>에서 이전 셀 상태 C<sub>t−1</sub> = 10, 망각 게이트 f<sub>t</sub> = 0.3, 입력 게이트 i<sub>t</sub> = 0.5, 새 셀 상태 후보(candidate) C̃<sub>t</sub> = 4이다. 빈칸을 채우시오.</p>`,
+   head:["구하는 것","값"],
+   rows:[["이전 셀 상태 중 잊는 비율 (%)",blank('70',['70%'])],["새 후보에서 셀 상태에 담는 몫 (i<sub>t</sub> × C̃<sub>t</sub>)",B('2')],["새 셀 상태 C<sub>t</sub>",B('5')]],
+   rubric:[["70%",2],["2",2],["5",2]],
+   exp:`f<sub>t</sub>는 이전 셀 상태를 <b>남기는</b> 비율입니다. 0.3이면 30% 남기고 <b>70% 잊습니다</b>(교수님 12.14 "0.6이면 0.4 정도 잊겠다는 거임").<br>남는 몫 = 0.3 × 10 = 3, 담는 몫 = 0.5 × 4 = <b>2</b>(입력 게이트가 알려 준 만큼만 후보를 담음), C<sub>t</sub> = 3 + 2 = <b>5</b>(교안 24쪽).<br>함정: f<sub>t</sub> = 0.3을 "30% 잊음"으로 읽으면 틀립니다.`,
+   src:[["P6","174","새 셀 상태 = 남길 몫 + 담을 몫"],["P6","175","한 칸 계산"]] },
+
+{ type:'table',
+   lv:'하',
+   unit:"P6 순차 데이터의 특징 · 영어",
+   pts:3,
+   q:`<p>순차 데이터(Sequential Data)의 특징 설명이다. 알맞은 영어 용어를 보기에서 골라 쓰시오.</p><p style="line-height:1.7">(가) 원소의 순서를 바꾸면 의미가 사라지거나 왜곡된다<br>(나) 값들이 시간의 흐름에 따라 이어진 구조를 가진다<br>(다) 데이터마다 길이가 다를 수 있다</p>`
+     +BOX('Order dependence · Temporal structure · Variable length · Weight sharing · Spatial structure · Fixed length'),
+   head:["빈칸","용어"],
+   rows:[["(가)",blank('Order dependence',['order dependence','Order Dependence'])],["(나)",blank('Temporal structure',['temporal structure','Temporal Structure'])],["(다)",blank('Variable length',['variable length','Variable Length'])]],
+   rubric:[["Order dependence",1],["Temporal structure",1],["Variable length",1]],
+   exp:`교안 1쪽 세 줄(교수님 12.14 "order dependence, temporal structure, variable length 이 3줄 설명하신 거 같아").<br>Weight sharing은 RNN이 FNN과 다른 점(4쪽), Spatial structure(공간 구조)는 CNN이 지키려던 것(P5), Fixed length는 가변 길이의 반대입니다.`,
+   src:[["P6","160","순차 데이터 특징 세 가지"]] },
+
+{ type:'short',
+   lv:'하',
+   unit:"P6 가중치 공유 · 영어 철자",
+   pts:3,
+   q:`<p>RNN이 순방향 신경망(FNN)과 달리 모든 시점에서 같은 가중치 W를 다시 쓰는 성질을 영어 두 단어로 쓰시오.</p>`,
+   show:`Weight sharing(가중치 공유)`,
+   alt:["Weight sharing","weight sharing","Weight Sharing","Weight-sharing","weight-sharing","가중치 공유"],
+   exp:`교안 4쪽 RNN과 FNN의 차이 2번 "Weight sharing"입니다. 교수님 12.14 "그거를 weight sharing이라고 표현함 … w를 공유하기 때문에 이론적으로는 인풋값(길이)이 달라도 돌아갈 수 있음".`,
+   src:[["P6","164","FNN과 차이"],["P6","165","길이가 달라도"]] },
+
+{ type:'table',
+   lv:'상',
+   unit:"P7 세 어텐션 차이",
+   pts:6,
+   q:`<p>트랜스포머의 세 어텐션 설명이다. 알맞은 이름을 보기에서 골라 기호로 쓰시오.</p>`
+     +BOX('ⓐ 인코더 셀프 어텐션(Encoder Self-Attention)<br>ⓑ 마스크드 셀프 어텐션(Masked Self-Attention)<br>ⓒ 인코더–디코더 어텐션(Encoder-Decoder Attention)<br>ⓓ 마스크드 인코더 어텐션(Masked Encoder Attention)<br>ⓔ 위치 인코딩(Positional Encoding)<br>ⓕ 멀티 헤드 풀링(Multi-Head Pooling)'),
+   head:["설명","기호"],
+   rows:[["디코더 아래쪽에 있고, Q · K · V가 모두 디코더 입력에서 나오며, 미래 토큰을 가린다",blank('ⓑ',['b','B','(b)'])],
+         ["디코더 가운데에 있고, Q는 디코더에서, K · V는 인코더 출력에서 온다",blank('ⓒ',['c','C','(c)'])],
+         ["인코더에 있고, Q · K · V가 모두 입력 문장에서 나오며 가리는 칸이 없다",blank('ⓐ',['a','A','(a)'])]],
+   rubric:[["ⓑ",2],["ⓒ",2],["ⓐ",2]],
+   exp:`교안 11쪽 구조도의 주황 어텐션 상자는 인코더 1개, 디코더 2개입니다(교수님 12.14 "어텐션 3개 … 이거 잘 알아둬야 함").<br>· 인코더 셀프: Q · K · V 모두 인코더, 마스크 없음. · 마스크드 셀프: Q · K · V 모두 디코더, 미래 토큰을 가림(33–34쪽). · 인코더–디코더(크로스): Q = 디코더, K · V = 인코더(35쪽).<br>ⓓ 인코더에는 마스킹을 하지 않으므로 없는 이름입니다. ⓔ는 어텐션이 아니고, ⓕ는 없는 이름입니다.`,
+   src:[["P7","216","세 어텐션 차이 표"],["P7","193","어텐션 3개 위치"]] },
+
+{ type:'mc',
+   multi:true,
+   lv:'상',
+   unit:"P7 Q · K · V · 위치 인코딩 · 정규화 · 멀티 헤드",
+   pts:6,
+   q:`<p>트랜스포머에 대한 설명으로 옳은 것을 모두 고르시오. (모두 고르시오)</p>`,
+   choices:[`소프트맥스를 거친 어텐션 가중치 표는 열(키)마다 합이 1이다`,`셀프 어텐션의 Q, K, V는 같은 입력에 서로 다른 가중치 W를 곱해 만든다`,`위치 인코딩 벡터는 앞쪽 칸일수록 위치에 따라 급격히, 뒤쪽 칸일수록 천천히 바뀐다`,`배치 정규화는 샘플마다 평균을 구하므로, 샘플이 N개면 평균도 N개다`,`멀티 헤드 어텐션은 헤드를 여러 개 두지만, 모든 헤드가 같은 한 가지 관계만 배운다`],
+   answer:[2,3],
+   rubric:[["정답 보기(②·③)를 하나 고를 때마다 3점", 6], ["오답 보기(①·④·⑤)를 하나 고를 때마다 3점 감점 · 아무것도 고르지 않으면 0점 · 최저 0점 (실제 부분점수 방식은 공지되지 않아 추측)", null]],
+   exp:`② 교수님 12.14 "자기 자신으로 키 밸류를 만들고(웨이트는 조금씩 다름)". ③ 15쪽 위치 인코딩 그림(교수님 "급격하게 바뀐다. 앞쪽. 조금씩 늘어난다. 뒤쪽").<br>① 소프트맥스는 쿼리 한 줄(<b>행</b>)마다 합이 1입니다(판서 3×3 표). ④ 30쪽 첫 번째 정육면체: 배치 정규화는 <b>채널마다</b> 평균 하나 — 채널이 5개면 평균 5개입니다(축을 바꾼 함정). ⑤ 헤드를 여러 개 두는 이유가 바로 토큰 사이의 <b>다양한 관계</b>를 배우기 위해서입니다(22쪽, 교수님 12.14 "다양한 관계를 배우기 위해서 셀프 어텐션을 멀티로 하겠다").`,
+   src:[["P7","197","Q · K · V"],["P7","195","위치 인코딩 그림"],["P7","202","멀티 헤드 어텐션"],["P7","206","30쪽 배치 정규화"]] },
+
+{ type:'short',
+   lv:'하',
+   unit:"P7 위치 인코딩 · 영어 철자",
+   pts:3,
+   q:`<p>트랜스포머는 문장을 한 번에 받아 단어의 순서 정보가 없다. 그래서 단어마다 위치 정보를 담은 벡터를 만들어 입력 임베딩에 더한다. 이것의 영어 이름을 쓰시오. (두 단어)</p>`,
+   show:`Positional Encoding(위치 인코딩)`,
+   alt:["Positional Encoding","Positional encoding","positional encoding","Position Encoding","position encoding","위치 인코딩"],
+   exp:`교안 11쪽 구조도의 물결 기호, 15쪽 Positional Encoding입니다. 교수님 12.14가 멀티 헤드 어텐션과 함께 "중요하다고 강조"했고, "이거 왜 해 주는지 짚고 넘어가면 된다". RNN은 차례로 받으니 순서가 저절로 들어가지만, 트랜스포머는 순환이 없어 위치 정보를 더해 줘야 합니다. 철자: Positional(-al).`,
+   src:[["P7","194","위치 인코딩"],["P7","192","11쪽 구조도"]] },
+
+{ type:'mc',
+   lv:'상',
+   unit:"과제 코드 · 줄 순서",
+   pts:5,
+   q:`<p>과제(MLP) 코드의 학습 반복문에서 <b>두 줄의 순서</b>가 바뀌었다. 바로잡는 방법으로 옳은 것은?</p>`
+     +CODE(`
+1  for epoch in range(1, EPOCHS + 1):
+2      model.train()
+3      for images, labels in train_loader:
+4          optimizer.zero_grad()
+5          outputs = model(images)
+6          loss = criterion(outputs, labels)
+7          optimizer.step()
+8          loss.backward()`),
+   choices:[`7·8번 줄 교환: 기울기를 계산한 다음에 그 기울기로 가중치를 갱신해야 한다`,`4·5번 줄 교환: 예측값을 먼저 낸 다음에 가중치를 0으로 초기화해야 한다`,`5·6번 줄 교환: 손실을 먼저 계산한 다음에 그 손실로 예측값을 내야 한다`,`4·8번 줄 교환: 기울기를 계산한 다음에 기울기를 0으로 초기화해야 한다`],
+   answer:[1],
+   exp:`원본 순서: zero_grad(기울기 0으로 초기화) → model(images)(순전파 예측) → criterion(손실 계산) → <b>loss.backward()(역전파로 기울기 계산) → optimizer.step()(가중치 갱신)</b>. 기울기가 있어야 그 기울기로 갱신할 수 있으므로 7·8번 줄을 바꿉니다.<br>② zero_grad는 가중치가 아니라 <b>기울기</b>를 0으로 만듭니다. ③ 손실은 예측값이 있어야 계산합니다. ④ 기울기를 계산하자마자 0으로 지우면 갱신할 수 없습니다.`,
+   src:[["과제 코드","111","예측 → 손실 → 역전파 → 갱신"],["과제 코드","114","이렇게 나오면 틀립니다"]] }
+];
+</script>
+</body>
+</html>

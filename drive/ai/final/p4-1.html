@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인공지능 P4 배치 정규화 · 드롭아웃 · 1회</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Gothic:wght@400;700;800&family=Nanum+Gothic+Coding&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../exam-engine/exam.css">
+<style>:root{ --subject:#5B3CF5; }  /* 과목 색 — 이 한 줄만 과목마다 다르다 */</style>
+<script src="../../exam-engine/exam.js"></script>
+</head>
+<body>
+<div id="engineMissing" style="max-width:560px;margin:60px auto;padding:18px 20px;border:1.5px solid #141414;background:#fff;font:14px/1.7 sans-serif">
+시험지 엔진을 불러오지 못했습니다. 이 파일은 drive/exam-engine/exam.css · exam.js 와 함께 있어야 열립니다.</div>
+<script>
+const META = {
+  org:'Kangwon National University CSE',
+  subject:'인공지능',
+  title:'P4 배치 정규화 · 드롭아웃 · 1회',
+  written:'2026년 12월 14일 작성',
+  slug:"ai-final-p4-1",
+  lectureBase:'../lecture',
+  mcMax:0.6,
+  scope:"P4 학습 관련 기술 — 배치 정규화(22–24쪽 개념·순서, 25쪽 판서: 평균 방향) · 드롭아웃(33쪽) · 12.14 복습 수업 기준 · 최적화 방법·가중치 초기값·γβ 제외(오답 보기로만) · 8문항 100점 · 부분점수 있음",
+  oxLabels:["O", "X"],
+  srcHref:"slides.html",
+  blankW:200
+};
+const EXAM = [
+{
+ "type": "ox",
+ "lv": "하",
+ "unit": "P4 학습 관련 기술 · 배치 정규화·드롭아웃",
+ "pts": 12,
+ "q": "<p>다음 문장이 맞으면 O, 틀리면 X를 고르시오.</p>",
+ "items": [
+  [
+   "배치 정규화(Batch Normalization, BN)는 층 중간에서 값들의 평균과 표준편차를 구해 분포의 중심을 맞춰 주는 과정이다.",
+   true
+  ],
+  [
+   "드롭아웃(Dropout)은 학습 중 무작위로 고른 일부 뉴런의 출력을 0으로 만든다.",
+   true
+  ],
+  [
+   "드롭아웃은 매 학습 단계에서 항상 같은 뉴런을 0으로 만든다.",
+   false
+  ]
+ ],
+ "rubric": [
+  [
+   "ㄱ",
+   4
+  ],
+  [
+   "ㄴ",
+   4
+  ],
+  [
+   "ㄷ",
+   4
+  ]
+ ],
+ "exp": "ㄱ(O) 교수님 12.14: \"값들을 중간중간에 평균·표준편차를 구해서 분포의 중심점들을 맞춰 주는 과정\". ㄴ(O) 교안 33쪽: 무작위로 일부 뉴런을 0으로 바꿉니다.<br>ㄷ(X) \"항상 같은\"이 오답 장치입니다. 한 번 0으로 만들어 학습한 뒤에는 <b>다른</b> 뉴런을 0으로 만듭니다(교수님 12.14 \"다른 것도 손상을 시켜, 똑같은 거 말고\").",
+ "src": [
+  [
+   "P4",
+   "90",
+   "정규화 = 평균·표준편차로 중심을 맞춤"
+  ],
+  [
+   "P4",
+   "98",
+   "드롭아웃 — 일부 뉴런을 0으로"
+  ],
+  [
+   "P4",
+   "101",
+   "P4 · 이렇게 나오면 틀립니다"
+  ]
+ ]
+},
+
+{
+ "type": "table",
+ "lv": "중",
+ "unit": "P4 학습 관련 기술 · 24쪽 계층 순서",
+ "pts": 15,
+ "q": "<p>배치 정규화를 사용하는 신경망의 계층 순서를 왼쪽에서 오른쪽으로 그렸다. (ㄱ)–(ㄷ)에 들어갈 계층을 보기에서 골라 쓰시오. (같은 것을 여러 번 써도 된다. 마지막 Affine 앞의 두 묶음은 Affine으로 시작해 같은 순서로 되풀이된다)</p><div style=\"margin:8px 0 6px;line-height:2.1\"><span style=\"display:inline-block;border:1.2px solid #141414;padding:2px 7px;margin:3px 0;font-family:var(--gothic);font-size:12.5px;white-space:nowrap\">입력</span><span style=\"margin:0 4px;font-size:12px\">→</span><span style=\"display:inline-block;border:1.2px solid #141414;padding:2px 7px;margin:3px 0;font-family:var(--gothic);font-size:12.5px;white-space:nowrap\">Affine</span><span style=\"margin:0 4px;font-size:12px\">→</span><span style=\"display:inline-block;border:1.2px solid #141414;padding:2px 7px;margin:3px 0;font-family:var(--gothic);font-size:12.5px;white-space:nowrap\">(ㄱ)</span><span style=\"margin:0 4px;font-size:12px\">→</span><span style=\"display:inline-block;border:1.2px solid #141414;padding:2px 7px;margin:3px 0;font-family:var(--gothic);font-size:12.5px;white-space:nowrap\">(ㄴ)</span><span style=\"margin:0 4px;font-size:12px\">→</span><span style=\"display:inline-block;border:1.2px solid #141414;padding:2px 7px;margin:3px 0;font-family:var(--gothic);font-size:12.5px;white-space:nowrap\">Affine</span><span style=\"margin:0 4px;font-size:12px\">→</span><span style=\"display:inline-block;border:1.2px solid #141414;padding:2px 7px;margin:3px 0;background:#e6e6e6;font-family:var(--gothic);font-size:12.5px;white-space:nowrap\">Batch Norm</span><span style=\"margin:0 4px;font-size:12px\">→</span><span style=\"display:inline-block;border:1.2px solid #141414;padding:2px 7px;margin:3px 0;font-family:var(--gothic);font-size:12.5px;white-space:nowrap\">(ㄷ)</span><span style=\"margin:0 4px;font-size:12px\">→</span><span style=\"display:inline-block;border:1.2px solid #141414;padding:2px 7px;margin:3px 0;font-family:var(--gothic);font-size:12.5px;white-space:nowrap\">Affine</span><span style=\"margin:0 4px;font-size:12px\">→</span><span style=\"display:inline-block;border:1.2px solid #141414;padding:2px 7px;margin:3px 0;font-family:var(--gothic);font-size:12.5px;white-space:nowrap\">Softmax</span></div><p style=\"font-size:12.5px\">보기: Softmax · Pooling · ReLU · Dropout · Batch Norm · Affine</p>",
+ "head": [
+  "빈칸",
+  "계층"
+ ],
+ "rows": [
+  [
+   "(ㄱ)",
+   {
+    "a": "Batch Norm",
+    "alt": [
+     "Batch Norm",
+     "BatchNorm",
+     "Batch Normalization",
+     "Batch normalization",
+     "batch normalization",
+     "Batch norm",
+     "batch norm",
+     "BN",
+     "배치 정규화",
+     "배치정규화"
+    ]
+   }
+  ],
+  [
+   "(ㄴ)",
+   {
+    "a": "ReLU",
+    "alt": [
+     "ReLU",
+     "Relu",
+     "relu",
+     "RELU",
+     "렐루"
+    ]
+   }
+  ],
+  [
+   "(ㄷ)",
+   {
+    "a": "ReLU",
+    "alt": [
+     "ReLU",
+     "Relu",
+     "relu",
+     "RELU",
+     "렐루"
+    ]
+   }
+  ]
+ ],
+ "rubric": [
+  [
+   "(ㄱ)",
+   5
+  ],
+  [
+   "(ㄴ)",
+   5
+  ],
+  [
+   "(ㄷ)",
+   5
+  ]
+ ],
+ "exp": "교안 24쪽 순서: <b>Affine(wx + b) → Batch Norm → ReLU</b>가 한 묶음으로 반복되고, 마지막은 Affine → Softmax입니다(교수님 12.14 \"이 그림 순서 같은 거 알아놔야 할 것 같아. 빈칸 뚫는다거나\").<br>(ㄱ) Affine 바로 다음은 Batch Norm, (ㄴ) 그다음 활성화 함수 ReLU, (ㄷ) 두 번째 묶음도 Batch Norm 다음은 ReLU입니다. Dropout·Pooling은 이 그림에 없습니다.",
+ "src": [
+  [
+   "P4",
+   "91",
+   "Affine → Batch Norm → ReLU"
+  ],
+  [
+   "P4",
+   "92",
+   "wx + b 다음, 활성화 함수 전에"
+  ]
+ ]
+},
+
+{
+ "type": "short",
+ "lv": "중",
+ "unit": "P4 학습 관련 기술 · BN 평균 개수",
+ "pts": 10,
+ "q": "<p>MLP의 한 층에서, 미니배치 샘플 S1, S2, …, S32의 값이 아래처럼 샘플마다 한 행(특징 6개)으로 놓여 있다. 배치 정규화가 이 층에서 구하는 평균은 모두 몇 개인가?</p><table style=\"border-collapse:collapse;margin:8px auto 4px;font-size:12.5px;text-align:center\"><tr><th style=\"border:1px solid #141414;padding:3px 9px;background:#f2f2f2\"></th><th style=\"border:1px solid #141414;padding:3px 9px;background:#f2f2f2\">특징1</th><th style=\"border:1px solid #141414;padding:3px 9px;background:#f2f2f2\">특징2</th><th style=\"border:1px solid #141414;padding:3px 9px;background:#f2f2f2\">…</th><th style=\"border:1px solid #141414;padding:3px 9px;background:#f2f2f2\">특징6</th></tr><tr><td style=\"border:1px solid #141414;padding:3px 9px\">S1</td><td style=\"border:1px solid #141414;padding:3px 9px\">·</td><td style=\"border:1px solid #141414;padding:3px 9px\">·</td><td style=\"border:1px solid #141414;padding:3px 9px\">…</td><td style=\"border:1px solid #141414;padding:3px 9px\">·</td></tr><tr><td style=\"border:1px solid #141414;padding:3px 9px\">S2</td><td style=\"border:1px solid #141414;padding:3px 9px\">·</td><td style=\"border:1px solid #141414;padding:3px 9px\">·</td><td style=\"border:1px solid #141414;padding:3px 9px\">…</td><td style=\"border:1px solid #141414;padding:3px 9px\">·</td></tr><tr><td style=\"border:1px solid #141414;padding:3px 9px\">⋮</td><td style=\"border:1px solid #141414;padding:3px 9px\">⋮</td><td style=\"border:1px solid #141414;padding:3px 9px\">⋮</td><td style=\"border:1px solid #141414;padding:3px 9px\"></td><td style=\"border:1px solid #141414;padding:3px 9px\">⋮</td></tr><tr><td style=\"border:1px solid #141414;padding:3px 9px\">S32</td><td style=\"border:1px solid #141414;padding:3px 9px\">·</td><td style=\"border:1px solid #141414;padding:3px 9px\">·</td><td style=\"border:1px solid #141414;padding:3px 9px\">…</td><td style=\"border:1px solid #141414;padding:3px 9px\">·</td></tr></table>",
+ "show": "6(개)",
+ "alt": [
+  "6",
+  "6개",
+  "여섯 개",
+  "여섯"
+ ],
+ "exp": "배치 정규화는 <b>같은 특징(같은 열)끼리</b>, 미니배치의 모든 샘플에 걸쳐 평균·표준편차를 구합니다(교안 25쪽 판서, 교수님 12.14 \"네 칸 중 1번 칸 — 모든 샘플의 첫 번째 특징\"). 특징이 6개이므로 평균도 6개입니다.<br>32는 샘플(행)마다 평균을 낼 때의 개수로, 축을 바꾼 오답입니다.",
+ "src": [
+  [
+   "P4",
+   "94",
+   "1번 칸: 모든 샘플의 첫 번째 특징"
+  ],
+  [
+   "P4",
+   "95",
+   "칸마다 따로: 평균이 칸 수만큼"
+  ]
+ ]
+},
+
+{
+ "type": "mc",
+ "lv": "중",
+ "unit": "P4 학습 관련 기술 · BN 평균 계산",
+ "pts": 12,
+ "q": "<p>MLP의 한 층에서 미니배치 샘플 3개의 값이 아래와 같다. 배치 정규화가 <b>특징 2</b>를 맞출 때 쓰는 평균은?</p><table style=\"border-collapse:collapse;margin:8px auto 4px;font-size:12.5px;text-align:center\"><tr><th style=\"border:1px solid #141414;padding:3px 9px;background:#f2f2f2\"></th><th style=\"border:1px solid #141414;padding:3px 9px;background:#f2f2f2\">특징1</th><th style=\"border:1px solid #141414;padding:3px 9px;background:#f2f2f2\">특징2</th><th style=\"border:1px solid #141414;padding:3px 9px;background:#f2f2f2\">특징3</th></tr><tr><td style=\"border:1px solid #141414;padding:3px 9px\">S1</td><td style=\"border:1px solid #141414;padding:3px 9px\">9</td><td style=\"border:1px solid #141414;padding:3px 9px\">2</td><td style=\"border:1px solid #141414;padding:3px 9px\">4</td></tr><tr><td style=\"border:1px solid #141414;padding:3px 9px\">S2</td><td style=\"border:1px solid #141414;padding:3px 9px\">12</td><td style=\"border:1px solid #141414;padding:3px 9px\">6</td><td style=\"border:1px solid #141414;padding:3px 9px\">4</td></tr><tr><td style=\"border:1px solid #141414;padding:3px 9px\">S3</td><td style=\"border:1px solid #141414;padding:3px 9px\">6</td><td style=\"border:1px solid #141414;padding:3px 9px\">1</td><td style=\"border:1px solid #141414;padding:3px 9px\">1</td></tr></table>",
+ "choices": [
+  "3",
+  "5",
+  "9",
+  "6"
+ ],
+ "answer": [
+  1
+ ],
+ "exp": "특징 2 열의 값 2, 6, 1을 모든 샘플에 걸쳐 평균 냅니다: (2 + 6 + 1) × <span class=\"frac\"><span class=\"num\">1</span><span class=\"den\">3</span></span> = 3.<br>② 5는 S1 한 행(9, 2, 4)의 평균으로, 행 방향으로 잘못 낸 값입니다. ③ 9는 특징 1 열의 평균입니다. ④ 6은 S2의 특징 2 값 하나일 뿐입니다.",
+ "src": [
+  [
+   "P4",
+   "96",
+   "세로(같은 칸)로 평균을 냅니다"
+  ],
+  [
+   "P4",
+   "95",
+   "칸마다 따로: 평균이 칸 수만큼"
+  ]
+ ]
+},
+
+{
+ "type": "mc",
+ "multi": true,
+ "rubric": [["정답 보기(②·④)를 하나 고를 때마다 7점", 14], ["오답 보기(①·③·⑤)를 하나 고를 때마다 7점 감점 · 아무것도 고르지 않으면 0점 · 최저 0점 (실제 부분점수 방식은 공지되지 않아 추측)", null]],
+ "lv": "상",
+ "unit": "P4 학습 관련 기술 · 25쪽 판서",
+ "pts": 14,
+ "q": "<p>MLP에서 미니배치 샘플 S1, …, Sm이 각각 4칸(특징 4개)짜리 한 행으로 놓여 있다. 이 층에 배치 정규화를 적용할 때의 설명으로 옳은 것을 고르시오. (모두 고르시오)</p>",
+ "choices": [
+  "샘플 하나(한 행)의 4칸 값으로 평균을 하나 구한다",
+  "같은 칸(같은 특징)끼리 S1부터 Sm까지 모든 샘플의 값으로 평균을 구한다",
+  "샘플 수 m이 바뀌면 평균의 개수도 반드시 m개로 바뀐다",
+  "특징이 4개이므로 평균과 표준편차가 각각 4개 구해진다",
+  "교안 24쪽 그림 순서로는 ReLU를 통과한 값에 배치 정규화를 적용한다"
+ ],
+ "answer": [
+  2,
+  4
+ ],
+ "exp": "② 교수님 12.14: \"어떤 축으로 평균을 구하냐 — 네 칸 중 1번 칸(모든 샘플의 첫 번째 특징), 두 번째 칸들의 특징 …\". ④ 칸마다 하나씩이므로 4칸이면 평균 4개, 표준편차 4개입니다.<br>① 행 방향(샘플 하나)으로 내는 것은 배치 정규화가 아닙니다. ③ 평균 개수는 특징(칸) 수로 정해지고 m과 상관없습니다. m은 평균 하나를 구할 때 쓰는 값의 개수입니다. ⑤ 순서는 Affine → Batch Norm → ReLU이므로 BN은 ReLU <b>전</b>입니다.",
+ "src": [
+  [
+   "P4",
+   "94",
+   "1번 칸: 모든 샘플의 첫 번째 특징"
+  ],
+  [
+   "P4",
+   "95",
+   "칸마다 따로: 평균이 칸 수만큼"
+  ],
+  [
+   "P4",
+   "92",
+   "wx + b 다음, 활성화 함수 전에"
+  ]
+ ]
+},
+
+{
+ "type": "short",
+ "lv": "하",
+ "unit": "P4 학습 관련 기술 · English",
+ "pts": 10,
+ "q": "<p>학습 단계마다 무작위로 일부 뉴런을 0으로 만들어(떨어뜨려) 학습시키는 방법의 이름을 영어로 쓰시오.</p>",
+ "show": "Dropout(드롭아웃)",
+ "alt": [
+  "Dropout",
+  "dropout",
+  "Drop out",
+  "drop out",
+  "Drop-out",
+  "drop-out",
+  "DropOut"
+ ],
+ "exp": "Dropout = drop(떨어뜨리다) + out. 교수님 12.14: \"드롭아웃은 뭘 떨어뜨리겠다는 거임. 랜덤하게\". 0이 된 뉴런에 연결된 선도 그 단계에서는 끊긴 것처럼 됩니다(교안 33쪽).",
+ "src": [
+  [
+   "P4",
+   "98",
+   "드롭아웃 — 일부 뉴런을 0으로"
+  ]
+ ]
+},
+
+{
+ "type": "mc",
+ "lv": "상",
+ "unit": "P4 학습 관련 기술 · 드롭아웃의 목적",
+ "pts": 12,
+ "q": "<p>드롭아웃(Dropout)을 사용하는 목적으로 가장 적절한 것은?</p>",
+ "choices": [
+  "학습률을 단계마다 조절해 손실의 최솟값에 더 빨리 다가가려고",
+  "학습을 시작하기 전에 가중치의 처음 값을 알맞게 정하려고",
+  "훈련 데이터에만 맞춰지는 과적합(Overfitting)을 줄이려고",
+  "각 층에 들어가는 값들의 평균과 표준편차를 맞춰 분포를 고르게 하려고"
+ ],
+ "answer": [
+  3
+ ],
+ "exp": "교수님 12.14: \"일부러 트레이닝 데이터를 손상시켜서 과적합 문제를 완화함\". 일부 뉴런을 0으로 만들어도 성능이 나오게 학습시키면 훈련 데이터에만 맞추는 것을 막습니다.<br>① 최적화 방법(Optimizer)의 설명이고, ② 가중치 초기값의 설명입니다. 둘 다 이번 시험 범위가 아닌 1쪽 목차 1·2번 항목입니다. ④ 배치 정규화의 설명입니다.",
+ "src": [
+  [
+   "P4",
+   "99",
+   "과적합을 완화합니다"
+  ],
+  [
+   "P4",
+   "89",
+   "범위 (1쪽 목차)"
+  ]
+ ]
+},
+
+{
+ "type": "table",
+ "lv": "상",
+ "unit": "P4 학습 관련 기술 · 드롭아웃 정리",
+ "pts": 15,
+ "q": "<p>다음 문장의 빈칸 (ㄱ)–(ㄷ)에 들어갈 말을 보기에서 골라 쓰시오.</p><p>\"드롭아웃은 ( ㄱ ) 단계에서 무작위로 일부 뉴런의 출력을 ( ㄴ )으로 만들어 ( ㄷ )을 완화한다.\"</p><p style=\"font-size:12.5px\">보기: 테스트 · 학습 · 1 · 0 · 과소적합(Underfitting) · 과적합(Overfitting)</p>",
+ "head": [
+  "빈칸",
+  "답"
+ ],
+ "rows": [
+  [
+   "(ㄱ)",
+   {
+    "a": "학습",
+    "alt": [
+     "훈련",
+     "training",
+     "Training",
+     "train"
+    ]
+   }
+  ],
+  [
+   "(ㄴ)",
+   {
+    "a": "0",
+    "alt": [
+     "영"
+    ]
+   }
+  ],
+  [
+   "(ㄷ)",
+   {
+    "a": "과적합(Overfitting)",
+    "alt": [
+     "과적합",
+     "Overfitting",
+     "overfitting",
+     "오버피팅"
+    ]
+   }
+  ]
+ ],
+ "rubric": [
+  [
+   "(ㄱ)",
+   5
+  ],
+  [
+   "(ㄴ)",
+   5
+  ],
+  [
+   "(ㄷ)",
+   5
+  ]
+ ],
+ "exp": "교안 33쪽과 교수님 12.14 설명: 어떤 <b>학습</b> 스텝에서 뉴런을 <b>0</b>으로 바꾸고(\"손상을 시킨다는 건 0으로 바꾼다는 의미\"), 그 효과로 <b>과적합</b>을 완화합니다.<br>오답 짝: 테스트(드롭아웃은 학습할 때 쓰는 방법), 1(0으로 끄는 것), 과소적합(반대말 — 드롭아웃은 모델을 더 단순하게 만드는 쪽이라 과소적합을 고치는 방법이 아닙니다).",
+ "src": [
+  [
+   "P4",
+   "98",
+   "드롭아웃 — 일부 뉴런을 0으로"
+  ],
+  [
+   "P4",
+   "99",
+   "과적합을 완화합니다"
+  ]
+ ]
+}
+];
+</script>
+</body>
+</html>

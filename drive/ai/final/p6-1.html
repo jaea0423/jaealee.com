@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인공지능 P6 순환 신경망 · 1회</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Gothic:wght@400;700;800&family=Nanum+Gothic+Coding&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../exam-engine/exam.css">
+<style>:root{ --subject:#5B3CF5; }  /* 과목 색 — 이 한 줄만 과목마다 다르다 */</style>
+<script src="../../exam-engine/exam.js"></script>
+</head>
+<body>
+<div id="engineMissing" style="max-width:560px;margin:60px auto;padding:18px 20px;border:1.5px solid #141414;background:#fff;font:14px/1.7 sans-serif">
+시험지 엔진을 불러오지 못했습니다. 이 파일은 drive/exam-engine/exam.css · exam.js 와 함께 있어야 열립니다.</div>
+<script>
+const META = {
+  org:'Kangwon National University CSE',
+  subject:'인공지능',
+  title:'P6 순환 신경망 · 1회',
+  written:'2026년 12월 14일 작성',
+  slug:'ai-final-p6-1',
+  lectureBase:'../lecture',
+  mcMax:0.6,
+  scope:`P6 RNN 교안 1·3·4·18–25쪽 (12.14 짚은 쪽) · 10문항 · 배점 다름 · 부분점수 있음 · GRU·12쪽 수식 계산 제외`,
+  oxLabels:["O", "X"],
+  srcHref:"slides.html",
+  blankW:200
+};
+const EXAM = [
+{ type:'table',
+   lv:'하',
+   unit:"P6 RNN · 순차 데이터의 특징",
+   pts:12,
+   q:`<p>순차 데이터(Sequential Data)의 특징을 설명한 문장이다. 각 설명에 맞는 특징을 아래 보기에서 골라 영어로 쓰시오.</p>
+<p>(1) 원소의 순서를 바꾸면 의미나 해석이 달라질 수 있다.<br>(2) 원소가 정해진 순서로(흔히 시간의 흐름에 따라) 관측·생성된다.<br>(3) 예시마다 길이가 다를 수 있다. (문장마다 단어 수가 다름)</p>
+<p style="border:1px solid #999;padding:6px 10px">보기 : Fixed length · Order dependence · Weight sharing · Variable length · Spatial structure · Temporal structure</p>`,
+   head:["설명","특징 (영어)"],
+   rows:[
+     ["(1)", blank('Order dependence',['order dependence','순서 의존성'])],
+     ["(2)", blank('Temporal structure',['temporal structure','시간 구조'])],
+     ["(3)", blank('Variable length',['variable length','가변 길이'])]
+   ],
+   rubric:[["Order dependence",4],["Temporal structure",4],["Variable length",4]],
+   exp:`교안 1쪽의 세 줄이 순차 데이터의 특징입니다(교수님 12.14 "이 3줄 설명").<br>· Order dependence(순서 의존성): 순서를 바꾸면 뜻이 달라짐<br>· Temporal structure(시간 구조): 정해진 순서(흔히 시간)대로 관측·생성됨<br>· Variable length(가변 길이): 예시마다 길이가 다름<br>오답 보기: Fixed length는 가변 길이의 반대입니다. Weight sharing은 데이터의 특징이 아니라 RNN이 FNN과 다른 점(4쪽)입니다. Spatial structure(공간 구조)는 CNN이 지키려던 이미지의 공간 정보(P5)입니다.`,
+   src:[["P6","160","순차 데이터의 특징 세 가지"]] },
+
+{ type:'ox',
+   lv:'중',
+   unit:"P6 RNN · 펼친 그림과 가중치 공유",
+   pts:12,
+   q:`<p>아래는 RNN을 시간 방향으로 펼친(Unrolled) 그림이다. x는 입력, h는 은닉 상태(hidden state)이다. 각 문장이 맞으면 O, 틀리면 X를 고르시오.</p>
+<svg viewBox="0 0 330 130" width="330" height="130" role="img" aria-label="펼친 RNN: 입력 x0, x1, x2가 각각 A로 들어가고, A에서 h0, h1, h2가 나오며, A에서 다음 A로 화살표가 이어진다" style="display:block;margin:6px 0;max-width:100%;font-family:'Nanum Gothic',sans-serif">
+<defs><marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#141414"/></marker></defs>
+<g fill="none" stroke="#141414" stroke-width="1.5">
+<rect x="30" y="45" width="50" height="36" rx="4"/><rect x="140" y="45" width="50" height="36" rx="4"/><rect x="250" y="45" width="50" height="36" rx="4"/>
+<path d="M55 110V84" marker-end="url(#ar1)"/><path d="M165 110V84" marker-end="url(#ar1)"/><path d="M275 110V84" marker-end="url(#ar1)"/>
+<path d="M55 45V20" marker-end="url(#ar1)"/><path d="M165 45V20" marker-end="url(#ar1)"/><path d="M275 45V20" marker-end="url(#ar1)"/>
+<path d="M80 63H137" marker-end="url(#ar1)"/><path d="M190 63H247" marker-end="url(#ar1)"/>
+</g>
+<g fill="#141414" font-size="14" text-anchor="middle">
+<text x="55" y="68">A</text><text x="165" y="68">A</text><text x="275" y="68">A</text>
+<text x="55" y="126">x<tspan font-size="10" dy="3">0</tspan></text><text x="165" y="126">x<tspan font-size="10" dy="3">1</tspan></text><text x="275" y="126">x<tspan font-size="10" dy="3">2</tspan></text>
+<text x="55" y="13">h<tspan font-size="10" dy="3">0</tspan></text><text x="165" y="13">h<tspan font-size="10" dy="3">1</tspan></text><text x="275" y="13">h<tspan font-size="10" dy="3">2</tspan></text>
+</g></svg>`,
+   items:[
+     [`그림의 A 세 개는 서로 다른 층(layer)이므로 각자 다른 가중치를 가진다.`,false],
+     [`세 A는 모두 같은 가중치 W를 쓰며, 이를 weight sharing(가중치 공유)이라 한다.`,true],
+     [`A에서 오른쪽 A로 가는 가로 화살표는 은닉 상태를 다음 시점으로 넘기는 것이다.`,true],
+     [`입력이 x<sub>0</sub>~x<sub>2</sub> 세 개가 아니라 다섯 개라면 가중치 W를 두 개 더 새로 만들어야 한다.`,false]
+   ],
+   rubric:[["ㄱ X",3],["ㄴ O",3],["ㄷ O",3],["ㄹ X",3]],
+   exp:`펼친 그림의 A는 <b>같은 A를 시점마다 다시 쓴 것</b>이지 층이 아닙니다. 교수님 12.14: "층이라고 표현할 거면 층마다 W가 달라야 함. 근데 각 W가 똑같음."<br>ㄱ. X — 층이 아니고, 세 A의 W는 같습니다.<br>ㄴ. O — 모든 시점이 같은 W를 쓰는 것이 가중치 공유(Weight Sharing, 4쪽)입니다.<br>ㄷ. O — 이전 시점의 정보를 담은 은닉 상태를 다음 시점으로 넘기는 것이 RNN의 핵심입니다.<br>ㄹ. X — W를 공유하므로 입력이 몇 개든 W는 그대로입니다. 그래서 이론적으로 길이가 다른 입력도 돌아갑니다(교수님 12.14).`,
+   src:[["P6","162","펼친 A들은 층이 아닙니다"],["P6","165","가중치를 공유하니까 길이가 달라도 돌아갑니다"]] },
+
+{ type:'short',
+   lv:'하',
+   unit:"P6 RNN · 장기 의존성 문제 (철자)",
+   pts:8,
+   q:`<p>"나는 부산에서 자랐다. …(긴 문장 여러 개)… 그래서 나는 ____ 사투리를 쓴다."의 빈칸을 맞히려면 맨 앞의 "부산"이 필요하다. 그런데 RNN은 데이터를 순서대로 받기 때문에 직전 정보는 많이 남지만 초기에 받은 정보는 점점 희미해져, 이런 예측을 잘 못 한다. 이 문제를 교안에서는 "The Problem of ______"라고 부른다. 빈칸에 들어갈 영어 용어를 쓰시오.</p>`,
+   show:`Long-Term Dependencies (장기 의존성)`,
+   alt:["Long-Term Dependencies","Long-term dependencies","long-term dependencies","Long Term Dependencies","long term dependencies","LongTerm Dependencies","Long-Term Dependency","long-term dependency"],
+   exp:`교안 18쪽 제목 "The Problem of <b>Long-Term Dependencies</b>"(장기 의존성 문제)입니다. 교수님 12.14: "그 문제의 이름을 long-term dependencies라고 함 … 이걸 답으로 낼 거 같아." 교안 19쪽에는 단수형 long-term dependency problem으로도 나옵니다.<br>철자 주의: Long-<b>Term</b>(Time 아님, Terms 아님), Depend<b>e</b>ncies(Dependancies 아님). 이 문제를 피하려고 만든 것이 LSTM입니다(19쪽).`,
+   src:[["P6","167","앞에서 받은 정보가 점점 희미해집니다"],["P6","168","이 문제의 이름: 철자까지"]] },
+
+{ type:'mc',
+   lv:'하',
+   unit:"P6 RNN · FNN과의 차이",
+   pts:8,
+   q:`<p>순방향 신경망(Feedforward Neural Network, FNN)과 비교한 순환 신경망(Recurrent Neural Network, RNN)의 특징으로 옳은 것은?</p>`,
+   choices:[`이전 시점의 은닉 상태를 받아 입력의 순서 정보를 반영한다`,`시점마다 가중치를 새로 두므로 시점 수만큼 W가 늘어난다`,`입력 크기가 고정되어 길이가 다른 문장은 넣을 수 없다`,`입력에서 출력 쪽으로만 흐르고 이전 시점 정보는 안 쓴다`],
+   answer:[1],
+   exp:`교안 4쪽 RNN과 FNN의 차이 세 가지: 순서 정보(Sequential information), 가중치 공유(Weight sharing), 가변 길이 입력(Variable length input)(교수님 12.14 "특징 3개").<br>① 맞음 — 은닉 상태를 순서대로 갱신해 순서를 반영합니다.<br>② 틀림 — 모든 시점에서 같은 W를 다시 씁니다(가중치 공유).<br>③ 틀림 — 고정 크기 입력은 FNN입니다. RNN은 임의 길이의 시퀀스를 받을 수 있습니다.<br>④ 틀림 — 입력→출력 한 방향으로만 흐르는 것은 FNN의 설명입니다(주어 바꾸기 함정).`,
+   src:[["P6","164","RNN과 순방향 신경망(FNN)의 차이 세 가지"],["P6","166","4쪽 · 주어를 바꾸는 함정"]] },
+
+{ type:'mc',
+   lv:'중',
+   unit:"P6 LSTM · 게이트 = 시그모이드",
+   pts:8,
+   q:`<p>한 학생이 LSTM 게이트의 활성화 함수를 시그모이드(sigmoid) 대신 ReLU로 바꾸자고 했다. 이 의견에 대한 판단으로 가장 적절한 것은?</p>`,
+   choices:[`좋다. ReLU의 출력은 0~1이라 통과 비율로 쓰기 좋다`,`좋다. ReLU의 출력은 합이 1이 되어 확률로 쓸 수 있다`,`같다. 게이트는 값의 범위와 상관없이 같은 역할을 한다`,`맞지 않다. ReLU는 상한이 없어 곱한 값이 너무 커진다`],
+   answer:[4],
+   exp:`게이트는 시그모이드 층 + 같은 자리끼리 곱하기입니다. 시그모이드 출력이 <b>0~1</b>이라 "얼마나 통과시킬지" 비율이 됩니다(0 = 막음, 1 = 다 통과, 교안 21–22쪽). 교수님 12.14: "ReLU를 쓰게 되면 엄청 커져 버림. 그래서 무조건 시그모이드."<br>① ReLU는 0 이상이면 값을 그대로 내보내므로 1을 넘을 수 있습니다. 0~1은 시그모이드입니다.<br>② 출력 합이 1이 되는 것은 소프트맥스입니다.<br>③ 게이트 값이 0~1이어야 비율로 쓸 수 있으므로 범위가 중요합니다.`,
+   src:[["P6","172","게이트는 시그모이드: 0~1 사이 값"]] },
+
+{ type:'table',
+   lv:'중',
+   unit:"P6 LSTM · 게이트 3개의 역할",
+   pts:12,
+   q:`<p>LSTM(Long Short-Term Memory)의 게이트가 하는 일이다. 각 설명에 맞는 게이트 이름을 아래 보기에서 골라 쓰시오.</p>
+<p>(1) 이전 셀 상태(cell state)에서 필요 없는 정보를 얼마나 지울지 정한다.<br>(2) 새 셀 상태 후보를 셀 상태에 얼마나 담을지 정한다.<br>(3) 갱신된 셀 상태 중 얼마를 은닉 상태(hidden state)로 내보낼지 정한다.</p>
+<p style="border:1px solid #999;padding:6px 10px">보기 : Reset gate · Output gate · Attention gate · Forget gate · Update gate · Input gate</p>`,
+   head:["설명","게이트"],
+   rows:[
+     ["(1)", blank('Forget gate',['forget gate','망각 게이트'])],
+     ["(2)", blank('Input gate',['input gate','입력 게이트'])],
+     ["(3)", blank('Output gate',['output gate','출력 게이트'])]
+   ],
+   rubric:[["Forget gate",4],["Input gate",4],["Output gate",4]],
+   exp:`LSTM의 게이트는 <b>망각(Forget)·입력(Input)·출력(Output)</b> 세 개이고, 셋이 셀 상태를 조절합니다(교안 20쪽, 교수님 12.14 "각각의 게이트가 뭐 하는 건지 잘 알아 두삼").<br>· Forget gate: 이전 셀 상태에서 지울 정보를 정함(22쪽)<br>· Input gate: 새 후보를 얼마나 담을지 정함(23쪽)<br>· Output gate: 갱신된 셀 상태로 은닉 상태를 만듦(25쪽)<br>오답 보기: Reset gate·Update gate는 GRU의 게이트로 시험 범위가 아닙니다. Attention은 P7 트랜스포머의 개념이고 LSTM 게이트가 아닙니다.`,
+   src:[["P6","171","셀 상태와 게이트 3개의 역할"]] },
+
+{ type:'short',
+   lv:'중',
+   unit:"P6 LSTM · 셀 상태 갱신 (숫자로 읽기)",
+   pts:10,
+   q:`<p>LSTM의 새 셀 상태는 C<sub>t</sub> = f<sub>t</sub> × C<sub>t−1</sub> + i<sub>t</sub> × C̃<sub>t</sub> 로 만든다. (f<sub>t</sub>: 망각 게이트 값, i<sub>t</sub>: 입력 게이트 값, C<sub>t−1</sub>: 이전 셀 상태, C̃<sub>t</sub>: 새 셀 상태 후보)</p>
+<p>f<sub>t</sub> = 0.7, C<sub>t−1</sub> = 10, i<sub>t</sub> = 0.5, C̃<sub>t</sub> = 4일 때 C<sub>t</sub>의 값을 쓰시오.</p>`,
+   show:`9`,
+   alt:["9","9.0","C_t=9"],
+   rubric:[["남길 몫 0.7 × 10 = 7",4],["담을 몫 0.5 × 4 = 2",3],["C<sub>t</sub> = 7 + 2 = 9",3]],
+   exp:`① 남길 몫: f<sub>t</sub> × C<sub>t−1</sub> = 0.7 × 10 = 7 → 이전 셀 상태의 70%를 남기고 30%를 잊습니다.<br>② 담을 몫: i<sub>t</sub> × C̃<sub>t</sub> = 0.5 × 4 = 2 → 후보를 전부가 아니라 입력 게이트가 알려 준 50%만 담습니다.<br>③ C<sub>t</sub> = 7 + 2 = <b>9</b><br>교수님 12.14: "0.6이면 0.4 정도 잊겠다는 거", "인풋 게이트가 알려 준 정도만 담자는 거야." 수식 자체를 외워 쓰는 문제는 아니지만, 이렇게 식으로 게이트 역할을 읽을 수 있어야 합니다(교안 24쪽).`,
+   src:[["P6","174","새 셀 상태 = 남길 몫 + 담을 몫"],["P6","175","ft = 0.6, it = 0.4로 한 칸 계산"]] },
+
+{ type:'ox',
+   lv:'하',
+   unit:"P6 LSTM · 게이트 값 읽기",
+   pts:9,
+   q:`<p>셀 상태 갱신 C<sub>t</sub> = f<sub>t</sub> × C<sub>t−1</sub> + i<sub>t</sub> × C̃<sub>t</sub> 에 대한 문장이다. 맞으면 O, 틀리면 X를 고르시오.</p>`,
+   items:[
+     [`망각 게이트 값 f<sub>t</sub> = 1이면 이전 셀 상태 C<sub>t−1</sub>을 모두 잊는다.`,false],
+     [`입력 게이트 값 i<sub>t</sub> = 0이면 새 셀 상태 후보 C̃<sub>t</sub>를 전혀 담지 않는다.`,true],
+     [`f<sub>t</sub>와 i<sub>t</sub>는 시그모이드를 거친 값이라 0과 1 사이에 있다.`,true]
+   ],
+   rubric:[["ㄱ X",3],["ㄴ O",3],["ㄷ O",3]],
+   exp:`ㄱ. X — f<sub>t</sub>는 <b>남길 비율</b>입니다. f<sub>t</sub> = 1이면 1 × C<sub>t−1</sub>이라 이전 셀 상태를 <b>전부 남깁니다</b>. 전부 잊는 것은 f<sub>t</sub> = 0일 때입니다("forget"이라는 이름 때문에 거꾸로 생각하기 쉬운 함정).<br>ㄴ. O — 0 × C̃<sub>t</sub> = 0이라 새 후보는 하나도 들어가지 않습니다.<br>ㄷ. O — 게이트는 모두 시그모이드를 써서 0~1 값을 냅니다(교안 21–22쪽, 교수님 12.14).`,
+   src:[["P6","174","새 셀 상태 = 남길 몫 + 담을 몫"],["P6","178","LSTM · 이렇게 나오면 틀립니다"]] },
+
+{ type:'mc',
+   lv:'상',
+   unit:"P6 RNN·LSTM · 종합",
+   pts:12,
+   q:`<p>RNN과 LSTM에 대한 설명으로 옳은 것을 모두 고르시오. (모두 고르시오)</p>`,
+   choices:[`LSTM은 RNN의 장기 의존성 문제를 피하도록 만든 구조다`,`RNN은 직전에 받은 정보보다 초기에 받은 정보를 더 많이 유지한다`,`셀 상태(cell state)는 시점에서 시점으로 이어지며 오래된 정보를 전달한다`,`LSTM의 게이트는 망각·입력·출력·새 셀 상태 후보의 네 개다`,`게이트 값이 0이면 그 정보를 막고, 1이면 모두 통과시킨다`],
+   answer:[1, 3, 5],
+   multi:true,
+   rubric:[["정답 보기(①·③·⑤)를 하나 고를 때마다 4점", 12], ["오답 보기(②·④)를 하나 고를 때마다 4점 감점 · 아무것도 고르지 않으면 0점 · 최저 0점 (실제 부분점수 방식은 공지되지 않아 추측)", null]],
+   exp:`① 맞음 — LSTM은 장기 의존성 문제를 피하도록 설계되었습니다(교안 19쪽).<br>② 틀림 — 반대입니다. 직전 정보는 많이 갖고, 초기 정보가 점점 희미해집니다(18쪽, 교수님 12.14).<br>③ 맞음 — 셀 상태는 거의 바뀌지 않고 흐르며 오래된 정보를 기억하는 선이고, 게이트가 이를 조절합니다(20쪽).<br>④ 틀림 — 게이트는 망각·입력·출력 <b>세 개</b>입니다. 새 셀 상태 후보(23쪽)는 담을 내용을 만드는 부품이지 게이트가 아닙니다.<br>⑤ 맞음 — 시그모이드 값 0은 막음, 1은 다 통과입니다(21쪽).`,
+   src:[["P6","167","앞에서 받은 정보가 점점 희미해집니다"],["P6","170","LSTM: 장기 의존성 문제를 피하려고 만든 RNN"],["P6","177","LSTM 부품 넷"]] },
+
+{ type:'mc',
+   lv:'상',
+   unit:"P6 LSTM · 출력 게이트",
+   pts:9,
+   q:`<p>LSTM의 출력 게이트(Output gate)에 대한 설명으로 옳은 것은?</p>`,
+   choices:[`이전 셀 상태 중 필요 없는 정보를 골라 지운다`,`셀 상태에 넣을 수 있는 새 정보의 내용을 만든다`,`갱신된 셀 상태 중 은닉 상태로 내보낼 양을 정한다`,`상한 없이 커지는 값으로 중요한 정보를 키워 보낸다`],
+   answer:[3],
+   exp:`출력 게이트는 <b>갱신된 셀 상태를 반영해 은닉 상태(hidden state)를 만들 때</b>, 셀 상태 중 얼마를 내보낼지 0~1 비율로 정합니다(교안 25쪽, 교수님 12.14 "업데이트된 셀 상태를 활용해서 히든 스테이트도 업데이트").<br>① 지우는 것은 망각 게이트(Forget gate)입니다.<br>② 새 정보의 내용을 만드는 것은 새 셀 상태 후보(23쪽)입니다.<br>④ 모든 게이트는 시그모이드라 0~1입니다. 상한 없이 커지는 것은 ReLU입니다.`,
+   src:[["P6","176","출력 게이트: 셀 상태로 은닉 상태를 갱신"],["P6","178","LSTM · 이렇게 나오면 틀립니다"]] }
+];
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인공지능 P5 합성곱 신경망 · 2회</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Gothic:wght@400;700;800&family=Nanum+Gothic+Coding&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../exam-engine/exam.css">
+<style>:root{ --subject:#5B3CF5; }  /* 과목 색 — 이 한 줄만 과목마다 다르다 */
+table.mg{border-collapse:collapse;display:inline-table;vertical-align:middle;margin:2px 5px;font-family:var(--gothic);font-size:12.5px}
+table.mg caption{caption-side:top;font-size:11.5px;padding-bottom:3px;white-space:nowrap}
+table.mg td{border:1px solid #555;width:21px;height:21px;padding:0;text-align:center;line-height:1}
+.gw{text-align:center;margin:6px 0 4px;white-space:nowrap}
+.gw .op{font-family:var(--gothic);font-size:15px;vertical-align:middle;margin:0 1px}
+</style>
+<script src="../../exam-engine/exam.js"></script>
+</head>
+<body>
+<div id="engineMissing" style="max-width:560px;margin:60px auto;padding:18px 20px;border:1.5px solid #141414;background:#fff;font:14px/1.7 sans-serif">
+시험지 엔진을 불러오지 못했습니다. 이 파일은 drive/exam-engine/exam.css · exam.js 와 함께 있어야 열립니다.</div>
+<script>
+// 숫자 격자 (문제 안에 직접 그리는 입력 · 필터)
+const G = (m,cap)=>`<table class="mg">${cap?`<caption>${cap}</caption>`:''}${m.map(r=>'<tr>'+r.map(v=>`<td>${v}</td>`).join('')+'</tr>').join('')}</table>`;
+const OP = s=>`<span class="op">${s}</span>`;
+// 한 줄 그리기용 칸 (n칸, 번호)
+const ROW = n=>`<svg width="${n*26+2}" height="40" viewBox="0 0 ${n*26+2} 40" style="vertical-align:middle">${Array.from({length:n},(_,i)=>`<rect x="${1+i*26}" y="1" width="26" height="22" fill="none" stroke="#555"/><text x="${14+i*26}" y="36" text-anchor="middle" font-size="11" fill="#555">${i+1}</text>`).join('')}</svg>`;
+const AX = `<table style="border-collapse:collapse;width:100%;font-family:var(--gothic);font-size:11px;margin:6px 0">
+<tr>${['Layer','Feature Map','Size','Kernel Size','Stride','Activation'].map(h=>`<th style="border:1px solid #555;padding:3px 2px;font-weight:700">${h}</th>`).join('')}</tr>
+${[['Input Image','1','227×227×3','-','-','-'],['1 Convolution','96','55×55×96','11×11','4','relu'],['Max Pooling','96','27×27×96','3×3','2','relu'],['2 Convolution','256','27×27×256','5×5','1','relu'],['Max Pooling','256','13×13×256','3×3','2','relu'],['⋮','⋮','⋮','⋮','⋮','⋮'],['Output FC','-','1000','-','-','Softmax']].map(r=>'<tr>'+r.map(c=>`<td style="border:1px solid #555;padding:3px 2px;text-align:center;white-space:nowrap">${c}</td>`).join('')+'</tr>').join('')}
+</table>`;
+const META = {
+  org:'Kangwon National University CSE',
+  subject:'인공지능',
+  title:'P5 합성곱 신경망 · 2회',
+  written:'2026년 12월 14일 작성',
+  slug:'ai-final-p5-2',
+  lectureBase:'../lecture',
+  mcMax:0.6,
+  scope:`P5 합성곱 신경망(Convolutional Neural Network, CNN) — 12.14 복습 수업에서 짚은 쪽(1–3 비전 과제 · 11–12 합성곱 계산 · 15–16 패딩 · 스트라이드 · 20–21 3D 합성곱 · 23–24 풀링 · 32 AlexNet 표) · 10문항 100점 · 배점 문항마다 다름 · 부분점수는 해설의 채점 기준대로 · 크기는 그림을 그려서 셀 것(공식 암기 불필요)`,
+  oxLabels:["O", "X"],
+  srcHref:"slides.html",
+  blankW:200
+};
+const EXAM = [
+{ type:'short',
+   lv:'하',
+   unit:"P5 CNN · 객체 검출 · English",
+   pts:6,
+   q:`<p>Object detection(객체 검출)은 이미지 속 물체가 무엇인지와 함께, 그 물체의 위치를 둘러싸는 사각형으로 표시한다. 이 사각형을 영어로 쓰시오.</p>`,
+   show:`Bounding box(바운딩 박스)`,
+   alt:["Bounding box", "bounding box", "Bounding Box", "boundingbox", "bounding-box", "Bounding boxes", "bounding boxes", "바운딩 박스", "바운딩박스"],
+   exp:`교안 2쪽 "Object detection: Identifies and locates objects in an image using bounding boxes." 검출은 <b>무엇이 + 어디에</b>를 사각형으로 답하고, Image segmentation(이미지 분할)은 사각형 대신 픽셀마다 클래스 라벨을 붙입니다(교수님 12.14 "디텍션이랑 세그~ 다름").`,
+   src:[["P5","120","분류 · 검출 · 분할"]] },
+
+{ type:'mc',
+   lv:'하',
+   unit:"P5 CNN · 캡셔닝과 텍스트→이미지",
+   pts:6,
+   q:`<p>Image captioning(이미지 캡셔닝)에 대한 설명으로 옳은 것은?</p>`,
+   choices:[`이미지를 입력받아 그 내용을 설명하는 문장을 만든다`,`문장을 입력받아 그 내용에 맞는 이미지를 만든다`,`픽셀마다 클래스 라벨을 붙여 이미지를 영역으로 나눈다`,`물체마다 사각형을 그리고 클래스 이름을 붙인다`],
+   answer:[1],
+   exp:`캡셔닝은 <b>사진 → 문장</b>입니다(교안 3쪽, 앞부분이 CNN Encoder). ② 문장 → 사진은 반대 방향인 Text-to-image generation(텍스트→이미지 생성)입니다. ③은 Image segmentation(이미지 분할), ④는 Object detection(객체 검출)의 설명입니다(2쪽).`,
+   src:[["P5","121","캡셔닝과 텍스트→이미지"]] },
+
+{ type:'table',
+   lv:'중',
+   unit:"P5 CNN · ★ 스트라이드와 결과 크기",
+   pts:12,
+   q:`<p>정사각형 입력에 정사각형 필터로 합성곱할 때, 각 조건의 출력 크기를 쓰시오. 공식 대신 아래처럼 입력의 한 줄을 그리고 창이 놓이는 자리를 세어도 된다.</p>
+<div class="gw">${ROW(8)}</div>`,
+   head:["조건 (입력 · 필터 · 스트라이드 · 패딩)","출력 크기"],
+   rows:[
+     ["8×8 · 2×2 · 2 · 0",blank('4×4',['4x4','4*4','4 × 4','4 x 4'])],
+     ["8×8 · 3×3 · 2 · 0",blank('3×3',['3x3','3*3','3 × 3','3 x 3'])],
+     ["8×8 · 3×3 · 3 · 0",blank('2×2',['2x2','2*2','2 × 2','2 x 2'])],
+     ["6×6 · 3×3 · 1 · 1",blank('6×6',['6x6','6*6','6 × 6','6 x 6'])]],
+   rubric:[["칸마다 맞으면 3점 (4칸)",12]],
+   exp:`창 왼쪽 끝이 놓이는 칸을 셉니다. 창이 입력 밖으로 나가면 그 자리는 세지 않습니다(교수님 12.14 "공식 외울 필요까지는 없고 그림 그려보면 충분히 됨").<br>(1) 8칸, 창 2칸, 2칸씩: 1 · 3 · 5 · 7 → 4곳 → <b>4 × 4</b><br>(2) 8칸, 창 3칸, 2칸씩: 1 · 3 · 5 → 3곳. 7에서 시작하면 9번째 칸이 필요해 밖으로 나감 → <b>3 × 3</b><br>(3) 8칸, 창 3칸, 3칸씩: 1 · 4 → 2곳. 7에서 시작하면 밖으로 나감 → <b>2 × 2</b> (8번째 칸 일부는 쓰이지 않음)<br>(4) 패딩 1이면 6칸 양 끝에 0이 한 칸씩 붙어 8칸. 창 3칸, 1칸씩: 1~6 → 6곳 → <b>6 × 6</b>(입력 크기 유지)<br>스트라이드가 커질수록 출력이 작아지고, 패딩이 있으면 커집니다(16쪽).`,
+   src:[["P5","131","결과 크기는 한 줄만 그려서 셉니다"],["P5","140","스트라이드"]] },
+
+{ type:'table',
+   lv:'상',
+   unit:"P5 CNN · ★ 합성곱 계산 (스트라이드 3)",
+   pts:12,
+   q:`<p>아래 5 × 5 입력을 2 × 2 필터로 <b>스트라이드 3</b>, 패딩 없이 합성곱한다. 출력 크기와 출력의 모든 칸 값을 쓰시오.</p>
+<div class="gw">${G([[1,0,1,3,1],[1,3,0,2,0],[0,1,2,1,2],[2,2,0,4,3],[1,0,3,0,1]],'입력 (5 × 5)')}${OP('⊛')}${G([[2,1],[0,1]],'필터 (2 × 2)')}</div>`,
+   head:["항목","답"],
+   rows:[["출력 크기",blank('2×2',['2x2','2*2','2 × 2','2 x 2'])],["출력 1행 1열",B('5')],["출력 1행 2열",B('7')],["출력 2행 1열",B('6')],["출력 2행 2열",B('12')]],
+   rubric:[["출력 크기 2 × 2",4],["값 칸마다 2점 (4칸)",8]],
+   exp:`<b>크기</b>: 한 줄 5칸에 2칸 창을 3칸씩 옮기면 창 왼쪽 끝이 1 · 4번째 칸 → 2곳 → <b>2 × 2</b>. 창이 1–2칸, 4–5칸에 놓이므로 <b>3번째 행과 3번째 열은 한 번도 쓰이지 않습니다</b>.<br><b>값</b>: 필터는 왼쪽 위 ×2, 오른쪽 위 ×1, 왼쪽 아래 ×0, 오른쪽 아래 ×1.<br>1행 1열: 창 [1행 1 0 · 2행 1 3] (1–2행, 1–2열) → 2 + 0 + 0 + 3 = <b>5</b><br>1행 2열: 창 [1행 3 1 · 2행 2 0] (1–2행, 4–5열) → 6 + 1 + 0 + 0 = <b>7</b><br>2행 1열: 창 [1행 2 2 · 2행 1 0] (4–5행, 1–2열) → 4 + 2 + 0 + 0 = <b>6</b><br>2행 2열: 창 [1행 4 3 · 2행 0 1] (4–5행, 4–5열) → 8 + 3 + 0 + 1 = <b>12</b><br>스트라이드 1로 착각하면 4 × 4가 되고, 출력 1행 2열의 창을 2–3열로 잡게 됩니다.`,
+   src:[["P5","128","출력 한 칸 = 곱해서 모두 더한 값"],["P5","140","스트라이드"]] },
+
+{ type:'table',
+   lv:'중',
+   unit:"P5 CNN · ★ 3D 합성곱 계산",
+   pts:12,
+   q:`<p>3채널 입력 (C, H, W) = (3, 3, 3)을 3채널 필터 <b>하나</b> (3, 2, 2)로 스트라이드 1, 패딩 없이 합성곱한다. 출력의 채널 수와 각 칸 값을 쓰시오.</p>
+<div class="gw">${G([[1,0,2],[2,1,0],[0,3,1]],'입력 채널 1')}${G([[0,2,1],[1,1,2],[3,0,0]],'입력 채널 2')}${G([[2,1,0],[0,1,1],[1,2,2]],'입력 채널 3')}</div>
+<div class="gw">${G([[1,0],[0,1]],'필터 채널 1')}${G([[0,1],[1,0]],'필터 채널 2')}${G([[1,1],[0,0]],'필터 채널 3')}</div>`,
+   head:["항목","답"],
+   rows:[["출력 채널 수",B('1')],["출력 1행 1열",B('8')],["출력 1행 2열",B('3')],["출력 2행 1열",B('10')],["출력 2행 2열",B('6')]],
+   rubric:[["출력 채널 수 1",4],["값 칸마다 2점 (4칸)",8]],
+   exp:`3D 합성곱은 <b>채널마다 2D 합성곱 → 같은 자리끼리 채널을 다시 더함</b>입니다. 그래서 필터 하나의 결과는 2D <b>한 장</b>(채널 1)입니다(교안 20쪽, 교수님 12.14 "3d인풋은 필터도 3d 결과는 2d").<br>채널 1(필터 = 왼쪽 위 + 오른쪽 아래): [1행 2 0 · 2행 5 2]<br>채널 2(필터 = 오른쪽 위 + 왼쪽 아래): [1행 3 2 · 2행 4 2]<br>채널 3(필터 = 위 줄 두 칸): [1행 3 1 · 2행 1 2]<br>같은 자리끼리 더하면 1행 1열 2 + 3 + 3 = <b>8</b>, 1행 2열 0 + 2 + 1 = <b>3</b>, 2행 1열 5 + 4 + 1 = <b>10</b>, 2행 2열 2 + 2 + 2 = <b>6</b>.<br>예: 채널 1의 1행 1열 = 1×1 + 0×0 + 2×0 + 1×1 = 2. 출력을 채널 3개로 따로 쓰면(3장) 틀립니다.`,
+   src:[["P5","144","채널마다 곱해 더한 뒤, 채널끼리 다시 더해 한 장"]] },
+
+{ type:'mc',
+   lv:'중',
+   unit:"P5 CNN · ★ 2D와 3D 합성곱의 차이",
+   pts:8,
+   q:`<p>2D 합성곱(흑백, 채널 1)과 3D 합성곱(채널 C)에 대한 설명으로 옳은 것을 모두 고르시오. (모두 고르시오)</p>`,
+   choices:[`3D 합성곱에서 필터 하나의 채널 수는 입력의 채널 수와 같다`,`3D 합성곱에서 필터 하나를 적용한 결과는 입력처럼 C채널의 3D이다`,`3D 합성곱의 한 칸은 채널마다 곱해 더한 값을 채널끼리 다시 더한 것이다`,`필터를 FN개 쓰면 출력이 FN장이 되고, 이것이 다음 층의 채널 수가 된다`,`2D와 3D 합성곱 모두 필터 1개를 적용한 결과는 2D 한 장이다`],
+   answer:[1, 3, 4, 5],
+   multi:true,
+   rubric:[["정답 보기(①·③·④·⑤)를 하나 고를 때마다 2점", 8], ["오답 보기(②)를 하나 고를 때마다 2점 감점 · 아무것도 고르지 않으면 0점 · 최저 0점 (실제 부분점수 방식은 공지되지 않아 추측)", null]],
+   exp:`교수님 12.14 "2차원일때 연산이랑 3차원일때 연산이 차이가 어느부분인지 봐두기". ① 필터도 입력의 채널 축에 맞춰 C채널을 가집니다(20쪽). ③ 채널마다 곱해 더한 뒤 채널끼리 더해 값 하나를 만듭니다. ④ "마지막 FN이 생겨서 3D가 되는거임"(21쪽) — 출력 (FN, OH, OW), 다음 필터는 3 × 3 × FN. ⑤ 2D는 원래 한 장, 3D도 채널끼리 더하므로 한 장입니다.<br>② 채널끼리 더하므로 채널 축이 사라지고 2D 한 장(채널 1)이 됩니다. 출력이 다시 3D가 되는 것은 필터를 <b>여러 개(FN)</b> 쓸 때입니다.`,
+   src:[["P5","145","필터 FN개 → 결과 FN장"],["P5","146","2D 합성곱과 3D 합성곱의 차이"]] },
+
+{ type:'ox',
+   lv:'중',
+   unit:"P5 CNN · 풀링과 스트라이드의 특징",
+   pts:10,
+   q:`<p>다음 문장이 맞으면 O, 틀리면 X를 고르시오.</p>`,
+   items:[
+     [`풀링은 채널마다 따로 하므로, (C, H, W) = (16, 8, 8)에 2 × 2 풀링(스트라이드 2)을 하면 출력은 (16, 4, 4)이다.`,true],
+     [`풀링 계층은 학습을 통해 창 안의 값에 곱할 가중치를 정한다.`,false],
+     [`최대 풀링은 입력이 조금 밀려도 결과가 크게 바뀌지 않아, 입력 변화에 덜 민감하다(robust).`,true],
+     [`풀링 창은 보통 한 칸씩 겹치게 옮긴다.`,false],
+     [`스트라이드를 1에서 2로 키우면 필터가 놓이는 자리가 늘어나 출력이 커진다.`,false]],
+   rubric:[["문장마다 맞게 고르면 2점 (5문장)",10]],
+   exp:`ㄱ O — 24쪽 "The number of channels remains unchanged". 8칸에 창 2칸을 2칸씩 → 4곳, 채널 16은 그대로.<br>ㄴ X — 최댓값이나 평균만 구하므로 학습할 매개변수가 없습니다(24쪽 "No learnable parameters", 교수님 12.14 "풀링은 학습하지 않음").<br>ㄷ O — 24쪽 "less sensitive to variations in the input".<br>ㄹ X — 교수님 12.14 "겹치게 안함(할수는있는데 보통 안함)". 2 × 2 창이면 보통 스트라이드 2.<br>ㅁ X — 반대입니다. 스트라이드를 키우면 건너뛰는 칸이 많아 놓이는 자리가 <b>줄어</b> 출력이 작아집니다(16쪽).`,
+   src:[["P5","151","풀링 계층의 특징 세 가지"],["P5","140","스트라이드"]] },
+
+{ type:'table',
+   lv:'중',
+   unit:"P5 CNN · ★ 풀링 계산 (창 3×3)",
+   pts:10,
+   q:`<p>아래 6 × 6 입력에 창 3 × 3, 스트라이드 3으로 풀링한다. 출력 크기와, 최대 풀링(max pooling)·평균 풀링(average pooling)의 지정한 칸 값을 쓰시오.</p>
+<div class="gw">${G([[1,4,2,4,3,1],[0,2,3,5,1,2],[2,1,3,1,3,7],[3,0,2,1,4,0],[1,5,1,2,1,3],[0,2,4,6,0,1]],'입력 (6 × 6)')}</div>`,
+   head:["항목","답"],
+   rows:[["출력 크기",blank('2×2',['2x2','2*2','2 × 2','2 x 2'])],["최대 풀링 1행 1열",B('4')],["최대 풀링 2행 2열",B('6')],["평균 풀링 1행 2열",blank('3',['3.0'])],["평균 풀링 2행 1열",blank('2',['2.0'])]],
+   rubric:[["칸마다 맞으면 2점 (5칸)",10]],
+   exp:`<b>크기</b>: 6칸에 3칸 창을 3칸씩 → 1 · 4번째 칸 → <b>2 × 2</b>. 창이 겹치지 않고 입력이 3 × 3 덩어리 네 개로 나뉩니다.<br>왼쪽 위 [1행 1 4 2 · 2행 0 2 3 · 3행 2 1 3] → 최대 <b>4</b><br>오른쪽 위 [1행 4 3 1 · 2행 5 1 2 · 3행 1 3 7] → 합 27, 9칸 평균 <b>3</b> (최대는 7)<br>왼쪽 아래 [1행 3 0 2 · 2행 1 5 1 · 3행 0 2 4] → 합 18, 평균 <b>2</b> (최대는 5)<br>오른쪽 아래 [1행 1 4 0 · 2행 2 1 3 · 3행 6 0 1] → 최대 <b>6</b><br>평균은 창 안 9칸을 모두 더해 9로 나눕니다. 풀링은 곱할 필터가 없어 학습하지 않습니다(교수님 12.14).`,
+   src:[["P5","150","풀링 = 창 안에서 최댓값 또는 평균"]] },
+
+{ type:'mc',
+   lv:'상',
+   unit:"P5 CNN · AlexNet 표 읽기",
+   pts:12,
+   q:`<p>다음은 AlexNet의 층 구성 표 일부이다. 표를 읽은 것으로 옳은 것은?</p>${AX}`,
+   choices:[`Max Pooling 층을 지나면 Feature Map 수(채널 수)가 절반으로 줄어든다`,`마지막 Output 층의 활성화 함수(activation)는 relu이다`,`1번 합성곱 층은 11 × 11 필터 96개를 4칸씩 옮겨 적용해 출력 채널이 96이다`,`2번 합성곱 층은 5 × 5 필터 256개를 4칸씩 옮겨 적용해 출력 채널이 256이다`],
+   answer:[3],
+   exp:`③ 1번 Convolution 행: Kernel Size 11 × 11, Stride 4, Feature Map 96 → 필터 96개(FN = 96)이고 출력 55 × 55 × 96의 채널 96이 필터 개수와 같습니다(21쪽 FN과 연결).<br>① 1번 Max Pooling은 96 → 96, 2번은 256 → 256으로 그대로입니다. 풀링은 채널 수를 바꾸지 않습니다(24쪽). ② Output 행의 Activation은 Softmax입니다. ④ 2번 Convolution 행의 Stride는 4가 아니라 <b>1</b>입니다. 필터 크기 5 × 5와 개수 256은 맞지만, 1번 층의 Stride 4를 섞은 함정입니다. 표를 읽을 때는 같은 행의 칸끼리만 짝지어 읽습니다.`,
+   src:[["P5","155","교안 32쪽 AlexNet 표"]] },
+
+{ type:'table',
+   lv:'상',
+   unit:"P5 CNN · ★ 필터 FN개와 출력 모양",
+   pts:12,
+   q:`<p>입력 (C, H, W) = (3, 8, 8)에 3 × 3 필터 <b>5개</b>를 스트라이드 1, <b>패딩 1</b>로 적용한다. 각 빈칸에 알맞은 것을 보기에서 골라 쓰시오. (같은 보기를 여러 번 써도 된다)</p>
+<p style="font-family:var(--gothic);font-size:12.5px">보기: 1 · 3 · 5 · 6 · 8 · 10 · 3×3×3 · 3×3×5</p>`,
+   head:["항목","답"],
+   rows:[["필터 하나의 채널 수",B('3')],["출력의 채널 수",B('5')],["출력의 높이(= 너비)",B('8')],["다음 합성곱 층 필터 하나의 모양",blank('3×3×5',['3x3x5','3*3*5','3 × 3 × 5','5×3×3','5x3x3','(5,3,3)','(5, 3, 3)'])]],
+   rubric:[["칸마다 맞으면 3점 (4칸)",12]],
+   exp:`(1) 필터는 입력의 채널 수에 맞춰 <b>3</b>채널입니다(3 × 3 × 3). (2) 필터 하나 → 한 장이므로 필터 5개 → <b>5</b>장 = 출력 채널 5(21쪽). (3) 패딩 1이면 8칸이 10칸이 되고, 3칸 창을 1칸씩 → 1~8 → <b>8</b>곳(크기 유지). 패딩을 빠뜨리면 6이 됩니다. (4) 다음 층의 입력 채널이 5이므로 다음 필터는 <b>3 × 3 × 5</b>입니다(교수님 12.14 "그다음 컨볼루션 필터는 3*3*FN").<br>함정: 출력 채널을 입력 채널 3으로 쓰거나, 다음 필터를 3 × 3 × 3으로 쓰는 것.`,
+   src:[["P5","145","필터 FN개 → 결과 FN장"],["P5","137","패딩 = 입력 둘레를 0으로"]] }
+];
+</script>
+</body>
+</html>

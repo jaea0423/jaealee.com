@@ -72,6 +72,7 @@ let _meas=null;
 function measW(html,font,ls){ if(!_meas){_meas=document.createElement('span');_meas.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;display:inline-block';document.body.appendChild(_meas);}
   _meas.style.font=font; _meas.style.letterSpacing=ls; _meas.innerHTML=html; return _meas.getBoundingClientRect().width; }
 function blankW(td){                                   // 빈칸 열 최소 폭 — 정답 길이를 몇 단계로 묶어서 (정확한 길이가 힌트가 되지 않게)
+  if(typeof META!=='undefined'&&META.blankW) return META.blankW;   // 시험지마다 빈칸 폭을 하나로 고정 (정답 길이를 짐작할 수 없게)
   const w=+td.dataset.aw||0; return [64,96,136,184,240].find(x=>x>=w)||Math.min(w,320); }
 function wbr(c){                                        // 꺾이는 칸: '낱말(영어)' 의 '(' 앞에서도 줄을 바꿀 수 있게
   if(c.dataset.wbr) return; c.dataset.wbr='1';

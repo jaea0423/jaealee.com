@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인공지능 P3 오차역전파 · 1회</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Gothic:wght@400;700;800&family=Nanum+Gothic+Coding&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../exam-engine/exam.css">
+<style>:root{ --subject:#5B3CF5; }  /* 과목 색 — 이 한 줄만 과목마다 다르다 */</style>
+<script src="../../exam-engine/exam.js"></script>
+</head>
+<body>
+<div id="engineMissing" style="max-width:560px;margin:60px auto;padding:18px 20px;border:1.5px solid #141414;background:#fff;font:14px/1.7 sans-serif">
+시험지 엔진을 불러오지 못했습니다. 이 파일은 drive/exam-engine/exam.css · exam.js 와 함께 있어야 열립니다.</div>
+<script>
+const META = {
+  org:'Kangwon National University CSE',
+  subject:'인공지능',
+  title:'P3 오차역전파 · 1회',
+  written:'2026년 12월 14일 작성',
+  slug:"ai-final-p3-1",
+  lectureBase:'../lecture',
+  mcMax:0.6,
+  scope:"P3 오차역전파 — 교안 2쪽(계산 그래프 순전파) · 8쪽(역전파 값 채우기, 값의 의미) · 12.14 복습 수업 기준 · 17쪽(Softmax-with-Loss) 제외 · 8문항 100점 · 부분점수 있음",
+  oxLabels:["O", "X"],
+  srcHref:"slides.html",
+  blankW:200
+};
+const EXAM = [
+{
+ "type": "ox",
+ "lv": "하",
+ "unit": "P3 오차역전파 · 계산 그래프 규칙",
+ "pts": 12,
+ "q": "<p>계산 그래프(Computational Graph)에 대한 다음 문장이 맞으면 O, 틀리면 X를 고르시오.</p>",
+ "items": [
+  [
+   "순전파(forward propagation)는 계산 그래프를 왼쪽 입력에서 오른쪽 출력 방향으로 계산하는 것이다.",
+   true
+  ],
+  [
+   "역전파(backward propagation)는 맨 오른쪽 출력에서 1로 출발해 오른쪽에서 왼쪽으로 값을 보낸다.",
+   true
+  ],
+  [
+   "덧셈(+) 노드는 역전파 때 들어온 값을 두 입력 쪽에 절반씩 나누어 보낸다.",
+   false
+  ]
+ ],
+ "rubric": [
+  [
+   "ㄱ",
+   4
+  ],
+  [
+   "ㄴ",
+   4
+  ],
+  [
+   "ㄷ",
+   4
+  ]
+ ],
+ "exp": "ㄱ(O) 계산 그래프를 왼쪽 → 오른쪽으로 따라가며 값을 구하는 것이 순전파입니다. ㄴ(O) 역전파는 맨 오른쪽(최종 출력)에서 1로 시작해 거꾸로 갑니다(교수님 12.14 \"앞으로 돌아가는 역전파 과정\").<br>ㄷ(X) + 노드는 들어온 값을 두 입력 쪽에 <b>그대로</b> 보냅니다. 들어온 값이 1.1이면 양쪽 모두 1.1입니다. 0.55씩 나누는 것이 아닙니다.",
+ "src": [
+  [
+   "P3",
+   "69",
+   "계산 그래프 = 계산 과정을 그림으로"
+  ],
+  [
+   "P3",
+   "72",
+   "역전파: 오른쪽 끝 1에서 출발"
+  ],
+  [
+   "P3",
+   "80",
+   "P3 · 이렇게 나오면 틀립니다"
+  ]
+ ]
+},
+
+{
+ "type": "table",
+ "lv": "하",
+ "unit": "P3 오차역전파 · 순전파 계산",
+ "pts": 12,
+ "q": "<p>공책 500원짜리 2권과 펜 200원짜리 3자루를 사고, 합계에 소비세 1.1을 곱해 지불 금액을 구하는 계산 그래프이다. 순전파 값 (ㄱ)–(ㄹ)을 채우시오.</p><svg viewBox=\"0 -4 380 200\" style=\"display:block;width:100%;max-width:380px;height:auto;margin:8px auto 4px;font-family:var(--gothic)\" role=\"img\"><defs><marker id=\"ar1\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#141414\"/></marker></defs><g transform=\"translate(12,0)\"><text x=\"-10\" y=\"22\" text-anchor=\"start\" font-size=\"12.5\" fill=\"#141414\">공책 가격</text><polyline points=\"52,18 88,18 103,34\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar1)\"/><text x=\"70\" y=\"13\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">500</text><text x=\"-10\" y=\"70\" text-anchor=\"start\" font-size=\"12.5\" fill=\"#141414\">공책 개수</text><polyline points=\"52,66 88,66 103,50\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar1)\"/><text x=\"70\" y=\"61\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">2</text><text x=\"-10\" y=\"122\" text-anchor=\"start\" font-size=\"12.5\" fill=\"#141414\">펜 가격</text><polyline points=\"52,118 88,118 103,134\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar1)\"/><text x=\"70\" y=\"113\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">200</text><text x=\"-10\" y=\"170\" text-anchor=\"start\" font-size=\"12.5\" fill=\"#141414\">펜 개수</text><polyline points=\"52,166 88,166 103,150\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar1)\"/><text x=\"70\" y=\"161\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">3</text><polyline points=\"130,42 162,42 189,81\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar1)\"/><text x=\"147\" y=\"37\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">(ㄱ)</text><polyline points=\"130,142 162,142 189,103\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar1)\"/><text x=\"147\" y=\"137\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">(ㄴ)</text><polyline points=\"213,92 267,92\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar1)\"/><text x=\"240\" y=\"87\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">(ㄷ)</text><polyline points=\"282,176 282,107\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar1)\"/><text x=\"289\" y=\"146\" text-anchor=\"start\" font-size=\"14\" fill=\"#141414\">1.1</text><text x=\"282\" y=\"190\" text-anchor=\"middle\" font-size=\"12\" fill=\"#141414\">소비세</text><polyline points=\"296,92 364,92\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar1)\"/><text x=\"330\" y=\"87\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">(ㄹ)</text><text x=\"330\" y=\"68\" text-anchor=\"middle\" font-size=\"12\" fill=\"#141414\">지불 금액</text><circle cx=\"116\" cy=\"42\" r=\"14\" fill=\"#fff\" stroke=\"#141414\" stroke-width=\"1.4\"/><text x=\"116\" y=\"47.5\" text-anchor=\"middle\" font-size=\"16\" fill=\"#141414\" font-weight=\"700\">×</text><circle cx=\"116\" cy=\"142\" r=\"14\" fill=\"#fff\" stroke=\"#141414\" stroke-width=\"1.4\"/><text x=\"116\" y=\"147.5\" text-anchor=\"middle\" font-size=\"16\" fill=\"#141414\" font-weight=\"700\">×</text><circle cx=\"199\" cy=\"92\" r=\"14\" fill=\"#fff\" stroke=\"#141414\" stroke-width=\"1.4\"/><text x=\"199\" y=\"97.5\" text-anchor=\"middle\" font-size=\"16\" fill=\"#141414\" font-weight=\"700\">+</text><circle cx=\"282\" cy=\"92\" r=\"14\" fill=\"#fff\" stroke=\"#141414\" stroke-width=\"1.4\"/><text x=\"282\" y=\"97.5\" text-anchor=\"middle\" font-size=\"16\" fill=\"#141414\" font-weight=\"700\">×</text></g></svg>",
+ "head": [
+  "위치",
+  "순전파 값"
+ ],
+ "rows": [
+  [
+   "(ㄱ) 공책 × 노드의 출력",
+   {
+    "a": "1000",
+    "alt": [
+     "1,000"
+    ]
+   }
+  ],
+  [
+   "(ㄴ) 펜 × 노드의 출력",
+   {
+    "a": "600",
+    "alt": []
+   }
+  ],
+  [
+   "(ㄷ) + 노드의 출력",
+   {
+    "a": "1600",
+    "alt": [
+     "1,600"
+    ]
+   }
+  ],
+  [
+   "(ㄹ) 지불 금액",
+   {
+    "a": "1760",
+    "alt": [
+     "1,760"
+    ]
+   }
+  ]
+ ],
+ "rubric": [
+  [
+   "(ㄱ)",
+   3
+  ],
+  [
+   "(ㄴ)",
+   3
+  ],
+  [
+   "(ㄷ)",
+   3
+  ],
+  [
+   "(ㄹ)",
+   3
+  ]
+ ],
+ "exp": "왼쪽에서 오른쪽으로 계산합니다. (ㄱ) 500 × 2 = 1000 · (ㄴ) 200 × 3 = 600 · (ㄷ) 1000 + 600 = 1600 · (ㄹ) 1600 × 1.1 = 1760.<br>교안 2쪽(사과 100원 × 2개 × 소비세 1.1 = 220)과 같은 방식의 순전파입니다.",
+ "src": [
+  [
+   "P3",
+   "70",
+   "사과 2개 + 귤 3개, 소비세 1.1"
+  ],
+  [
+   "P3",
+   "71",
+   "사과 100원 × 2개 × 소비세 1.1 = 220"
+  ]
+ ]
+},
+
+{
+ "type": "table",
+ "lv": "중",
+ "unit": "P3 오차역전파 · 역전파 값 채우기",
+ "pts": 20,
+ "q": "<p>2번과 같은 계산 그래프에 순전파 값을 모두 적었다. 지불 금액에서 1로 출발하는 역전파 값 (ㄱ)–(ㅁ)을 채우시오.</p><p style=\"font-size:12px\">그림에서 화살표 위 검은 숫자는 순전파(forward) 값, 화살표 아래 <b style=\"color:#D42A2A\">빨간 숫자</b>는 역전파(backward) 값이다.</p><svg viewBox=\"0 -4 380 200\" style=\"display:block;width:100%;max-width:380px;height:auto;margin:8px auto 4px;font-family:var(--gothic)\" role=\"img\"><defs><marker id=\"ar2\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#141414\"/></marker></defs><g transform=\"translate(12,0)\"><text x=\"-10\" y=\"22\" text-anchor=\"start\" font-size=\"12.5\" fill=\"#141414\">공책 가격</text><polyline points=\"52,18 88,18 103,34\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar2)\"/><text x=\"70\" y=\"13\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">500</text><text x=\"70\" y=\"32\" text-anchor=\"middle\" font-size=\"14\" fill=\"#D42A2A\" font-weight=\"700\">(ㄱ)</text><text x=\"-10\" y=\"70\" text-anchor=\"start\" font-size=\"12.5\" fill=\"#141414\">공책 개수</text><polyline points=\"52,66 88,66 103,50\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar2)\"/><text x=\"70\" y=\"61\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">2</text><text x=\"70\" y=\"80\" text-anchor=\"middle\" font-size=\"14\" fill=\"#D42A2A\" font-weight=\"700\">(ㄴ)</text><text x=\"-10\" y=\"122\" text-anchor=\"start\" font-size=\"12.5\" fill=\"#141414\">펜 가격</text><polyline points=\"52,118 88,118 103,134\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar2)\"/><text x=\"70\" y=\"113\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">200</text><text x=\"70\" y=\"132\" text-anchor=\"middle\" font-size=\"14\" fill=\"#D42A2A\" font-weight=\"700\">(ㄷ)</text><text x=\"-10\" y=\"170\" text-anchor=\"start\" font-size=\"12.5\" fill=\"#141414\">펜 개수</text><polyline points=\"52,166 88,166 103,150\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar2)\"/><text x=\"70\" y=\"161\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">3</text><text x=\"70\" y=\"180\" text-anchor=\"middle\" font-size=\"14\" fill=\"#D42A2A\" font-weight=\"700\">(ㄹ)</text><polyline points=\"130,42 162,42 189,81\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar2)\"/><text x=\"147\" y=\"37\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">1000</text><polyline points=\"130,142 162,142 189,103\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar2)\"/><text x=\"147\" y=\"137\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">600</text><polyline points=\"213,92 267,92\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar2)\"/><text x=\"240\" y=\"87\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">1600</text><text x=\"240\" y=\"106\" text-anchor=\"middle\" font-size=\"14\" fill=\"#D42A2A\" font-weight=\"700\">(ㅁ)</text><polyline points=\"282,176 282,107\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar2)\"/><text x=\"289\" y=\"146\" text-anchor=\"start\" font-size=\"14\" fill=\"#141414\">1.1</text><text x=\"282\" y=\"190\" text-anchor=\"middle\" font-size=\"12\" fill=\"#141414\">소비세</text><polyline points=\"296,92 364,92\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar2)\"/><text x=\"330\" y=\"87\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">1760</text><text x=\"330\" y=\"106\" text-anchor=\"middle\" font-size=\"14\" fill=\"#D42A2A\" font-weight=\"700\">1</text><text x=\"330\" y=\"68\" text-anchor=\"middle\" font-size=\"12\" fill=\"#141414\">지불 금액</text><circle cx=\"116\" cy=\"42\" r=\"14\" fill=\"#fff\" stroke=\"#141414\" stroke-width=\"1.4\"/><text x=\"116\" y=\"47.5\" text-anchor=\"middle\" font-size=\"16\" fill=\"#141414\" font-weight=\"700\">×</text><circle cx=\"116\" cy=\"142\" r=\"14\" fill=\"#fff\" stroke=\"#141414\" stroke-width=\"1.4\"/><text x=\"116\" y=\"147.5\" text-anchor=\"middle\" font-size=\"16\" fill=\"#141414\" font-weight=\"700\">×</text><circle cx=\"199\" cy=\"92\" r=\"14\" fill=\"#fff\" stroke=\"#141414\" stroke-width=\"1.4\"/><text x=\"199\" y=\"97.5\" text-anchor=\"middle\" font-size=\"16\" fill=\"#141414\" font-weight=\"700\">+</text><circle cx=\"282\" cy=\"92\" r=\"14\" fill=\"#fff\" stroke=\"#141414\" stroke-width=\"1.4\"/><text x=\"282\" y=\"97.5\" text-anchor=\"middle\" font-size=\"16\" fill=\"#141414\" font-weight=\"700\">×</text></g></svg>",
+ "head": [
+  "위치",
+  "역전파 값"
+ ],
+ "rows": [
+  [
+   "(ㄱ) 공책 가격",
+   {
+    "a": "2.2",
+    "alt": []
+   }
+  ],
+  [
+   "(ㄴ) 공책 개수",
+   {
+    "a": "550",
+    "alt": []
+   }
+  ],
+  [
+   "(ㄷ) 펜 가격",
+   {
+    "a": "3.3",
+    "alt": []
+   }
+  ],
+  [
+   "(ㄹ) 펜 개수",
+   {
+    "a": "220",
+    "alt": []
+   }
+  ],
+  [
+   "(ㅁ) + 노드 → 소비세 × 노드 화살표",
+   {
+    "a": "1.1",
+    "alt": []
+   }
+  ]
+ ],
+ "rubric": [
+  [
+   "(ㄱ)",
+   4
+  ],
+  [
+   "(ㄴ)",
+   4
+  ],
+  [
+   "(ㄷ)",
+   4
+  ],
+  [
+   "(ㄹ)",
+   4
+  ],
+  [
+   "(ㅁ)",
+   4
+  ]
+ ],
+ "exp": "오른쪽부터 한 노드씩 갑니다.<br>① 소비세 × 노드: 들어온 1에 <b>상대편 입력</b> 1.1을 곱해 1600 쪽으로 보냅니다 → (ㅁ) 1 × 1.1 = 1.1.<br>② + 노드: 1.1을 두 입력에 그대로 보냅니다 → 1000 쪽 1.1, 600 쪽 1.1.<br>③ 공책 × 노드(500, 2): 서로 바꿔 곱합니다 → 가격 쪽 (ㄱ) 1.1 × 2 = 2.2, 개수 쪽 (ㄴ) 1.1 × 500 = 550.<br>④ 펜 × 노드(200, 3): 가격 쪽 (ㄷ) 1.1 × 3 = 3.3, 개수 쪽 (ㄹ) 1.1 × 200 = 220.<br>흔한 실수: 가격 쪽에 자기 값(500)을 곱해 550을 쓰는 것 — × 노드는 <b>상대편</b> 값을 곱합니다.",
+ "src": [
+  [
+   "P3",
+   "73",
+   "8쪽: 역전파 값을 채우는 문제"
+  ],
+  [
+   "P3",
+   "74",
+   "오른쪽부터 한 노드씩"
+  ]
+ ]
+},
+
+{
+ "type": "mc",
+ "lv": "중",
+ "unit": "P3 오차역전파 · 역전파 값의 의미",
+ "pts": 10,
+ "q": "<p>3번 그래프(공책 500원 × 2권, 펜 200원 × 3자루, 소비세 1.1, 지불 금액 1760)에서 공책 개수에 도착한 역전파 값은 550이다. 이 550의 의미로 가장 적절한 것은?</p>",
+ "choices": [
+  "공책 가격이 1원 오르면 지불 금액이 550원 늘어난다",
+  "공책을 1권 더 사면 지불 금액이 550원 늘어난다",
+  "지불 금액이 1원 늘면 공책 개수가 550 늘어난다",
+  "공책 2권 값 1000원에 붙는 소비세가 550원이다"
+ ],
+ "answer": [
+  2
+ ],
+ "exp": "입력에 도착한 역전파 값 = <b>그 입력이 1 늘 때 최종 값이 늘어나는 양</b>입니다(교수님 12.14 \"110의 의미는 수량이 1만큼 늘어났을 때 전체의 값이 110이 늘어난 것\"). 검산: 공책 3권이면 (1500 + 600) × 1.1 = 2310 = 1760 + 550.<br>① 공책 가격에 도착한 값은 2.2입니다(가격과 개수를 바꾼 오답). ③ 방향을 뒤집었습니다. 입력이 바뀔 때 최종 값의 변화입니다. ④ 1000 × 0.1 = 100이므로 계산도 맞지 않고, 역전파 값의 뜻도 아닙니다.",
+ "src": [
+  [
+   "P3",
+   "76",
+   "개수 2에 도착한 110의 뜻"
+  ],
+  [
+   "P3",
+   "77",
+   "가격 100에 도착한 2.2의 뜻"
+  ]
+ ]
+},
+
+{
+ "type": "short",
+ "lv": "중",
+ "unit": "P3 오차역전파 · 역전파 값으로 변화 예측",
+ "pts": 12,
+ "q": "<p>3번 그래프(공책 500원 × 2권, 펜 200원 × 3자루, 소비세 1.1, 지불 금액 1760)에서 펜 가격에 도착한 역전파 값은 3.3이다. 펜 가격이 200원에서 210원으로 오르면 지불 금액은 얼마인가?</p>",
+ "show": "1793(원)",
+ "alt": [
+  "1793",
+  "1,793",
+  "1793원",
+  "1,793원"
+ ],
+ "exp": "펜 가격이 1원 오를 때 지불 금액은 3.3원 늘어납니다. 10원 오르면 3.3 × 10 = 33원 → 1760 + 33 = 1793.<br>검산: (1000 + 210 × 3) × 1.1 = 1630 × 1.1 = 1793.<br>3.3 대신 펜 개수의 값(220)을 쓰면 틀립니다. 220은 \"펜을 1자루 더 살 때\"의 변화입니다.",
+ "src": [
+  [
+   "P3",
+   "77",
+   "가격 100에 도착한 2.2의 뜻"
+  ]
+ ]
+},
+
+{
+ "type": "mc",
+ "lv": "상",
+ "unit": "P3 오차역전파 · + 노드와 × 노드",
+ "pts": 13,
+ "q": "<p>아래 계산 그래프는 (x + y) × z를 계산한다. 출력에서 1로 출발해 역전파할 때, x, y, z에 도착하는 값으로 옳은 것은?</p><svg viewBox=\"0 -4 372 136\" style=\"display:block;width:100%;max-width:372px;height:auto;margin:8px auto 4px;font-family:var(--gothic)\" role=\"img\"><defs><marker id=\"ar4\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#141414\"/></marker></defs><g transform=\"translate(12,0)\"><text x=\"50\" y=\"23\" text-anchor=\"end\" font-size=\"14\" fill=\"#141414\">x</text><polyline points=\"60,18 98,18 111,34\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar4)\"/><text x=\"79\" y=\"13\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">3</text><text x=\"50\" y=\"71\" text-anchor=\"end\" font-size=\"14\" fill=\"#141414\">y</text><polyline points=\"60,66 98,66 111,50\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar4)\"/><text x=\"79\" y=\"61\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">5</text><text x=\"50\" y=\"115\" text-anchor=\"end\" font-size=\"14\" fill=\"#141414\">z</text><polyline points=\"60,110 200,110 229,85\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar4)\"/><text x=\"79\" y=\"105\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">4</text><polyline points=\"138,42 200,42 229,67\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar4)\"/><text x=\"169\" y=\"37\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">8</text><polyline points=\"254,76 352,76\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar4)\"/><text x=\"303\" y=\"71\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">32</text><text x=\"303\" y=\"90\" text-anchor=\"middle\" font-size=\"14\" fill=\"#D42A2A\" font-weight=\"700\">1</text><text x=\"303\" y=\"54\" text-anchor=\"middle\" font-size=\"12\" fill=\"#141414\">출력</text><circle cx=\"124\" cy=\"42\" r=\"14\" fill=\"#fff\" stroke=\"#141414\" stroke-width=\"1.4\"/><text x=\"124\" y=\"47.5\" text-anchor=\"middle\" font-size=\"16\" fill=\"#141414\" font-weight=\"700\">+</text><circle cx=\"240\" cy=\"76\" r=\"14\" fill=\"#fff\" stroke=\"#141414\" stroke-width=\"1.4\"/><text x=\"240\" y=\"81.5\" text-anchor=\"middle\" font-size=\"16\" fill=\"#141414\" font-weight=\"700\">×</text></g></svg>",
+ "choices": [
+  "x : 8, &nbsp;y : 8, &nbsp;z : 4",
+  "x : 2, &nbsp;y : 2, &nbsp;z : 8",
+  "x : 5, &nbsp;y : 3, &nbsp;z : 8",
+  "x : 4, &nbsp;y : 4, &nbsp;z : 8"
+ ],
+ "answer": [
+  4
+ ],
+ "exp": "× 노드(입력 8과 4): 들어온 1에 상대편 값을 곱합니다 → 8 쪽(+ 노드 쪽)으로 1 × 4 = 4, z 쪽으로 1 × 8 = 8.<br>+ 노드: 들어온 4를 x, y에 <b>그대로</b> → x 4, y 4.<br>① × 노드에서 자기 값을 곱해 바꿔 놓은 것입니다. ② + 노드에서 4를 절반씩 나눈 것입니다. ③ + 노드도 × 노드처럼 상대편 값을 곱한 것입니다(+ 노드는 그대로 보냄).<br>검산: x를 3 → 4로 1 늘리면 (4 + 5) × 4 = 36으로 4 늘어납니다.",
+ "src": [
+  [
+   "P3",
+   "72",
+   "역전파: 오른쪽 끝 1에서 출발"
+  ],
+  [
+   "P3",
+   "74",
+   "오른쪽부터 한 노드씩"
+  ],
+  [
+   "P3",
+   "80",
+   "P3 · 이렇게 나오면 틀립니다"
+  ]
+ ]
+},
+
+{
+ "type": "mc",
+ "multi": true,
+ "rubric": [["정답 보기(①·②·⑤)를 하나 고를 때마다 4점", 12], ["오답 보기(③·④)를 하나 고를 때마다 4점 감점 · 아무것도 고르지 않으면 0점 · 최저 0점 (실제 부분점수 방식은 공지되지 않아 추측)", null]],
+ "lv": "중",
+ "unit": "P3 오차역전파 · 학습과의 연결",
+ "pts": 12,
+ "q": "<p>계산 그래프의 가격 자리에 가중치 W가, 지불 금액 자리에 손실(Loss) L이 온 신경망을 생각한다. 역전파와 학습에 대한 설명으로 옳은 것을 고르시오. (모두 고르시오)</p>",
+ "choices": [
+  "W에 도착한 역전파 값은 W가 1 바뀔 때 손실 L이 얼마나 바뀌는지를 나타낸다",
+  "역전파를 한 번 하면 그래프 안 모든 가중치에 대한 기울기를 구할 수 있다",
+  "W에 도착한 역전파 값은 경사 하강법으로 갱신이 끝난 새 가중치 값 자체이다",
+  "역전파는 입력층에서 출발해 출력 쪽으로 차례대로 기울기를 전달한다",
+  "역전파로 구한 기울기는 경사 하강법에서 가중치를 갱신하는 데 쓰인다"
+ ],
+ "answer": [
+  1,
+  2,
+  5
+ ],
+ "exp": "교수님 12.14: \"학습의 관점으로 생각해 보면 앞에 있는 W가 어떻게 바뀔 때 최종적인 로스를 어떻게 바꾸는구나를 이해할 수 있음\". ①은 그 내용 그대로이고, ② 역전파 한 번으로 모든 W의 기울기가 나오며, ⑤ 그 기울기로 P2의 경사 하강법이 W를 갱신합니다.<br>③ 역전파 값은 기울기(변화량)일 뿐이고, 새 가중치는 이 기울기를 써서 따로 갱신해야 나옵니다. ④ 방향이 반대입니다. 역전파는 출력(손실) 쪽에서 출발해 입력 쪽으로 갑니다.",
+ "src": [
+  [
+   "P3",
+   "78",
+   "W를 바꾸면 손실이 얼마나 바뀌나"
+  ]
+ ]
+},
+
+{
+ "type": "table",
+ "lv": "상",
+ "unit": "P3 오차역전파 · 소비세 쪽 역전파 값",
+ "pts": 9,
+ "q": "<p>2번과 같은 계산 그래프(지불 금액 1760)이다. 소비세에 도착하는 역전파 값 (ㄱ)을 구하고, 이를 이용해 소비세가 1.1에서 1.2로 오를 때의 지불 금액을 구하시오.</p><p style=\"font-size:12px\">그림에서 화살표 위 검은 숫자는 순전파(forward) 값, 화살표 아래 <b style=\"color:#D42A2A\">빨간 숫자</b>는 역전파(backward) 값이다.</p><svg viewBox=\"0 -4 380 200\" style=\"display:block;width:100%;max-width:380px;height:auto;margin:8px auto 4px;font-family:var(--gothic)\" role=\"img\"><defs><marker id=\"ar3\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#141414\"/></marker></defs><g transform=\"translate(12,0)\"><text x=\"-10\" y=\"22\" text-anchor=\"start\" font-size=\"12.5\" fill=\"#141414\">공책 가격</text><polyline points=\"52,18 88,18 103,34\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar3)\"/><text x=\"70\" y=\"13\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">500</text><text x=\"-10\" y=\"70\" text-anchor=\"start\" font-size=\"12.5\" fill=\"#141414\">공책 개수</text><polyline points=\"52,66 88,66 103,50\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar3)\"/><text x=\"70\" y=\"61\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">2</text><text x=\"-10\" y=\"122\" text-anchor=\"start\" font-size=\"12.5\" fill=\"#141414\">펜 가격</text><polyline points=\"52,118 88,118 103,134\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar3)\"/><text x=\"70\" y=\"113\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">200</text><text x=\"-10\" y=\"170\" text-anchor=\"start\" font-size=\"12.5\" fill=\"#141414\">펜 개수</text><polyline points=\"52,166 88,166 103,150\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar3)\"/><text x=\"70\" y=\"161\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">3</text><polyline points=\"130,42 162,42 189,81\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar3)\"/><text x=\"147\" y=\"37\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">1000</text><polyline points=\"130,142 162,142 189,103\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar3)\"/><text x=\"147\" y=\"137\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">600</text><polyline points=\"213,92 267,92\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar3)\"/><text x=\"240\" y=\"87\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">1600</text><polyline points=\"282,176 282,107\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar3)\"/><text x=\"289\" y=\"146\" text-anchor=\"start\" font-size=\"14\" fill=\"#141414\">1.1</text><text x=\"289\" y=\"162\" text-anchor=\"start\" font-size=\"14\" fill=\"#D42A2A\" font-weight=\"700\">(ㄱ)</text><text x=\"282\" y=\"190\" text-anchor=\"middle\" font-size=\"12\" fill=\"#141414\">소비세</text><polyline points=\"296,92 364,92\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.3\" marker-end=\"url(#ar3)\"/><text x=\"330\" y=\"87\" text-anchor=\"middle\" font-size=\"14\" fill=\"#141414\">1760</text><text x=\"330\" y=\"106\" text-anchor=\"middle\" font-size=\"14\" fill=\"#D42A2A\" font-weight=\"700\">1</text><text x=\"330\" y=\"68\" text-anchor=\"middle\" font-size=\"12\" fill=\"#141414\">지불 금액</text><circle cx=\"116\" cy=\"42\" r=\"14\" fill=\"#fff\" stroke=\"#141414\" stroke-width=\"1.4\"/><text x=\"116\" y=\"47.5\" text-anchor=\"middle\" font-size=\"16\" fill=\"#141414\" font-weight=\"700\">×</text><circle cx=\"116\" cy=\"142\" r=\"14\" fill=\"#fff\" stroke=\"#141414\" stroke-width=\"1.4\"/><text x=\"116\" y=\"147.5\" text-anchor=\"middle\" font-size=\"16\" fill=\"#141414\" font-weight=\"700\">×</text><circle cx=\"199\" cy=\"92\" r=\"14\" fill=\"#fff\" stroke=\"#141414\" stroke-width=\"1.4\"/><text x=\"199\" y=\"97.5\" text-anchor=\"middle\" font-size=\"16\" fill=\"#141414\" font-weight=\"700\">+</text><circle cx=\"282\" cy=\"92\" r=\"14\" fill=\"#fff\" stroke=\"#141414\" stroke-width=\"1.4\"/><text x=\"282\" y=\"97.5\" text-anchor=\"middle\" font-size=\"16\" fill=\"#141414\" font-weight=\"700\">×</text></g></svg>",
+ "head": [
+  "항목",
+  "값"
+ ],
+ "rows": [
+  [
+   "(ㄱ) 소비세의 역전파 값",
+   {
+    "a": "1600",
+    "alt": [
+     "1,600"
+    ]
+   }
+  ],
+  [
+   "소비세 1.2일 때 지불 금액",
+   {
+    "a": "1920",
+    "alt": [
+     "1,920",
+     "1920원",
+     "1,920원"
+    ]
+   }
+  ]
+ ],
+ "rubric": [
+  [
+   "(ㄱ)",
+   4
+  ],
+  [
+   "지불 금액",
+   5
+  ]
+ ],
+ "exp": "소비세 × 노드의 입력은 1600과 1.1입니다. 소비세 쪽으로는 들어온 1에 <b>상대편 입력</b> 1600을 곱해 1 × 1600 = 1600을 보냅니다.<br>뜻: 소비세가 1 늘면 지불 금액이 1600 늘어납니다. 0.1 오르면 1600 × 0.1 = 160 → 1760 + 160 = 1920.<br>검산: 1600 × 1.2 = 1920. (ㄱ)에 1.1을 쓰는 실수가 많습니다. 1.1은 반대쪽(1600 쪽)으로 가는 값입니다.",
+ "src": [
+  [
+   "P3",
+   "73",
+   "8쪽: 역전파 값을 채우는 문제"
+  ],
+  [
+   "P3",
+   "74",
+   "오른쪽부터 한 노드씩"
+  ],
+  [
+   "P3",
+   "77",
+   "가격 100에 도착한 2.2의 뜻"
+  ]
+ ]
+}
+];
+</script>
+</body>
+</html>

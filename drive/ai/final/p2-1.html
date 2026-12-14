@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인공지능 P2 신경망의 학습 · 1회</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Gothic:wght@400;700;800&family=Nanum+Gothic+Coding&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../exam-engine/exam.css">
+<style>:root{ --subject:#5B3CF5; }  /* 과목 색 — 이 한 줄만 과목마다 다르다 */</style>
+<script src="../../exam-engine/exam.js"></script>
+</head>
+<body>
+<div id="engineMissing" style="max-width:560px;margin:60px auto;padding:18px 20px;border:1.5px solid #141414;background:#fff;font:14px/1.7 sans-serif">
+시험지 엔진을 불러오지 못했습니다. 이 파일은 drive/exam-engine/exam.css · exam.js 와 함께 있어야 열립니다.</div>
+<script>
+const BOGI = s=>`<div style="border:1px solid #888;padding:4px 8px;margin:6px 0;font-size:13px">〈보기〉 ${s}</div>`;
+const META = {
+  org:'Kangwon National University CSE',
+  subject:'인공지능',
+  title:'P2 신경망의 학습 · 1회',
+  written:'2026년 12월 14일 작성',
+  slug:'ai-final-p2-1',
+  mcMax:0.6,
+  scope:`P2 신경망의 학습(교안 1 · 8 · 14 · 15 · 18쪽 3번) — 12.14 복습 수업에서 짚은 쪽만 · 8문항 100점 · 부분점수 있음`,
+  oxLabels:["O", "X"],
+  srcHref:"slides.html",
+  blankW:200
+};
+const EXAM = [
+{ type:'table',
+   lv:'하',
+   unit:"P2 신경망의 학습 · 학습의 개념",
+   pts:12,
+   q:`<p>다음은 신경망 학습의 개념을 설명한 문장이다. ㉠ ~ ㉢에 알맞은 말을 보기에서 골라 쓰시오.</p>
+<p>(1) Learning refers to the process of automatically acquiring optimal ( ㉠ ) parameters from training data.<br>(2) A ( ㉡ ) provides a quantitative measure of how well the neural network performs.<br>(3) The goal of learning is to find the weight and bias parameters that ( ㉢ ) the loss value.</p>
+${BOGI(`activation · loss function · maximize · weight · accuracy · minimize`)}`,
+   head:[`빈칸`,`답`],
+   rows:[
+     [`㉠`, blank(`weight`,["Weight","가중치"])],
+     [`㉡`, blank(`loss function`,["Loss function","Loss Function","손실 함수","손실함수"])],
+     [`㉢`, blank(`minimize`,["Minimize","최소화"])]],
+   rubric:[["㉠ weight",4],["㉡ loss function",4],["㉢ minimize",4]],
+   exp:`교안 1쪽 그대로입니다(교수님 12.14 "1페이지 다 짚고 넘어가심").<br>(1) 학습 = 훈련 데이터로부터 최적의 <b>가중치(weight)</b>를 자동으로 얻는 과정. (2) 손실 함수(loss function) = 신경망이 얼마나 잘하는지(예측과 정답의 차이)를 수치로 나타냄. (3) 학습의 목표 = 손실 값을 <b>최소화(minimize)</b>하는 가중치·편향을 찾는 것.<br>maximize는 반대말 함정, accuracy(정확도)는 손실 함수가 아닙니다. activation은 P1의 활성화 함수입니다.`,
+   src:[["P2", "40", "1쪽 네 줄 + 결론"]] },
+
+{ type:'ox',
+   lv:'중',
+   unit:"P2 신경망의 학습 · 학습의 개념",
+   pts:12,
+   q:`<p>신경망 학습에 대한 다음 문장이 맞으면 O, 틀리면 X를 고르시오.</p>`,
+   items:[[`신경망의 가중치는 사람이 직접 정해 주고, 학습은 그 값이 맞는지 확인만 하는 과정이다.`,false],[`손실 함수 값이 작을수록 신경망의 예측값이 정답에 가깝다.`,true],[`경사 하강법(Gradient Descent)은 손실 함수의 기울기를 써서 가장 완만하게 내려가는 방향으로 가중치를 조정한다.`,false]],
+   rubric:[["ㄱ X",4],["ㄴ O",4],["ㄷ X",4]],
+   exp:`ㄱ X — 학습은 가중치 W를 데이터로부터 <b>자동으로</b> 찾아가는 것입니다(교수님 12.14 "W라는 웨이트를 자동적으로 찾아가는 거").<br>ㄴ O — 손실 함수는 예측값과 정답이 얼마나 <b>다른지</b>를 나타내므로 작을수록 가깝습니다.<br>ㄷ X — "가장 완만하게"가 아니라 <b>가장 가파르게 내려가는 방향(steepest descent)</b>입니다. 최소값을 찾아야 하니 가파르게 내려갑니다(교수님 12.14).`,
+   src:[["P2", "39", "학습 = 가중치 W를 자동으로 찾기"], ["P2", "40", "1쪽 네 줄 + 결론"]] },
+
+{ type:'table',
+   lv:'중',
+   unit:"P2 신경망의 학습 · epoch · iteration 계산",
+   pts:14,
+   q:`<p>학습 샘플 3,000개를 미니배치(mini-batch) 크기 50으로 나누어 4 epoch 동안 학습한다. 미니배치 하나를 볼 때마다 가중치를 한 번 갱신한다. 빈칸을 채우시오.</p>`,
+   head:[`구하는 것`,`값`],
+   rows:[
+     [`1 epoch의 iteration 수`, blank(`60`,["60번","60회","60 iteration"])],
+     [`4 epoch 동안 가중치 갱신 횟수`, blank(`240`,["240번","240회"])]],
+   rubric:[["1 epoch = 60 iteration",7],["4 epoch = 240번",7]],
+   exp:`1 epoch = 전체 샘플을 한 바퀴 다 보는 것 → 미니배치를 ${F('3,000','50')} = 60번 봐야 합니다 → 60 iteration.<br>iteration마다 갱신 1번이므로 4 epoch = 60 × 4 = 240번.<br>교수님 12.14 예: 샘플 1,000개, 미니배치 100 → 1 epoch = 10 iteration. 교안 8쪽 "one epoch corresponds to ${F('n','b')} iterations".`,
+   src:[["P2", "43", "샘플 1,000개, 미니배치 100"], ["P2", "44", "iteration 수는 나눗셈 한 번"]] },
+
+{ type:'mc',
+   lv:'상',
+   unit:"P2 신경망의 학습 · 미니배치 크기 거꾸로",
+   pts:13,
+   q:`<p>학습 샘플 4,800개를 같은 크기의 미니배치로 나누어 5 epoch 동안 학습했더니, 가중치가 모두 300번 갱신되었다(iteration마다 1번 갱신). 미니배치 크기는?</p>`,
+   choices:[`16`,`60`,`80`,`960`],
+   answer:[3],
+   exp:`1 epoch의 iteration = ${F('300','5')} = 60. 1 epoch에 미니배치 60개로 4,800개를 다 보므로 미니배치 크기 = ${F('4,800','60')} = 80.<br>① 16 = ${F('4,800','300')}: epoch를 무시하고 전체 갱신 횟수로 나눈 값. ② 60은 iteration 수이지 미니배치 크기가 아닙니다. ④ 960 = ${F('4,800','5')}: epoch 수로 나눈 값입니다.`,
+   src:[["P2", "44", "iteration 수는 나눗셈 한 번"], ["P2", "46", "이렇게 나오면 틀립니다"]] },
+
+{ type:'mc',
+   lv:'중',
+   unit:"P2 신경망의 학습 · 배치 · iteration · epoch",
+   pts:15,
+   q:`<p>배치(batch), 미니배치(mini-batch), 반복(iteration), 에폭(epoch)에 대한 설명으로 옳은 것을 고르시오. (모두 고르시오)</p>`,
+   choices:[`iteration은 미니배치 하나를 보고 가중치를 한 번 갱신하는 것이다`,`epoch는 학습 데이터 전체를 한 번 다 보는 것이다`,`샘플 수가 같을 때 미니배치 크기를 키우면 1 epoch의 iteration 수도 늘어난다`,`미니배치 크기가 전체 샘플 수와 같으면 1 epoch는 1 iteration이다`,`"배치 사이즈가 몇이냐"는 보통 학습 샘플 전체의 개수를 묻는 말이다`],
+   answer:[1, 2, 4],
+   multi:true,
+   rubric:[["정답 보기(①·②·④)를 하나 고를 때마다 5점", 15], ["오답 보기(③·⑤)를 하나 고를 때마다 5점 감점 · 아무것도 고르지 않으면 0점 · 최저 0점 (실제 부분점수 방식은 공지되지 않아 추측)", null]],
+   exp:`① ② 정의 그대로입니다(교안 8쪽, 교수님 12.14).<br>④ 전체를 한 묶음으로 보면 한 번 보고 갱신 = 1 iteration으로 한 바퀴가 끝납니다.<br>③ 반대입니다. 샘플 1,000개: 미니배치 100 → 10 iteration, 10 → 100 iteration. 미니배치가 클수록 iteration은 <b>줄어듭니다</b>.<br>⑤ 교수님 12.14: "배치 사이즈 몇이야? 학습 샘플 얘기하는 게 아니고 몇 개씩 나눴냐, 미니배치가 몇이냐" — 나눈 묶음의 크기를 묻는 말입니다.`,
+   src:[["P2", "42", "데이터를 나눠서 봅니다: 용어 네 개"], ["P2", "46", "이렇게 나오면 틀립니다"]] },
+
+{ type:'mc',
+   lv:'하',
+   unit:"P2 신경망의 학습 · 손실 그릇",
+   pts:10,
+   q:`<p>그림은 바닥의 두 축이 가중치 w<sub>0</sub>, w<sub>1</sub>이고 높이가 손실(loss) L인 그래프이다. 학습이 찾으려는 위치로 가장 적절한 것은?</p>
+<svg width="270" height="190" viewBox="0 0 270 190" style="display:block;margin:6px auto;max-width:100%" font-family="sans-serif" font-size="12">
+<line x1="30" y1="175" x2="30" y2="12" stroke="#333"/><text x="12" y="20">L</text>
+<line x1="30" y1="175" x2="262" y2="175" stroke="#333"/><text x="245" y="168">w₀</text>
+<line x1="30" y1="175" x2="90" y2="140" stroke="#333"/><text x="92" y="140">w₁</text>
+<ellipse cx="150" cy="40" rx="100" ry="18" fill="none" stroke="#333"/>
+<ellipse cx="150" cy="96" rx="50" ry="9" fill="none" stroke="#999" stroke-dasharray="3 3"/>
+<path d="M50 40 Q150 190 250 40" fill="none" stroke="#333" stroke-width="1.4"/>
+<circle cx="50" cy="40" r="4" fill="#333"/><text x="38" y="34">A</text>
+<circle cx="100" cy="96" r="4" fill="#333"/><text x="86" y="100">B</text>
+<circle cx="150" cy="115" r="4" fill="#333"/><text x="146" y="132">C</text></svg>`,
+   choices:[`점 C — 손실이 가장 작은 그릇 맨 아래`,`점 A — 손실이 가장 큰 그릇 가장자리`,`점 B — 경사가 가파른 그릇 옆면`,`세로축 L 위의 점 — 가중치가 0인 곳`],
+   answer:[1],
+   exp:`교안 14쪽 왼쪽 그림: 공간의 높이가 보여 주는 값은 손실이고, 손실이 최소인 곳은 그릇 <b>맨 아래</b>입니다. 학습은 그 위치의 w<sub>0</sub>, w<sub>1</sub>을 찾는 것입니다(교수님 12.14 "그 최소값의 위치는 저 그물 맨 아래, 저 위치에서의 w0, w1을 찾는 거").<br>② A는 손실이 큰 곳, ③ B는 내려가는 도중의 지점입니다. ④ 가중치가 0이라고 손실이 최소인 것은 아닙니다.`,
+   src:[["P2", "54", "높이 = 손실, 맨 아래가 목표"]] },
+
+{ type:'table',
+   lv:'중',
+   unit:"P2 신경망의 학습 · 경사 하강법 갱신 계산",
+   pts:16,
+   q:`<p>경사 하강법 w ← w − η${F('∂L','∂w')} 로 가중치를 한 번 갱신한다. 두 경우의 갱신 후 w를 쓰고, w가 증가했는지 감소했는지 보기에서 골라 쓰시오.</p>
+<p>(가) w = 4, η = 0.1, ${F('∂L','∂w')} = 3<br>(나) w = −1, η = 0.2, ${F('∂L','∂w')} = −5</p>
+${BOGI(`증가 · 감소 · 변화 없음`)}`,
+   head:[`구하는 것`,`답`],
+   rows:[
+     [`(가) 갱신 후 w`, blank(`3.7`,[])],
+     [`(가) w의 변화`, blank(`감소`,["줄어듦","작아짐"])],
+     [`(나) 갱신 후 w`, blank(`0`,["0.0"])],
+     [`(나) w의 변화`, blank(`증가`,["늘어남","커짐"])]],
+   rubric:[["(가) 3.7",4],["(가) 감소",4],["(나) 0",4],["(나) 증가",4]],
+   exp:`(가) 4 − 0.1 × 3 = 4 − 0.3 = 3.7 → 기울기가 <b>양수</b>라 w가 감소.<br>(나) −1 − 0.2 × (−5) = −1 + 1 = 0 → 기울기가 <b>음수</b>라 w가 증가.<br>식의 빼기(−) 때문에 w는 항상 기울기의 <b>반대</b> 방향으로 움직입니다(교안 15쪽 식, 18쪽 3번 "move … in the direction opposite to the gradient", 교수님 12.14 "기울기가 양수일 때는 w가 줄어들어야 하고, 음수라면 w는 커져야 함"). η는 학습률(learning rate)입니다.`,
+   src:[["P2", "55", "경사 하강법: 기울기만큼 빼서 갱신"], ["P2", "59", "식의 빼기(−)가 “반대 방향”입니다"]] },
+
+{ type:'short',
+   lv:'하',
+   unit:"P2 신경망의 학습 · 경사 하강법 (철자)",
+   pts:8,
+   q:`<p>손실 함수의 기울기(미분)를 구해 그 반대 방향으로 매개변수를 조금씩 갱신하여 손실의 최소값을 찾는 방법의 이름을 <b>영어</b>로 쓰시오.</p>`,
+   show:`Gradient Descent (경사 하강법)`,
+   alt:["Gradient Descent", "gradient descent", "Gradient descent", "GradientDescent", "GRADIENT DESCENT"],
+   exp:`교안 1·15쪽 Gradient Descent(경사 하강법). Gradient = 기울기, Descent = 내려감. 철자 주의: Descent(c가 들어감, Decent·Desent 아님). 교수님 12.14 "그래디언트 디센트로 찾아갈 거임. 그래디언트는 기울기를 말하는 거임".`,
+   src:[["P2", "40", "1쪽 네 줄 + 결론"], ["P2", "55", "경사 하강법: 기울기만큼 빼서 갱신"]] }
+];
+</script>
+</body>
+</html>

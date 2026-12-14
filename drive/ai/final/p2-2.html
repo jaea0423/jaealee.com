@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인공지능 P2 신경망의 학습 · 2회</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Gothic:wght@400;700;800&family=Nanum+Gothic+Coding&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../exam-engine/exam.css">
+<style>:root{ --subject:#5B3CF5; }  /* 과목 색 — 이 한 줄만 과목마다 다르다 */</style>
+<script src="../../exam-engine/exam.js"></script>
+</head>
+<body>
+<div id="engineMissing" style="max-width:560px;margin:60px auto;padding:18px 20px;border:1.5px solid #141414;background:#fff;font:14px/1.7 sans-serif">
+시험지 엔진을 불러오지 못했습니다. 이 파일은 drive/exam-engine/exam.css · exam.js 와 함께 있어야 열립니다.</div>
+<script>
+const BOGI = s=>`<div style="border:1px solid #888;padding:4px 8px;margin:6px 0;font-size:13px">〈보기〉 ${s}</div>`;
+const META = {
+  org:'Kangwon National University CSE',
+  subject:'인공지능',
+  title:'P2 신경망의 학습 · 2회',
+  written:'2026년 12월 14일 작성',
+  slug:'ai-final-p2-2',
+  mcMax:0.6,
+  scope:`P2 신경망의 학습(교안 1 · 8 · 14 · 15 · 18쪽 3번) — 12.14 복습 수업에서 짚은 쪽만 · 8문항 100점 · 부분점수 있음`,
+  oxLabels:["O", "X"],
+  srcHref:"slides.html",
+  blankW:200
+};
+const EXAM = [
+{ type:'mc',
+   lv:'하',
+   unit:"P2 신경망의 학습 · 학습의 정의",
+   pts:10,
+   q:`<p>인공 신경망에서 학습(Learning)의 정의로 가장 적절한 것은?</p>`,
+   choices:[`사람이 정해 준 가중치로 새 입력의 예측값을 계산하는 과정`,`훈련 데이터로부터 최적의 가중치를 자동으로 얻는 과정`,`손실 함수 값이 가장 커지는 가중치와 편향을 찾는 과정`,`층마다 쓸 활성화 함수의 종류를 사람이 고르는 과정`],
+   answer:[2],
+   exp:`교안 1쪽 "Learning refers to the process of automatically acquiring optimal weight parameters from training data." (교수님 12.14 "W라는 웨이트를 자동적으로 찾아가는 거")<br>① 가중치를 사람이 정하지 않습니다. ③ 손실은 <b>최소화</b>합니다(반대말 함정). ④ 활성화 함수 선택은 학습의 정의가 아닙니다.`,
+   src:[["P2", "39", "학습 = 가중치 W를 자동으로 찾기"]] },
+
+{ type:'table',
+   lv:'중',
+   unit:"P2 신경망의 학습 · 배치 · iteration · epoch",
+   pts:12,
+   q:`<p>다음 학습 과정에서 ㉠ ~ ㉣에 해당하는 용어를 보기에서 골라 쓰시오.</p>
+<p>학습 샘플 600개 전체(㉠)를 30개씩 나눈 묶음(㉡)으로 본다. 30개를 보고 가중치를 한 번 갱신하는 것(㉢)을 20번 하면 600개를 한 바퀴 다 본 것(㉣)이 된다.</p>
+${BOGI(`gradient · epoch · mini-batch · learning rate · batch · iteration`)}`,
+   head:[`빈칸`,`용어`],
+   rows:[
+     [`㉠`, blank(`batch`,["Batch","배치"])],
+     [`㉡`, blank(`mini-batch`,["Mini-batch","mini batch","minibatch","미니배치"])],
+     [`㉢`, blank(`iteration`,["Iteration","반복"])],
+     [`㉣`, blank(`epoch`,["Epoch","에폭","1 epoch","one epoch"])]],
+   rubric:[["㉠ batch",3],["㉡ mini-batch",3],["㉢ iteration",3],["㉣ epoch",3]],
+   exp:`교수님 12.14: 전체 샘플을 배치(batch)라고 하고, 몇 개씩 나눈 것이 미니배치(mini-batch), 미니배치 하나 보고 갱신하는 것이 iteration, 그렇게 전체를 한 번 다 본 것이 one epoch입니다. 여기서는 ${F('600','30')} = 20 iteration = 1 epoch.<br>gradient(기울기)·learning rate(학습률 η)는 경사 하강법 식에 나오는 다른 용어입니다.`,
+   src:[["P2", "42", "데이터를 나눠서 봅니다: 용어 네 개"]] },
+
+{ type:'short',
+   lv:'중',
+   unit:"P2 신경망의 학습 · epoch · iteration 계산",
+   pts:12,
+   q:`<p>학습 샘플 1,200개를 미니배치 크기 40으로 나누어 3 epoch 동안 학습한다. 전체 iteration 수(가중치 갱신 횟수)를 숫자로 쓰시오.</p>`,
+   show:`90`,
+   alt:["90", "90번", "90회", "90 iteration", "90 iterations"],
+   rubric:[["1 epoch = 30 iteration",6],["3 epoch = 90",6]],
+   exp:`1 epoch의 iteration = ${F('1,200','40')} = 30. 3 epoch이면 30 × 3 = 90.<br>30을 답으로 쓰면 1 epoch만 센 것이고, ${F('1,200','3')} = 400처럼 epoch로 나누면 틀립니다(교안 8쪽 "one epoch corresponds to ${F('n','b')} iterations").`,
+   src:[["P2", "44", "iteration 수는 나눗셈 한 번"]] },
+
+{ type:'mc',
+   lv:'상',
+   unit:"P2 신경망의 학습 · 갱신 횟수 비교",
+   pts:14,
+   q:`<p>같은 학습 샘플 2,000개로 두 가지 방법을 비교한다. 두 방법 모두 iteration마다 가중치를 한 번 갱신한다. 옳은 것은?</p>
+<p>A: 미니배치 크기 25, 2 epoch &nbsp;&nbsp; B: 미니배치 크기 100, 7 epoch</p>`,
+   choices:[`A의 전체 갱신 횟수가 B보다 20번 많다`,`B의 전체 갱신 횟수가 A보다 20번 많다`,`A와 B의 전체 갱신 횟수는 같다`,`A의 전체 갱신 횟수는 B의 4배이다`],
+   answer:[1],
+   exp:`A: 1 epoch = ${F('2,000','25')} = 80 iteration → 2 epoch = 160번.<br>B: 1 epoch = ${F('2,000','100')} = 20 iteration → 7 epoch = 140번.<br>160 − 140 = 20 → A가 20번 많습니다.<br>④ "4배"는 1 epoch당 iteration 수(80과 20)만 비교한 함정입니다. epoch 수까지 곱해야 합니다.`,
+   src:[["P2", "44", "iteration 수는 나눗셈 한 번"], ["P2", "46", "이렇게 나오면 틀립니다"]] },
+
+{ type:'table',
+   lv:'중',
+   unit:"P2 신경망의 학습 · 기울기 반대 방향",
+   pts:16,
+   q:`<p>그림은 가로축이 w<sub>0</sub>, 세로축이 손실 L인 아래로 볼록한 손실 곡선이고, 점선은 점 P와 점 Q에서의 접선이다. 경사 하강법으로 한 번 갱신할 때, 보기에서 골라 빈칸을 채우시오.</p>
+<svg width="260" height="170" viewBox="0 0 260 170" style="display:block;margin:6px auto;max-width:100%" font-family="sans-serif" font-size="12">
+<line x1="30" y1="155" x2="250" y2="155" stroke="#333"/><text x="234" y="148">w₀</text>
+<line x1="30" y1="155" x2="30" y2="10" stroke="#333"/><text x="12" y="18">L</text>
+<path d="M50 30 Q140 250 230 30" fill="none" stroke="#333" stroke-width="1.5"/>
+<line x1="56" y1="56" x2="116" y2="144" stroke="#666" stroke-dasharray="4 3"/>
+<line x1="164" y1="144" x2="224" y2="56" stroke="#666" stroke-dasharray="4 3"/>
+<circle cx="86" cy="100" r="4.5" fill="#333"/><text x="68" y="98">P</text>
+<circle cx="194" cy="100" r="4.5" fill="#333"/><text x="202" y="98">Q</text>
+<circle cx="140" cy="140" r="3" fill="#fff" stroke="#333"/><text x="128" y="153" font-size="10">최소</text></svg>
+${BOGI(`양수 · 음수 · 0 · 증가 · 감소 · 변화 없음`)}`,
+   head:[`구하는 것`,`답`],
+   rows:[
+     [`P에서 기울기 ${F('∂L','∂w<sub>0</sub>')}의 부호`, blank(`음수`,["−","-","마이너스"])],
+     [`P에서 w<sub>0</sub>의 변화`, blank(`증가`,["커짐","늘어남"])],
+     [`Q에서 기울기 ${F('∂L','∂w<sub>0</sub>')}의 부호`, blank(`양수`,["+","플러스"])],
+     [`Q에서 w<sub>0</sub>의 변화`, blank(`감소`,["작아짐","줄어듦"])]],
+   rubric:[["P 음수",4],["P 증가",4],["Q 양수",4],["Q 감소",4]],
+   exp:`P(최소의 왼쪽): 접선이 오른쪽 아래로 내려가므로 기울기 <b>음수</b> → w<sub>0</sub> − η × (음수) = w<sub>0</sub> + (양수) → <b>증가</b>, 오른쪽(최소 쪽)으로 이동.<br>Q(최소의 오른쪽): 접선이 오른쪽 위로 올라가므로 기울기 <b>양수</b> → w<sub>0</sub>가 <b>감소</b>, 왼쪽(최소 쪽)으로 이동.<br>기울기는 손실이 커지는 방향을 가리키므로, 매개변수는 기울기의 <b>반대 방향</b>으로 갱신합니다(교안 18쪽 3번, 교수님 12.14 "기울기가 양수일 때는 w가 줄어들어야 하고 음수라면 w는 커져야 함").`,
+   src:[["P2", "56", "손실 곡선: 가로 w0, 세로 L"], ["P2", "57", "기울기가 양수이면 w를 줄입니다"], ["P2", "58", "기울기가 음수이면 w를 키웁니다"]] },
+
+{ type:'mc',
+   lv:'상',
+   unit:"P2 신경망의 학습 · 경사 하강법 식",
+   pts:12,
+   q:`<p>경사 하강법(Gradient Descent)의 갱신 식 w ← w − η${F('∂L','∂w')} 에 대한 설명으로 옳은 것을 고르시오. (모두 고르시오)</p>`,
+   choices:[`η는 학습률(learning rate)로, 한 번에 움직이는 크기를 정한다`,`${F('∂L','∂w')}는 L을 조금 바꿀 때 w가 바뀌는 정도를 나타낸다`,`빼기(−)가 있어서 매개변수는 기울기와 같은 방향으로 움직인다`,`가중치가 여러 개면 가중치마다 따로 미분하며, 이를 편미분이라 한다`,`기울기는 손실이 가장 빠르게 감소하는 방향을 가리키므로 그쪽으로 움직인다`],
+   answer:[1, 4],
+   multi:true,
+   rubric:[["정답 보기(①·④)를 하나 고를 때마다 6점", 12], ["오답 보기(②·③·⑤)를 하나 고를 때마다 6점 감점 · 아무것도 고르지 않으면 0점 · 최저 0점 (실제 부분점수 방식은 공지되지 않아 추측)", null]],
+   exp:`① 교안 15쪽 "η is the learning rate". ④ 각 w마다 미분 = 편미분(partial derivative)(교수님 12.14).<br>② 분자·분모가 바뀌었습니다. ${F('∂L','∂w')}는 <b>w</b>를 조금 바꿀 때 <b>L</b>이 바뀌는 정도(기울기)입니다.<br>③ 빼기 때문에 기울기의 <b>반대</b> 방향으로 움직입니다(교안 18쪽 3번).<br>⑤ 기울기는 손실이 가장 빠르게 <b>증가</b>하는 방향입니다(교안 18쪽 "the gradient indicates the direction in which the loss increases most rapidly"). 그래서 반대로 갑니다.`,
+   src:[["P2", "55", "경사 하강법: 기울기만큼 빼서 갱신"], ["P2", "59", "식의 빼기(−)가 “반대 방향”입니다"]] },
+
+{ type:'ox',
+   lv:'하',
+   unit:"P2 신경망의 학습 · 손실 그릇 · 결론",
+   pts:12,
+   q:`<p>바닥의 두 축이 가중치 w<sub>0</sub>, w<sub>1</sub>이고 높이가 손실 L인 그릇 모양 그래프(교안 14쪽 왼쪽 그림)와 학습에 대한 다음 문장이 맞으면 O, 틀리면 X를 고르시오.</p>`,
+   items:[[`그릇의 맨 아래 지점은 손실이 가장 큰 곳이다.`,false],[`학습은 그릇 맨 아래 지점의 (w<sub>0</sub>, w<sub>1</sub>)을 찾는 것이다.`,true],[`Learning = Minimizing the loss function by adjusting weights in the direction of the steepest descent.`,true]],
+   rubric:[["ㄱ X",4],["ㄴ O",4],["ㄷ O",4]],
+   exp:`ㄱ X — 높이가 손실이므로 맨 아래는 손실이 가장 <b>작은</b> 곳입니다.<br>ㄴ O — 교수님 12.14 "최소값의 위치는 저 그물 맨 아래, 저 위치에서의 w0, w1을 찾는 거".<br>ㄷ O — 교안 1쪽 결론 문장 그대로입니다. 학습 = 가장 가파르게 내려가는 방향(steepest descent)으로 가중치를 조정해 손실 함수를 최소화하는 것.`,
+   src:[["P2", "54", "높이 = 손실, 맨 아래가 목표"], ["P2", "40", "1쪽 네 줄 + 결론"]] },
+
+{ type:'short',
+   lv:'중',
+   unit:"P2 신경망의 학습 · 갱신 계산",
+   pts:12,
+   q:`<p>현재 가중치 w = 2, 학습률 η = 0.5, 이 지점에서 손실의 기울기 ${F('∂L','∂w')} = −3이다. 경사 하강법 w ← w − η${F('∂L','∂w')} 로 한 번 갱신한 뒤의 w를 쓰시오.</p>`,
+   show:`3.5`,
+   alt:["3.5"],
+   rubric:[["식에 대입 2 − 0.5 × (−3)",6],["답 3.5",6]],
+   exp:`2 − 0.5 × (−3) = 2 + 1.5 = 3.5. 기울기가 음수이므로 w가 커졌습니다(교안 18쪽 3번: 기울기 반대 방향).<br>2 − 1.5 = 0.5로 쓰면 음수 부호를 놓친 것입니다. 빼기와 음수가 만나 더하기가 됩니다.`,
+   src:[["P2", "55", "경사 하강법: 기울기만큼 빼서 갱신"], ["P2", "58", "기울기가 음수이면 w를 키웁니다"]] }
+];
+</script>
+</body>
+</html>

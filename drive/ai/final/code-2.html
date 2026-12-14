@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인공지능 과제 코드 · 학습 반복문 · 2회</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Gothic:wght@400;700;800&family=Nanum+Gothic+Coding&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../exam-engine/exam.css">
+<style>:root{ --subject:#5B3CF5; }  /* 과목 색 — 이 한 줄만 과목마다 다르다 */</style>
+<script src="../../exam-engine/exam.js"></script>
+</head>
+<body>
+<div id="engineMissing" style="max-width:560px;margin:60px auto;padding:18px 20px;border:1.5px solid #141414;background:#fff;font:14px/1.7 sans-serif">
+시험지 엔진을 불러오지 못했습니다. 이 파일은 drive/exam-engine/exam.css · exam.js 와 함께 있어야 열립니다.</div>
+<script>
+const META = {
+  org:'Kangwon National University CSE',
+  subject:'인공지능',
+  title:'과제 코드 · 학습 반복문 · 2회',
+  written:'2026년 12월 14일 작성',
+  slug:"ai-final-code-2",
+  lectureBase:'../lecture',
+  mcMax:0.6,
+  scope:"과제(MLP PyTorch) 코드 — 학습 반복문(for epoch · model.train() · for images, labels in train_loader · zero_grad · model(images) · criterion · backward · step) 줄별 역할 · 순서 · epoch·iteration · 12.14 복습 수업 기준 · 6문항 100점 · 부분점수 있음",
+  oxLabels:["O", "X"],
+  srcHref:"slides.html",
+  blankW:200
+};
+const EXAM = [
+{
+ "type": "line",
+ "lv": "하",
+ "unit": "과제 코드 · 역전파 줄",
+ "pts": 15,
+ "q": "<p style=\"text-align:left\">아래 학습 반복문에서 손실로부터 각 가중치의 <b>기울기를 계산(역전파)</b>하는 줄을 고르시오.</p><p style=\"font-size:12.5px\">과제 코드(FashionMNIST, 훈련 이미지 60,000장)의 학습 부분이다. 앞부분에서 다음이 정해져 있다.</p><pre>train_loader = DataLoader(dataset=train_data, batch_size=64, shuffle=True)\ncriterion = nn.CrossEntropyLoss()\noptimizer = optim.Adam(model.parameters(), lr=0.001)\nEPOCHS = 10</pre>",
+ "code": "\nfor epoch in range(1, EPOCHS + 1):\n    model.train()\n    for images, labels in train_loader:\n        optimizer.zero_grad()\n        outputs = model(images)\n        loss = criterion(outputs, labels)\n        loss.backward()\n        optimizer.step()",
+ "answer": [
+  7
+ ],
+ "exp": "7번 줄 <code>loss.backward()</code>가 역전파입니다. P3의 계산 그래프처럼 손실(맨 오른쪽)에서 출발해 거꾸로 가며 모든 가중치의 기울기를 구합니다(원래 주석: \"틀린 이유 분석 (역전파)\").<br>8번 줄 step()은 그 기울기로 가중치를 갱신하는 줄이고, 6번 줄은 손실을 계산하는 줄입니다.",
+ "src": [
+  [
+   "과제 코드",
+   "111",
+   "⑤–⑧: 예측 → 손실 → 역전파 → 갱신"
+  ],
+  [
+   "과제 코드",
+   "112",
+   "이 반복문이 P2·P3 그대로입니다"
+  ]
+ ]
+},
+
+{
+ "type": "table",
+ "lv": "중",
+ "unit": "과제 코드 · 빈칸 채우기",
+ "pts": 16,
+ "q": "<p style=\"text-align:left\">과제 코드의 학습 반복문에서 메서드 이름 네 곳을 지웠다. (ㄱ)–(ㄹ)에 들어갈 이름을 쓰시오.</p><p style=\"font-size:12.5px\">(ㄱ) 모델을 학습 모드로 바꿈 · (ㄴ) 이전 기울기를 0으로 지움 · (ㄷ) 기울기 계산(역전파) · (ㄹ) 가중치 갱신</p><pre>for epoch in range(1, EPOCHS + 1):\n    model.(ㄱ)()\n    for images, labels in train_loader:\n        optimizer.(ㄴ)()\n        outputs = model(images)\n        loss = criterion(outputs, labels)\n        loss.(ㄷ)()\n        optimizer.(ㄹ)()</pre>",
+ "head": [
+  "빈칸",
+  "메서드 이름"
+ ],
+ "rows": [
+  [
+   "(ㄱ)",
+   {
+    "a": "train",
+    "alt": [
+     "train()"
+    ]
+   }
+  ],
+  [
+   "(ㄴ)",
+   {
+    "a": "zero_grad",
+    "alt": [
+     "zero_grad()",
+     "zerograd"
+    ]
+   }
+  ],
+  [
+   "(ㄷ)",
+   {
+    "a": "backward",
+    "alt": [
+     "backward()"
+    ]
+   }
+  ],
+  [
+   "(ㄹ)",
+   {
+    "a": "step",
+    "alt": [
+     "step()"
+    ]
+   }
+  ]
+ ],
+ "rubric": [
+  [
+   "(ㄱ)",
+   4
+  ],
+  [
+   "(ㄴ)",
+   4
+  ],
+  [
+   "(ㄷ)",
+   4
+  ],
+  [
+   "(ㄹ)",
+   4
+  ]
+ ],
+ "exp": "<code>model.train()</code> · <code>optimizer.zero_grad()</code> · <code>loss.backward()</code> · <code>optimizer.step()</code>.<br>주체도 함께 기억합니다: backward는 <b>loss</b>에서, zero_grad와 step은 <b>optimizer</b>에서 부릅니다. 철자 주의: zero_grad(밑줄), backward(뒤로).",
+ "src": [
+  [
+   "과제 코드",
+   "110",
+   "①–④: 반복과 준비"
+  ],
+  [
+   "과제 코드",
+   "111",
+   "⑤–⑧: 예측 → 손실 → 역전파 → 갱신"
+  ]
+ ]
+},
+
+{
+ "type": "short",
+ "lv": "중",
+ "unit": "과제 코드 · step 실행 횟수",
+ "pts": 15,
+ "q": "<p style=\"text-align:left\">훈련 이미지 60,000장, <code>batch_size=64</code>, <code>EPOCHS = 10</code>이다. 아래 코드가 끝날 때까지 <code>optimizer.step()</code>은 모두 몇 번 실행되는가? (마지막 묶음은 64장보다 적어도 한 번으로 센다)</p><pre>train_loader = DataLoader(dataset=train_data, batch_size=64, shuffle=True)\nEPOCHS = 10\n\nfor epoch in range(1, EPOCHS + 1):\n    model.train()\n    for images, labels in train_loader:\n        optimizer.zero_grad()\n        outputs = model(images)\n        loss = criterion(outputs, labels)\n        loss.backward()\n        optimizer.step()</pre>",
+ "show": "9380(번)",
+ "alt": [
+  "9380",
+  "9,380",
+  "9380번",
+  "9,380번",
+  "9380회",
+  "9,380회"
+ ],
+ "exp": "step()은 안쪽 for 문 한 번(1 iteration)마다 한 번 실행됩니다. 1 epoch의 iteration: <span class=\"frac\"><span class=\"num\">60000</span><span class=\"den\">64</span></span> = 937.5 → 938(마지막 32장 묶음 포함). 10 epoch이므로 938 × 10 = <b>9380</b>.<br>흔한 실수: 937로 내림(마지막 묶음 빠뜨림) → 9370, 또는 epoch 수만 세서 10.",
+ "src": [
+  [
+   "과제 코드",
+   "112",
+   "이 반복문이 P2·P3 그대로입니다"
+  ],
+  [
+   "P2",
+   "44",
+   "iteration 수는 나눗셈 한 번"
+  ]
+ ]
+},
+
+{
+ "type": "mc",
+ "lv": "중",
+ "unit": "과제 코드 · 안쪽 for 문 한 번",
+ "pts": 15,
+ "q": "<p style=\"text-align:left\">아래 코드에서 <code>for images, labels in train_loader:</code>가 <b>한 번</b> 돌 때 일어나는 일로 옳은 것은? (batch_size=64)</p><pre>for epoch in range(1, EPOCHS + 1):\n    model.train()\n    for images, labels in train_loader:\n        optimizer.zero_grad()\n        outputs = model(images)\n        loss = criterion(outputs, labels)\n        loss.backward()\n        optimizer.step()</pre>",
+ "choices": [
+  "이미지 1장을 꺼내 예측하고 가중치를 1번 갱신한다",
+  "훈련 이미지 60,000장 전체를 꺼내 가중치를 1번 갱신한다 (1 epoch)",
+  "미니배치 64장을 꺼내 장마다 한 번씩, 가중치를 64번 갱신한다",
+  "미니배치 64장을 꺼내 예측하고 가중치를 1번 갱신한다 (1 iteration)"
+ ],
+ "answer": [
+  4
+ ],
+ "exp": "train_loader는 64장씩 묶은 미니배치를 하나씩 내줍니다. 안쪽 for 문 한 번 = 미니배치 하나 = <b>1 iteration</b>이고, 그 안에서 step()이 한 번 실행되므로 가중치도 한 번 갱신됩니다(교수님 12.14 \"두 개 한번 보는 거 iteration, 그래디언트 업데이트 시키고\").<br>① batch_size가 64이므로 한 장씩이 아닙니다. ② 전체를 한 번 보는 것은 바깥 for 문 한 번(1 epoch)입니다. ③ 64장을 묶어 손실을 한 번 계산하고 step도 한 번입니다.",
+ "src": [
+  [
+   "과제 코드",
+   "110",
+   "①–④: 반복과 준비"
+  ],
+  [
+   "과제 코드",
+   "112",
+   "이 반복문이 P2·P3 그대로입니다"
+  ],
+  [
+   "P2",
+   "44",
+   "iteration 수는 나눗셈 한 번"
+  ]
+ ]
+},
+
+{
+ "type": "line",
+ "lv": "상",
+ "unit": "과제 코드 · 기울기를 다루는 줄",
+ "pts": 15,
+ "q": "<p style=\"text-align:left\">아래 반복문에서 다음 세 가지 일 중 하나를 하는 줄을 <b>모두</b> 고르시오.<br>(가) 기울기를 0으로 지운다 &nbsp;(나) 기울기를 계산한다 &nbsp;(다) 기울기로 가중치를 갱신한다</p><p style=\"font-size:12.5px\">과제 코드(FashionMNIST, 훈련 이미지 60,000장)의 학습 부분이다. 앞부분에서 다음이 정해져 있다.</p><pre>train_loader = DataLoader(dataset=train_data, batch_size=64, shuffle=True)\ncriterion = nn.CrossEntropyLoss()\noptimizer = optim.Adam(model.parameters(), lr=0.001)\nEPOCHS = 10</pre>",
+ "code": "\nfor epoch in range(1, EPOCHS + 1):\n    model.train()\n    for images, labels in train_loader:\n        optimizer.zero_grad()\n        outputs = model(images)\n        loss = criterion(outputs, labels)\n        loss.backward()\n        optimizer.step()",
+ "answer": [
+  4,
+  7,
+  8
+ ],
+ "rubric": [["정답 줄(4·7·8번)을 하나 고를 때마다 5점", 15], ["다른 줄을 하나 고를 때마다 5점 감점 · 아무것도 고르지 않으면 0점 · 최저 0점 (실제 부분점수 방식은 공지되지 않아 추측)", null]],
+ "exp": "(가) 4번 <code>optimizer.zero_grad()</code> · (나) 7번 <code>loss.backward()</code> · (다) 8번 <code>optimizer.step()</code>.<br>5번(순전파 예측)과 6번(손실 계산)은 기울기를 다루지 않습니다. 2번 model.train()은 학습 모드로 바꾸는 줄입니다.",
+ "src": [
+  [
+   "과제 코드",
+   "110",
+   "①–④: 반복과 준비"
+  ],
+  [
+   "과제 코드",
+   "111",
+   "⑤–⑧: 예측 → 손실 → 역전파 → 갱신"
+  ]
+ ]
+},
+
+{
+ "type": "mc",
+ "multi": true,
+ "rubric": [["정답 보기(②·③)를 하나 고를 때마다 12점", 24], ["오답 보기(①·④·⑤)를 하나 고를 때마다 12점 감점 · 아무것도 고르지 않으면 0점 · 최저 0점 (실제 부분점수 방식은 공지되지 않아 추측)", null]],
+ "lv": "상",
+ "unit": "과제 코드 · 틀리는 문장 찾기",
+ "pts": 24,
+ "q": "<p style=\"text-align:left\">아래 과제 코드의 학습 부분에 대한 설명으로 옳은 것을 고르시오. (모두 고르시오)</p><p style=\"font-size:12.5px\">과제 코드(FashionMNIST, 훈련 이미지 60,000장)의 학습 부분이다. 앞부분에서 다음이 정해져 있다.</p><pre>train_loader = DataLoader(dataset=train_data, batch_size=64, shuffle=True)\ncriterion = nn.CrossEntropyLoss()\noptimizer = optim.Adam(model.parameters(), lr=0.001)\nEPOCHS = 10</pre><pre>for epoch in range(1, EPOCHS + 1):\n    model.train()\n    for images, labels in train_loader:\n        optimizer.zero_grad()\n        outputs = model(images)\n        loss = criterion(outputs, labels)\n        loss.backward()\n        optimizer.step()</pre><p style=\"font-size:12.5px\">(참고) PyTorch는 loss.backward()로 구한 기울기를 지우지 않으면 이전 기울기에 더해 둔다.</p>",
+ "choices": [
+  "optimizer.zero_grad()는 모델의 가중치를 모두 0으로 초기화한다",
+  "loss = criterion(outputs, labels)는 예측과 정답을 비교해 손실(틀린 정도)을 계산한다",
+  "zero_grad 줄을 지우면 이전 미니배치의 기울기가 계속 더해진다",
+  "optimizer.step()은 loss.backward()보다 먼저 실행해야 한다",
+  "EPOCHS는 미니배치 하나에 들어가는 이미지 수(배치 크기)를 뜻한다"
+ ],
+ "answer": [
+  2,
+  3
+ ],
+ "exp": "② criterion(CrossEntropyLoss)이 예측 outputs와 정답 labels를 비교해 손실을 냅니다. ③ 문제의 (참고)처럼 PyTorch는 기울기를 누적하므로 zero_grad가 없으면 이전 기울기가 계속 더해집니다.<br>① 0으로 만드는 것은 가중치가 아니라 <b>기울기</b>입니다. ④ 순서가 반대입니다. backward(기울기 계산) → step(갱신). ⑤ EPOCHS는 전체 데이터를 반복하는 횟수이고, 미니배치 크기는 batch_size(64)입니다.",
+ "src": [
+  [
+   "과제 코드",
+   "114",
+   "코드 · 이렇게 나오면 틀립니다"
+  ],
+  [
+   "과제 코드",
+   "111",
+   "⑤–⑧: 예측 → 손실 → 역전파 → 갱신"
+  ]
+ ]
+}
+];
+</script>
+</body>
+</html>

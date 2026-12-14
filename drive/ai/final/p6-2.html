@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인공지능 P6 순환 신경망 · 2회</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Gothic:wght@400;700;800&family=Nanum+Gothic+Coding&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../exam-engine/exam.css">
+<style>:root{ --subject:#5B3CF5; }  /* 과목 색 — 이 한 줄만 과목마다 다르다 */</style>
+<script src="../../exam-engine/exam.js"></script>
+</head>
+<body>
+<div id="engineMissing" style="max-width:560px;margin:60px auto;padding:18px 20px;border:1.5px solid #141414;background:#fff;font:14px/1.7 sans-serif">
+시험지 엔진을 불러오지 못했습니다. 이 파일은 drive/exam-engine/exam.css · exam.js 와 함께 있어야 열립니다.</div>
+<script>
+const META = {
+  org:'Kangwon National University CSE',
+  subject:'인공지능',
+  title:'P6 순환 신경망 · 2회',
+  written:'2026년 12월 14일 작성',
+  slug:'ai-final-p6-2',
+  lectureBase:'../lecture',
+  mcMax:0.6,
+  scope:`P6 RNN 교안 1·3·4·18–25쪽 (12.14 짚은 쪽) · 10문항 · 배점 다름 · 부분점수 있음 · GRU·12쪽 수식 계산 제외`,
+  oxLabels:["O", "X"],
+  srcHref:"slides.html",
+  blankW:200
+};
+const EXAM = [
+{ type:'table',
+   lv:'하',
+   unit:"P6 RNN · 약자의 영어 이름",
+   pts:8,
+   q:`<p>다음 약자의 영어 이름(full name)을 쓰시오.</p>`,
+   head:["약자","영어 이름"],
+   rows:[
+     ["RNN (순환 신경망)", blank('Recurrent Neural Network',['recurrent neural network','Recurrent Neural Networks'])],
+     ["LSTM", blank('Long Short-Term Memory',['long short-term memory','Long Short Term Memory','long short term memory'])]
+   ],
+   rubric:[["Recurrent Neural Network",4],["Long Short-Term Memory",4]],
+   exp:`RNN = <b>R</b>ecurrent <b>N</b>eural <b>N</b>etwork(순환 신경망), LSTM = <b>L</b>ong <b>S</b>hort-<b>T</b>erm <b>M</b>emory입니다(교안 19쪽). RNN 계열은 RNN·LSTM·GRU이고, 이 중 GRU는 시험에 내지 않습니다(교수님 12.14).<br>철자 주의: Recurrent(r 두 개), Short-<b>Term</b>(Time 아님). "Long-Term Dependencies"(장기 의존성 문제)와 헷갈리지 않게 LSTM은 Long <b>Short</b>-Term Memory입니다.`,
+   src:[["P6","161","RNN: 은닉 상태를 다음 시점으로 넘기는 신경망"],["P6","170","LSTM: 장기 의존성 문제를 피하려고 만든 RNN"]] },
+
+{ type:'mc',
+   lv:'중',
+   unit:"P6 RNN · 순차 데이터의 특징",
+   pts:8,
+   q:`<p>어떤 문장 데이터셋에는 3단어짜리 문장과 12단어짜리 문장이 섞여 있다. 이 사실이 직접 보여 주는 순차 데이터(Sequential Data)의 특징은?</p>`,
+   choices:[`Order dependence`,`Temporal structure`,`Variable length`,`Weight sharing`],
+   answer:[3],
+   exp:`예시(문장)마다 길이가 다른 것은 <b>Variable length</b>(가변 길이)입니다(교안 1쪽, 교수님 12.14).<br>① Order dependence(순서 의존성)는 순서를 바꾸면 뜻이 달라진다는 특징입니다.<br>② Temporal structure(시간 구조)는 원소가 정해진 순서(흔히 시간)대로 관측·생성된다는 특징입니다.<br>④ Weight sharing은 데이터가 아니라 RNN 모델의 특징(4쪽)입니다. RNN은 가중치를 공유하므로 이렇게 길이가 다른 입력도 이론적으로 처리할 수 있습니다.`,
+   src:[["P6","160","순차 데이터의 특징 세 가지"]] },
+
+{ type:'ox',
+   lv:'중',
+   unit:"P6 RNN · FNN과의 차이 (주어 바꾸기)",
+   pts:12,
+   q:`<p>순방향 신경망(FNN)과 순환 신경망(RNN)에 대한 문장이다. 맞으면 O, 틀리면 X를 고르시오.</p>`,
+   items:[
+     [`FNN은 입력 순서를 반영하고, RNN은 입력 순서를 무시한다.`,false],
+     [`RNN은 모든 시점에서 같은 가중치를 다시 쓴다.`,true],
+     [`RNN은 가중치를 공유하므로 길이가 다른 입력을 넣어도 항상 학습이 잘 된다.`,false],
+     [`FNN은 정해진(고정) 크기의 입력을 받는다.`,true]
+   ],
+   rubric:[["ㄱ X",3],["ㄴ O",3],["ㄷ X",3],["ㄹ O",3]],
+   exp:`ㄱ. X — 주어가 바뀌었습니다. 순서를 무시하는 것이 FNN, 은닉 상태를 순서대로 갱신해 순서를 반영하는 것이 RNN입니다(교안 4쪽).<br>ㄴ. O — 가중치 공유(Weight sharing)입니다.<br>ㄷ. X — 교수님 12.14: "W를 공유하기 때문에 이론적으로는 인풋 길이가 달라도 돌아갈 수 있음(<b>학습은 잘 안 되지만</b> 이론적으로 가능)." 돌아가는 것과 학습이 잘 되는 것은 다릅니다. "항상"이 함정입니다.<br>ㄹ. O — FNN은 고정 크기 입력, RNN은 임의 길이 시퀀스입니다.`,
+   src:[["P6","164","RNN과 순방향 신경망(FNN)의 차이 세 가지"],["P6","165","가중치를 공유하니까 길이가 달라도 돌아갑니다"],["P6","166","4쪽 · 주어를 바꾸는 함정"]] },
+
+{ type:'table',
+   lv:'중',
+   unit:"P6 RNN · FNN과의 차이 (영어 용어)",
+   pts:12,
+   q:`<p>순방향 신경망(FNN)과 비교한 RNN의 차이 세 가지이다. 각 설명에 맞는 용어를 아래 보기에서 골라 영어로 쓰시오.</p>
+<p>(1) FNN은 입력 순서를 무시하지만, RNN은 은닉 상태를 순서대로 갱신해 순서를 반영한다.<br>(2) FNN은 입력 차원마다 따로 가중치를 두지만, RNN은 모든 시점에서 같은 가중치를 다시 쓴다.<br>(3) FNN은 고정 크기 입력만 받지만, RNN은 임의 길이의 시퀀스를 받을 수 있다.</p>
+<p style="border:1px solid #999;padding:6px 10px">보기 : Positional encoding · Weight sharing · Fixed size input · Sequential information · Spatial locality · Variable length input</p>`,
+   head:["설명","용어 (영어)"],
+   rows:[
+     ["(1)", blank('Sequential information',['sequential information','순서 정보'])],
+     ["(2)", blank('Weight sharing',['weight sharing','가중치 공유'])],
+     ["(3)", blank('Variable length input',['variable length input','가변 길이 입력'])]
+   ],
+   rubric:[["Sequential information",4],["Weight sharing",4],["Variable length input",4]],
+   exp:`교안 4쪽 RNN vs FNN 차이 세 가지: <b>Sequential information</b>(순서 정보), <b>Weight sharing</b>(가중치 공유), <b>Variable length input</b>(가변 길이 입력)(교수님 12.14 "특징 3개").<br>오답 보기: Fixed size input은 FNN 쪽의 성질입니다. Spatial locality(공간 지역성)는 CNN(P5)의 개념, Positional encoding(위치 인코딩)은 순서 정보가 없는 트랜스포머(P7)가 위치를 더하는 방법입니다.`,
+   src:[["P6","164","RNN과 순방향 신경망(FNN)의 차이 세 가지"]] },
+
+{ type:'short',
+   lv:'상',
+   unit:"P6 LSTM · 셀 상태 갱신 (거꾸로 읽기)",
+   pts:10,
+   q:`<p>LSTM의 새 셀 상태는 C<sub>t</sub> = f<sub>t</sub> × C<sub>t−1</sub> + i<sub>t</sub> × C̃<sub>t</sub> 로 만든다. (f<sub>t</sub>: 망각 게이트 값, i<sub>t</sub>: 입력 게이트 값, C<sub>t−1</sub>: 이전 셀 상태, C̃<sub>t</sub>: 새 셀 상태 후보)</p>
+<p>C<sub>t−1</sub> = 8, f<sub>t</sub> = 0.25, i<sub>t</sub> = 0.5이고, 갱신된 셀 상태가 C<sub>t</sub> = 5였다. 새 셀 상태 후보 C̃<sub>t</sub>의 값을 쓰시오.</p>`,
+   show:`6`,
+   alt:["6","6.0"],
+   rubric:[["남길 몫 0.25 × 8 = 2",4],["담을 몫 5 − 2 = 3",3],["C̃<sub>t</sub> = 6 (0.5 × 6 = 3)",3]],
+   exp:`① 남길 몫: f<sub>t</sub> × C<sub>t−1</sub> = 0.25 × 8 = 2 (이전 셀 상태의 25%만 남기고 75%를 잊음)<br>② 담을 몫: C<sub>t</sub> − 2 = 5 − 2 = 3 → i<sub>t</sub> × C̃<sub>t</sub> = 3<br>③ 0.5 × C̃<sub>t</sub> = 3 이므로 C̃<sub>t</sub> = ${F('3','0.5')} = <b>6</b><br>검산: 0.25 × 8 + 0.5 × 6 = 2 + 3 = 5 ✓<br>입력 게이트 값이 0.5이므로 후보 6 중 절반인 3만 셀 상태에 담겼습니다(교안 24쪽, 교수님 12.14 "인풋 게이트가 알려 준 정도만 담자").`,
+   src:[["P6","174","새 셀 상태 = 남길 몫 + 담을 몫"],["P6","175","ft = 0.6, it = 0.4로 한 칸 계산"]] },
+
+{ type:'mc',
+   lv:'중',
+   unit:"P6 LSTM · 게이트 값 비교",
+   pts:8,
+   q:`<p>LSTM에서 C<sub>t</sub> = f<sub>t</sub> × C<sub>t−1</sub> + i<sub>t</sub> × C̃<sub>t</sub> 이고, 이전 셀 상태 C<sub>t−1</sub> = 10, 새 셀 상태 후보 C̃<sub>t</sub> = 10이다. 다음 (f<sub>t</sub>, i<sub>t</sub>) 가운데 새 셀 상태 C<sub>t</sub>가 가장 큰 것은?</p>`,
+   choices:[`f<sub>t</sub> = 0.9, i<sub>t</sub> = 0.1`,`f<sub>t</sub> = 0.5, i<sub>t</sub> = 0.6`,`f<sub>t</sub> = 0.2, i<sub>t</sub> = 0.7`,`f<sub>t</sub> = 1.0, i<sub>t</sub> = 0.0`],
+   answer:[2],
+   exp:`각각 계산하면<br>① 0.9 × 10 + 0.1 × 10 = 9 + 1 = 10<br>② 0.5 × 10 + 0.6 × 10 = 5 + 6 = <b>11</b><br>③ 0.2 × 10 + 0.7 × 10 = 2 + 7 = 9<br>④ 1.0 × 10 + 0 × 10 = 10 (이전 셀 상태를 그대로 두고 새 후보는 전혀 담지 않음)<br>망각 게이트를 1로 두어 "하나도 안 잊는" ④가 가장 크다고 착각하기 쉽지만, 남길 몫과 담을 몫을 <b>더한 값</b>을 비교해야 합니다(교안 24쪽).`,
+   src:[["P6","174","새 셀 상태 = 남길 몫 + 담을 몫"]] },
+
+{ type:'table',
+   lv:'상',
+   unit:"P6 LSTM · 식에서 부품 찾기",
+   pts:12,
+   q:`<p>LSTM의 한 시점 계산을 말로 적은 것이다.</p>
+<p style="border:1px solid #999;padding:6px 10px">C<sub>t</sub> = (가) × C<sub>t−1</sub> + (나) × (다)<br>은닉 상태 h<sub>t</sub>는 (라)가 갱신된 C<sub>t</sub> 중 얼마를 내보낼지 정해 만든다.</p>
+<p>(가)~(라)에 알맞은 것을 아래 보기에서 골라 쓰시오. (같은 것을 두 번 쓰지 않는다)</p>
+<p style="border:1px solid #999;padding:6px 10px">보기 : 입력 게이트(Input gate) · 리셋 게이트(Reset gate) · 은닉 상태(hidden state) · 출력 게이트(Output gate) · 새 셀 상태 후보(candidate) · 망각 게이트(Forget gate)</p>`,
+   head:["자리","들어갈 것"],
+   rows:[
+     ["(가)", blank('망각 게이트(Forget gate)',['망각 게이트','Forget gate','forget gate','f_t'])],
+     ["(나)", blank('입력 게이트(Input gate)',['입력 게이트','Input gate','input gate','i_t'])],
+     ["(다)", blank('새 셀 상태 후보(candidate)',['새 셀 상태 후보','후보','candidate','C̃_t'])],
+     ["(라)", blank('출력 게이트(Output gate)',['출력 게이트','Output gate','output gate','o_t'])]
+   ],
+   rubric:[["(가) 망각 게이트",3],["(나) 입력 게이트",3],["(다) 새 셀 상태 후보",3],["(라) 출력 게이트",3]],
+   exp:`교안 24쪽 C<sub>t</sub> = f<sub>t</sub> × C<sub>t−1</sub> + i<sub>t</sub> × C̃<sub>t</sub>:<br>(가) f<sub>t</sub> = 망각 게이트 — 이전 셀 상태를 얼마나 남길지(잊을지)<br>(나) i<sub>t</sub> = 입력 게이트 — 후보를 얼마나 담을지<br>(다) C̃<sub>t</sub> = 새 셀 상태 후보 — 담을 새 정보의 내용(23쪽)<br>(라) 출력 게이트 — 갱신된 셀 상태를 반영해 은닉 상태를 만듦(25쪽)<br>교수님 12.14: "수식을 내는 건 아니지만 수식으로 이해하는 게 편하지 않겠냐 … 각각의 게이트가 뭐 하는 건지 잘 알아 두삼."<br>오답 보기: 리셋 게이트는 GRU의 게이트(범위 밖)이고, 은닉 상태는 (라)가 만들어 내는 결과이지 (라) 자신이 아닙니다.`,
+   src:[["P6","173","새 셀 상태 후보와 입력 게이트"],["P6","174","새 셀 상태 = 남길 몫 + 담을 몫"],["P6","176","출력 게이트: 셀 상태로 은닉 상태를 갱신"]] },
+
+{ type:'short',
+   lv:'하',
+   unit:"P6 RNN · 가중치 공유 (철자)",
+   pts:8,
+   q:`<p>펼친 RNN 그림에는 A가 시점 수만큼 그려지지만 층(layer)이 아니다. 모든 A가 같은 가중치 W를 다시 쓰기 때문이다. 이렇게 모든 시점이 같은 가중치를 쓰는 것을 영어로 무엇이라 하는지 쓰시오.</p>`,
+   show:`Weight Sharing (가중치 공유)`,
+   alt:["Weight Sharing","Weight sharing","weight sharing","weight-sharing","Weight-Sharing"],
+   exp:`<b>Weight Sharing</b>(가중치 공유)입니다(교안 3–4쪽). 교수님 12.14: "층이라고 표현할 거면 층마다 W가 달라야 함. 근데 각 W가 똑같음 … 그거를 weight sharing이라고 표현함."<br>가중치를 공유하므로 시점이 몇 개든 W의 개수는 그대로이고, 그래서 이론적으로 길이가 다른 입력도 돌아갑니다. 철자 주의: W<b>ei</b>ght(Wieght 아님), Sha<b>ring</b>.`,
+   src:[["P6","162","펼친 A들은 층이 아닙니다"],["P6","164","RNN과 순방향 신경망(FNN)의 차이 세 가지"]] },
+
+{ type:'mc',
+   lv:'상',
+   unit:"P6 RNN·LSTM · 장기 의존성",
+   pts:12,
+   q:`<p>장기 의존성 문제와 LSTM에 대한 설명으로 옳은 것을 모두 고르시오. (모두 고르시오)</p>`,
+   choices:[`장기 의존성 문제는 시퀀스가 길어질수록 앞쪽 입력의 정보가 점점 희미해지는 문제다`,`바로 앞 몇 단어만 보면 되는 예측은 장기 의존성 문제의 대표적인 예다`,`RNN은 모든 시점이 같은 W를 공유하므로 장기 의존성 문제가 생기지 않는다`,`LSTM은 셀 상태와 게이트로 정보를 조절해 장기 의존성 문제를 피하려 한다`,`망각 게이트 값이 1에 가까울수록 이전 셀 상태를 많이 잊는다`],
+   answer:[1, 4],
+   multi:true,
+   rubric:[["정답 보기(①·④)를 하나 고를 때마다 6점", 12], ["오답 보기(②·③·⑤)를 하나 고를 때마다 6점 감점 · 아무것도 고르지 않으면 0점 · 최저 0점 (실제 부분점수 방식은 공지되지 않아 추측)", null]],
+   exp:`① 맞음 — 직전 정보는 많이 남고 초기 정보가 희미해지는 문제, Long-Term Dependencies입니다(교안 18쪽, 교수님 12.14).<br>② 틀림 — 가까운 문맥만 필요하면 기본 RNN도 잘 합니다. 장기 의존성은 <b>멀리 떨어진</b> 정보가 필요할 때의 문제입니다(18쪽).<br>③ 틀림 — 가중치 공유는 길이가 다른 입력을 처리하는 이유일 뿐, 장기 의존성 문제를 없애지 않습니다. 그래서 LSTM이 나왔습니다.<br>④ 맞음 — 셀 상태를 게이트 세 개가 조절합니다(19–20쪽).<br>⑤ 틀림 — f<sub>t</sub>는 남길 비율이라 1에 가까울수록 <b>많이 남깁니다</b>(24쪽).`,
+   src:[["P6","167","앞에서 받은 정보가 점점 희미해집니다"],["P6","169","18쪽 · 이렇게 나오면 틀립니다"],["P6","171","셀 상태와 게이트 3개의 역할"]] },
+
+{ type:'mc',
+   lv:'상',
+   unit:"P6 RNN · 가변 길이 입력의 이유",
+   pts:10,
+   q:`<p>RNN이 이론적으로 길이가 다른 입력을 처리할 수 있는 이유와 그에 대한 설명으로 가장 적절한 것은?</p>`,
+   choices:[`시점마다 다른 W를 두어, 길이에 맞춰 W를 늘리면 되기 때문이다`,`셀 상태가 필요 없는 정보를 지워 길이를 맞춰 주기 때문이다`,`입력을 고정 크기로 잘라 넣기 때문이며, FNN도 같은 방식이다`,`모든 시점이 같은 W를 쓰기 때문이며, 학습이 잘 되는 것은 별개다`],
+   answer:[4],
+   exp:`가중치 공유(Weight sharing) 때문입니다. 같은 W를 시점마다 되풀이해 쓰므로 입력이 3칸이든 10칸이든 W는 그대로입니다. 교수님 12.14: "W를 공유하기 때문에 이론적으로는 인풋 길이가 달라도 돌아갈 수 있음(학습은 잘 안 되지만 이론적으로 가능)."<br>① 시점마다 W가 다르다는 것은 "A가 층"이라는 오해입니다(3쪽).<br>② 셀 상태는 LSTM의 부품이고, 길이를 맞추는 장치가 아닙니다.<br>③ 고정 크기 입력은 FNN의 특징이고, RNN은 임의 길이 시퀀스를 그대로 받습니다(4쪽).`,
+   src:[["P6","165","가중치를 공유하니까 길이가 달라도 돌아갑니다"],["P6","163","3쪽 · 이렇게 나오면 틀립니다"]] }
+];
+</script>
+</body>
+</html>
