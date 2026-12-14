@@ -90,15 +90,15 @@ const EXAM = [
 
 { type:'table',
    lv:'중',
-   unit:"P7 트랜스포머 · 크로스 어텐션 계산",
+   unit:"P7 트랜스포머 · 크로스 어텐션 Q · K · V 출처",
    pts:12,
-   q:`<p>"나는 밥을 먹었다"를 "I ate rice"로 번역하는 트랜스포머에서, 디코더 토큰 "ate"가 인코더–디코더 어텐션(Encoder-Decoder Attention)을 계산한다. 소프트맥스를 거친 가중치와 각 토큰의 밸류(Value) 벡터가 다음과 같다. 빈칸을 채우시오.</p><table style="border-collapse:collapse;margin:6px 0;font-size:13px"><tr><th style="border:1px solid #141414;padding:3px 9px;text-align:center;background:#F2F2F2;">토큰</th><th style="border:1px solid #141414;padding:3px 9px;text-align:center;background:#F2F2F2;">나는</th><th style="border:1px solid #141414;padding:3px 9px;text-align:center;background:#F2F2F2;">밥을</th><th style="border:1px solid #141414;padding:3px 9px;text-align:center;background:#F2F2F2;">먹었다</th></tr><tr><th style="border:1px solid #141414;padding:3px 9px;text-align:center;background:#F2F2F2;">가중치</th><td style="border:1px solid #141414;padding:3px 9px;text-align:center;">0.2</td><td style="border:1px solid #141414;padding:3px 9px;text-align:center;">0.2</td><td style="border:1px solid #141414;padding:3px 9px;text-align:center;">0.6</td></tr><tr><th style="border:1px solid #141414;padding:3px 9px;text-align:center;background:#F2F2F2;">V</th><td style="border:1px solid #141414;padding:3px 9px;text-align:center;">(0, 10)</td><td style="border:1px solid #141414;padding:3px 9px;text-align:center;">(5, 0)</td><td style="border:1px solid #141414;padding:3px 9px;text-align:center;">(10, 5)</td></tr></table>`,
+   q:`<p>"나는 밥을 먹었다"를 "I ate rice"로 번역하는 트랜스포머에서, 디코더 토큰 "ate"가 인코더–디코더 어텐션(Encoder-Decoder Attention)을 계산한다. 소프트맥스를 거친 가중치가 다음과 같다. 빈칸에 알맞은 것을 보기에서 골라 쓰시오.</p><table style="border-collapse:collapse;margin:6px 0;font-size:13px"><tr><th style="border:1px solid #141414;padding:3px 9px;text-align:center;background:#F2F2F2;">토큰</th><th style="border:1px solid #141414;padding:3px 9px;text-align:center;background:#F2F2F2;">나는</th><th style="border:1px solid #141414;padding:3px 9px;text-align:center;background:#F2F2F2;">밥을</th><th style="border:1px solid #141414;padding:3px 9px;text-align:center;background:#F2F2F2;">먹었다</th></tr><tr><th style="border:1px solid #141414;padding:3px 9px;text-align:center;background:#F2F2F2;">가중치</th><td style="border:1px solid #141414;padding:3px 9px;text-align:center;">0.2</td><td style="border:1px solid #141414;padding:3px 9px;text-align:center;">0.2</td><td style="border:1px solid #141414;padding:3px 9px;text-align:center;">0.6</td></tr></table><div style="border:1px solid #888;padding:4px 8px;margin:6px 0;font-size:13px">〈보기〉 인코더 · 디코더</div>`,
    head:["항목","답"],
-   rows:[["V를 만드는 쪽 (인코더 · 디코더 중)",blank('인코더',['Encoder','encoder','인코더 출력'])],
-         ["출력 벡터의 첫째 칸",blank('7',['7.0'])],
-         ["출력 벡터의 둘째 칸",blank('5',['5.0'])]],
-   rubric:[["인코더",4],["첫째 칸 7",4],["둘째 칸 5",4]],
-   exp:`인코더–디코더 어텐션(크로스 어텐션)은 <b>Q = 디코더</b>("ate"), <b>K · V = 인코더</b>("나는 밥을 먹었다")입니다(교수님 12.14). 그래서 가중치가 인코더 토큰 위에 걸려 있습니다.<br>출력 = 0.2 × (0, 10) + 0.2 × (5, 0) + 0.6 × (10, 5) = (0, 2) + (1, 0) + (6, 3) = <b>(7, 5)</b>.<br>함정: "디코더가 계산하니 V도 디코더"라고 쓰면 틀립니다. K와 V는 같이 다니며 둘 다 인코더에서 옵니다.`,
+   rows:[["Q를 만드는 쪽",blank('디코더',['Decoder','decoder','디코더 입력'])],
+         ["K를 만드는 쪽",blank('인코더',['Encoder','encoder','인코더 출력'])],
+         ["V를 만드는 쪽",blank('인코더',['Encoder','encoder','인코더 출력'])]],
+   rubric:[["Q 디코더",4],["K 인코더",4],["V 인코더",4]],
+   exp:`인코더–디코더 어텐션(크로스 어텐션)은 <b>Q = 디코더</b>(지금 만들고 있는 "ate"), <b>K · V = 인코더</b>("나는 밥을 먹었다")입니다(교안 35쪽, 교수님 12.14 "키 밸류는 인코더, 쿼리는 디코더에서 나오는 거임"). 그래서 표의 가중치가 인코더 토큰 위에 걸려 있습니다 — 디코더 토큰 "ate"가 인코더 문장의 어느 단어를 볼지 정한 비율입니다.<br>함정 1: "디코더 안에 있는 어텐션이니 K · V도 디코더"라고 쓰면 틀립니다. K와 V는 항상 같은 곳에서 함께 옵니다.<br>함정 2: Q와 K · V를 뒤집어 "Q = 인코더"로 쓰는 것. 질문(Q)을 던지는 쪽은 번역을 만들어 가는 디코더입니다.`,
    src:[["P7","215","인코더–디코더 어텐션 = 크로스 어텐션"],["P7","200","\"나는\"의 출력 = 비율대로 섞은 V"]] },
 
 { type:'table',
@@ -146,7 +146,7 @@ const EXAM = [
    answer:[1,2,5],
    multi:true,
    rubric:[["정답 보기(①·②·⑤)를 하나 고를 때마다 3점", 9], ["오답 보기(③·④)를 하나 고를 때마다 3점 감점 · 아무것도 고르지 않으면 0점 · 최저 0점 (실제 부분점수 방식은 공지되지 않아 추측)", null]],
-   exp:`① 마스크는 디코더의 마스크드 셀프 어텐션에만 있습니다(인코더는 가리지 않음). ② 디코더에 어텐션 2개(마스크드 셀프, 인코더–디코더), 인코더에 1개입니다. ⑤ 인코더 셀프(모두 인코더)와 마스크드 셀프(모두 디코더) 2개가 셀프 어텐션입니다.<br>③ "K · V = 인코더, Q = 디코더"는 인코더–디코더(크로스) 어텐션의 출처입니다. 인코더 셀프 어텐션은 Q · K · V 모두 인코더입니다(주어 바꾸기 함정). ④ K와 V는 같이 다니며 둘 다 인코더에서 옵니다(교수님 12.14 "키 · 밸류는 인코더, 쿼리는 디코더").`,
+   exp:`① 마스크는 디코더의 마스크드 셀프 어텐션에만 있습니다(인코더는 가리지 않음). ② 디코더에 어텐션 2개(마스크드 셀프, 인코더–디코더), 인코더에 1개입니다. ⑤ 인코더 셀프(모두 인코더)와 마스크드 셀프(모두 디코더) 2개가 셀프 어텐션입니다.<br>③ "K · V = 인코더, Q = 디코더"는 인코더–디코더(크로스) 어텐션의 출처입니다. 인코더 셀프 어텐션은 Q · K · V 모두 인코더입니다(주어 바꾸기 함정). ④ K와 V는 같이 다니며 둘 다 인코더에서 옵니다(교수님 12.14 "키 · 밸류는 인코더, 쿼리는 디코더").<br>중간고사의 모두 고르시오는 부분점수가 없었습니다 — 확신하는 보기만 고르세요.`,
    src:[["P7","216","위치 · Q · K · V 출처 · 마스크"],["P7","217","마스킹 · 세 어텐션"]] }
 ];
 </script>

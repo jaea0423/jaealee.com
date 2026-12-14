@@ -141,17 +141,14 @@ const EXAM = [
  "lv": "중",
  "unit": "과제 코드 · step 실행 횟수",
  "pts": 15,
- "q": "<p style=\"text-align:left\">훈련 이미지 60,000장, <code>batch_size=64</code>, <code>EPOCHS = 10</code>이다. 아래 코드가 끝날 때까지 <code>optimizer.step()</code>은 모두 몇 번 실행되는가? (마지막 묶음은 64장보다 적어도 한 번으로 센다)</p><pre>train_loader = DataLoader(dataset=train_data, batch_size=64, shuffle=True)\nEPOCHS = 10\n\nfor epoch in range(1, EPOCHS + 1):\n    model.train()\n    for images, labels in train_loader:\n        optimizer.zero_grad()\n        outputs = model(images)\n        loss = criterion(outputs, labels)\n        loss.backward()\n        optimizer.step()</pre>",
- "show": "9380(번)",
+ "q": "<p style=\"text-align:left\">훈련 데이터 6,000장, <code>batch_size=100</code>, <code>EPOCHS = 10</code>이다. 아래 코드가 끝날 때까지 <code>optimizer.step()</code>은 모두 몇 번 실행되는가?</p><pre>train_loader = DataLoader(dataset=train_data, batch_size=100, shuffle=True)\nEPOCHS = 10\n\nfor epoch in range(1, EPOCHS + 1):\n    model.train()\n    for images, labels in train_loader:\n        optimizer.zero_grad()\n        outputs = model(images)\n        loss = criterion(outputs, labels)\n        loss.backward()\n        optimizer.step()</pre>",
+ "show": "600(번)",
  "alt": [
-  "9380",
-  "9,380",
-  "9380번",
-  "9,380번",
-  "9380회",
-  "9,380회"
+  "600",
+  "600번",
+  "600회"
  ],
- "exp": "step()은 안쪽 for 문 한 번(1 iteration)마다 한 번 실행됩니다. 1 epoch의 iteration: <span class=\"frac\"><span class=\"num\">60000</span><span class=\"den\">64</span></span> = 937.5 → 938(마지막 32장 묶음 포함). 10 epoch이므로 938 × 10 = <b>9380</b>.<br>흔한 실수: 937로 내림(마지막 묶음 빠뜨림) → 9370, 또는 epoch 수만 세서 10.",
+ "exp": "step()은 안쪽 for 문 한 번(1 iteration)마다 한 번 실행됩니다. 1 epoch의 iteration: <span class=\"frac\"><span class=\"num\">6000</span><span class=\"den\">100</span></span> = 60. EPOCHS = 10이므로 60 × 10 = <b>600</b>.<br>흔한 실수: 1 epoch의 60번만 쓰거나, epoch 수만 세서 10, 또는 장 수를 그대로 곱해 60,000으로 쓰는 것. step()은 미니배치(묶음)마다 한 번, 즉 iteration마다 한 번입니다.",
  "src": [
   [
    "과제 코드",
@@ -214,7 +211,7 @@ const EXAM = [
   8
  ],
  "rubric": [["정답 줄(4·7·8번)을 하나 고를 때마다 5점", 15], ["다른 줄을 하나 고를 때마다 5점 감점 · 아무것도 고르지 않으면 0점 · 최저 0점 (실제 부분점수 방식은 공지되지 않아 추측)", null]],
- "exp": "(가) 4번 <code>optimizer.zero_grad()</code> · (나) 7번 <code>loss.backward()</code> · (다) 8번 <code>optimizer.step()</code>.<br>5번(순전파 예측)과 6번(손실 계산)은 기울기를 다루지 않습니다. 2번 model.train()은 학습 모드로 바꾸는 줄입니다.",
+ "exp": "(가) 4번 <code>optimizer.zero_grad()</code> · (나) 7번 <code>loss.backward()</code> · (다) 8번 <code>optimizer.step()</code>.<br>5번(순전파 예측)과 6번(손실 계산)은 기울기를 다루지 않습니다. 2번 model.train()은 학습 모드로 바꾸는 줄입니다.<br>중간고사의 모두 고르시오는 부분점수가 없었습니다 — 확신하는 보기만 고르세요.",
  "src": [
   [
    "과제 코드",
@@ -248,7 +245,7 @@ const EXAM = [
   2,
   3
  ],
- "exp": "② criterion(CrossEntropyLoss)이 예측 outputs와 정답 labels를 비교해 손실을 냅니다. ③ 문제의 (참고)처럼 PyTorch는 기울기를 누적하므로 zero_grad가 없으면 이전 기울기가 계속 더해집니다.<br>① 0으로 만드는 것은 가중치가 아니라 <b>기울기</b>입니다. ④ 순서가 반대입니다. backward(기울기 계산) → step(갱신). ⑤ EPOCHS는 전체 데이터를 반복하는 횟수이고, 미니배치 크기는 batch_size(64)입니다.",
+ "exp": "② criterion(CrossEntropyLoss)이 예측 outputs와 정답 labels를 비교해 손실을 냅니다. ③ 문제의 (참고)처럼 PyTorch는 기울기를 누적하므로 zero_grad가 없으면 이전 기울기가 계속 더해집니다.<br>① 0으로 만드는 것은 가중치가 아니라 <b>기울기</b>입니다. ④ 순서가 반대입니다. backward(기울기 계산) → step(갱신). ⑤ EPOCHS는 전체 데이터를 반복하는 횟수이고, 미니배치 크기는 batch_size(64)입니다.<br>중간고사의 모두 고르시오는 부분점수가 없었습니다 — 확신하는 보기만 고르세요.",
  "src": [
   [
    "과제 코드",
