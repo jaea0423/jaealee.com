@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>알고리즘 D-2. 행렬 곱셈 순서 — 기본 3회</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Gothic:wght@400;700;800&family=Nanum+Gothic+Coding&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../exam-engine/exam.css">
+<style>:root{ --subject:#4F46E5; }  /* 과목 색 — 이 한 줄만 과목마다 다르다 */</style>
+<script src="../../exam-engine/exam.js"></script>
+</head>
+<body>
+<div id="engineMissing" style="max-width:560px;margin:60px auto;padding:18px 20px;border:1.5px solid #141414;background:#fff;font:14px/1.7 sans-serif">
+시험지 엔진을 불러오지 못했습니다.<br>이 파일은 <b>drive/exam-engine/exam.css · exam.js</b> 와 함께 있어야 열립니다.
+(<code>drive/algorithm/exam/mat-1c.html</code> 위치에서 열어 주세요.)</div>
+<script>
+/* ════════ 시험지 정보 ════════ */
+const META = {
+  "org": "Kangwon National University CSE",
+  "subject": "알고리즘",
+  "title": "D-2. 행렬 곱셈 순서 — 기본 3회",
+  "written": "2026년 12월 16일 작성",
+  "slug": "algorithm-mat-1c",
+  "lectureBase": "../lecture",
+  "level": "기본",
+  "mcMax": 1,
+  "scope": "<b>행렬 곱셈 순서 (DP) · 기본 3회</b> (8주차 1차시 · 11/16 대체 영상)<br>새 값 + 새 기호 (F[x][y], j, s) — 곱하는 순서 · 점화식 쓰기 · ㄱ 모양 · 행렬 4개 표"
+};
+
+/* ════════ 문항 ════════
+   type  : mc 객관식 · ox O/X · short 단답 · table 표 빈칸 · line 코드 줄 고르기 · essay 서술
+   생성  : exam/gen/gen_bt_exam.py — 계산 값은 bt_common.py 에서 assert 로 검증
+   채점  : 엔진은 채점하지 않음. 문항마다 「정답 · 해설」을 펼쳐 스스로 확인 — rubric 은 [기준, 점수] (부분 점수) */
+const EXAM = [
+{"type": "table", "lv": "하", "unit": "행렬 곱셈", "pts": 10, "q": "<p>행렬 A (4 × 2), B (2 × 6), C (6 × 3) 가 있다. 곱의 결과 크기와 비용 (곱셈 횟수) 을 쓰고, 곱할 수 없으면 결과 크기 칸에 \"불가능\" 이라 쓰시오.</p>", "head": ["곱", "결과 크기", "비용(cost)"], "rows": [["A × B", {"a": "4 × 6", "alt": ["4x6", "4*6"]}, {"a": "48"}], ["B × C", {"a": "2 × 3", "alt": ["2x3", "2*3"]}, {"a": "36"}], ["C × A", {"a": "불가능", "alt": ["곱할 수 없음", "X"]}, {"a": "없음", "alt": ["-", "0"]}]], "exp": "p × q 와 q × r 의 곱 → p × r, 비용 p × q × r. A × B = 4 × 2 × 6 = 48, B × C = 2 × 6 × 3 = 36. C × A 는 C 의 열 수 3 ≠ A 의 행 수 4 라 곱할 수 없다.", "src": [["08-1", "s1", "행렬 곱셈"]]},
+
+{"type": "table", "lv": "하", "unit": "곱하는 순서", "pts": 15, "q": "<p>M<sub>1</sub> (4 × 2), M<sub>2</sub> (2 × 6), M<sub>3</sub> (6 × 3) 를 곱한다. 순서별 비용(cost)을 쓰시오. 합이 작은 순서가 더 효율적이다.</p>", "head": ["순서", "첫 곱셈", "두 번째 곱셈", "합"], "rows": [["(M<sub>1</sub> × M<sub>2</sub>) × M<sub>3</sub>", {"a": "48"}, {"a": "72"}, {"a": "120"}], ["M<sub>1</sub> × (M<sub>2</sub> × M<sub>3</sub>)", {"a": "36"}, {"a": "24"}, {"a": "60"}]], "exp": "(M<sub>1</sub>M<sub>2</sub>) = 4 × 2 × 6 = 48 → 4 × 6, 그 뒤 × M<sub>3</sub> = 4 × 6 × 3 = 72 → 120. M<sub>2</sub>M<sub>3</sub> = 2 × 6 × 3 = 36 → 2 × 3, 그 뒤 M<sub>1</sub> × = 4 × 2 × 3 = 24 → 60. 뒤쪽을 먼저 곱하는 순서가 절반 비용.", "src": [["08-1", "s2", "행렬 3개 — 순서와 비용"]]},
+
+{"type": "table", "lv": "중", "unit": "점화식 쓰기", "pts": 15, "q": "<p>M<sub>x</sub> × ⋯ × M<sub>y</sub> 를 계산하는 최소 비용(cost)을 F[x][y], M<sub>j</sub> 의 크기를 s[j] × s[j + 1] 이라 한다. 마지막 곱셈을 M<sub>j</sub> 와 M<sub>j+1</sub> 사이에서 한다고 할 때, F[x][y] 의 점화식(recurrence)을 이루는 부분을 쓰시오.</p>", "head": ["항목", "답"], "rows": [["j 의 범위", {"a": "x ~ y − 1", "alt": ["x ≤ j ≤ y − 1", "x … y-1"]}], ["앞부분의 최소 비용", {"a": "F[x][j]"}], ["뒷부분의 최소 비용", {"a": "F[j + 1][y]", "alt": ["F[j+1][y]"]}], ["마지막 곱셈의 비용", {"a": "s[x] s[j + 1] s[y + 1]", "alt": ["s[x]s[j+1]s[y+1]", "s[x] × s[j+1] × s[y+1]"]}], ["바닥 조건(base case)", {"a": "F[j][j] = 0", "alt": ["F[x][x] = 0"]}], ["행렬 n 개 전체의 답이 있는 칸", {"a": "F[1][n]"}]], "exp": "F[x][y] = min<sub>x ≤ j ≤ y − 1</sub> ( F[x][j] + F[j + 1][y] + s[x] s[j + 1] s[y + 1] ), F[j][j] = 0. 앞부분 M<sub>x</sub> ~ M<sub>j</sub> 의 크기 s[x] × s[j + 1], 뒷부분 M<sub>j+1</sub> ~ M<sub>y</sub> 의 크기 s[j + 1] × s[y + 1].", "src": [["08-1", "s4", "점화식 (11/16 영상)"]]},
+
+{"type": "table", "lv": "중", "unit": "ㄱ 모양", "pts": 10, "q": "<p>위 기호로 행렬 4개의 F[1][4] 를 구한다. j 마다 더하는 두 칸과 마지막 곱셈을 쓰시오.</p>", "head": ["j", "앞부분 칸", "뒷부분 칸", "마지막 곱셈"], "rows": [["1", {"a": "F[1][1]"}, {"a": "F[2][4]"}, {"a": "s[1]s[2]s[5]", "alt": ["s[1] s[2] s[5]", "s[1]×s[2]×s[5]"]}], ["2", {"a": "F[1][2]"}, {"a": "F[3][4]"}, {"a": "s[1]s[3]s[5]", "alt": ["s[1] s[3] s[5]", "s[1]×s[3]×s[5]"]}], ["3", {"a": "F[1][3]"}, {"a": "F[4][4]"}, {"a": "s[1]s[4]s[5]", "alt": ["s[1] s[4] s[5]", "s[1]×s[4]×s[5]"]}]], "exp": "j = 1, 2, 3. 앞부분 칸 F[1][1], F[1][2], F[1][3] = 같은 행의 왼쪽, 뒷부분 칸 F[2][4], F[3][4], F[4][4] = 같은 열의 아래 → ㄱ 모양.", "src": [["08-1", "s5", "DP 테이블 채우기 (11/16 영상)"]]},
+
+{"type": "table", "lv": "중", "unit": "행렬 4개 표", "pts": 40, "q": "<p>위 기호로 s = [None, 2, 3, 5, 4, 1] 이다.</p><table class=\"given\" style=\"border-collapse:collapse;margin:6px 0;font-size:inherit\"><tr><th style=\"border:1px solid #999;padding:2px 7px\">행렬</th><th style=\"border:1px solid #999;padding:2px 7px\">M<sub>1</sub></th><th style=\"border:1px solid #999;padding:2px 7px\">M<sub>2</sub></th><th style=\"border:1px solid #999;padding:2px 7px\">M<sub>3</sub></th><th style=\"border:1px solid #999;padding:2px 7px\">M<sub>4</sub></th></tr><tr><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">크기</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">2 × 3</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">3 × 5</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">5 × 4</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">4 × 1</td></tr></table><p>테이블 F 를 대각선(diagonal) 순서 (짧은 구간부터) 로 채운다. 각 칸의 후보(candidate) 값 (j 별 합) 과 최솟값을 쓰시오.</p>", "head": ["칸", "j", "값"], "rows": [["F[1][2]", "j = 1", {"a": "30"}], ["F[2][3]", "j = 2", {"a": "60"}], ["F[3][4]", "j = 3", {"a": "20"}], ["F[1][3]", "j = 1", {"a": "84"}], ["F[1][3]", "j = 2", {"a": "70"}], ["<b>F[1][3]</b>", "<b>min</b>", {"a": "70"}], ["F[2][4]", "j = 2", {"a": "35"}], ["F[2][4]", "j = 3", {"a": "72"}], ["<b>F[2][4]</b>", "<b>min</b>", {"a": "35"}], ["F[1][4]", "j = 1", {"a": "41"}], ["F[1][4]", "j = 2", {"a": "60"}], ["F[1][4]", "j = 3", {"a": "78"}], ["<b>F[1][4]</b>", "<b>min</b>", {"a": "41"}]], "exp": "<b>F[1][2]</b> — j = 1: F[1][1] + F[2][2] + s[1]s[2]s[3] = 0 + 0 + 2×3×5 = 30<br><b>F[2][3]</b> — j = 2: F[2][2] + F[3][3] + s[2]s[3]s[4] = 0 + 0 + 3×5×4 = 60<br><b>F[3][4]</b> — j = 3: F[3][3] + F[4][4] + s[3]s[4]s[5] = 0 + 0 + 5×4×1 = 20<br><b>F[1][3]</b> — j = 1: F[1][1] + F[2][3] + s[1]s[2]s[4] = 0 + 60 + 2×3×4 = 84 / j = 2: F[1][2] + F[3][3] + s[1]s[3]s[4] = 30 + 0 + 2×5×4 = 70 → <b>70</b><br><b>F[2][4]</b> — j = 2: F[2][2] + F[3][4] + s[2]s[3]s[5] = 0 + 20 + 3×5×1 = 35 / j = 3: F[2][3] + F[4][4] + s[2]s[4]s[5] = 60 + 0 + 3×4×1 = 72 → <b>35</b><br><b>F[1][4]</b> — j = 1: F[1][1] + F[2][4] + s[1]s[2]s[5] = 0 + 35 + 2×3×1 = 41 / j = 2: F[1][2] + F[3][4] + s[1]s[3]s[5] = 30 + 20 + 2×5×1 = 60 / j = 3: F[1][3] + F[4][4] + s[1]s[4]s[5] = 70 + 0 + 2×4×1 = 78 → <b>41</b><br>답 F[1][4] = 41 (j = 1 → M₁ × (M₂ ~ M₄)). 맨 앞에서 분할(split)된다.<table class=\"given\" style=\"border-collapse:collapse;margin:6px 0;font-size:inherit\"><tr><th style=\"border:1px solid #999;padding:2px 7px\">a \\ b</th><th style=\"border:1px solid #999;padding:2px 7px\">1</th><th style=\"border:1px solid #999;padding:2px 7px\">2</th><th style=\"border:1px solid #999;padding:2px 7px\">3</th><th style=\"border:1px solid #999;padding:2px 7px\">4</th></tr><tr><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">1</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">0</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">30</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">70</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">41</td></tr><tr><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">2</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">×</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">0</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">60</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">35</td></tr><tr><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">3</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">×</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">×</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">0</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">20</td></tr><tr><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">4</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">×</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">×</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">×</td><td style=\"border:1px solid #999;padding:2px 7px;text-align:center\">0</td></tr></table>", "src": [["08-1", "s5", "DP 테이블 채우기 (11/16 영상)"]]},
+
+{"type": "ox", "lv": "하", "unit": "개념", "pts": 10, "q": "<p>위 기호 (F[x][y], j, s) 로 쓴 행렬 곱셈 순서(matrix chain multiplication) DP 에 대한 설명이다. 각 문장이 맞으면 O, 틀리면 X 를 고르시오.</p>", "items": [["x > y 인 칸 F[x][y] 는 쓰지 않는다.", true], ["행렬 4개의 표에서 F[2][3] 은 F[1][3] 보다 먼저 채운다.", true], ["F[1][4] 를 구할 때 비교하는 후보(candidate)는 4개이다.", false], ["마지막 곱셈의 비용(cost)은 F[x][j] 와 F[j + 1][y] 의 값에 따라 달라진다.", false], ["F[1][4] 의 최솟값을 만든 j 가 1 이면, 마지막 곱셈은 M₁ 과 (M₂ × M₃ × M₄ 의 결과) 의 곱이다.", true]], "exp": "<b>ㄱ (O)</b> 존재하지 않는 구간.<br><b>ㄴ (O)</b> F[1][3] 의 후보 (j = 1) 에 F[2][3] 이 쓰인다.<br><b>ㄷ (X)</b> j = 1, 2, 3 의 3개 (y − x 개).<br><b>ㄹ (X)</b> 두 부분 결과의 크기만으로 정해진다: s[x] s[j + 1] s[y + 1].<br><b>ㅁ (O)</b> 앞부분 M₁ ~ M₁, 뒷부분 M₂ ~ M₄.", "src": [["08-1", "s4", "점화식 (11/16 영상)"], ["08-1", "s5", "DP 테이블 채우기 (11/16 영상)"]]}
+];
+</script>
+</body>
+</html>
