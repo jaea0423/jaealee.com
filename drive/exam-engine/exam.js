@@ -109,7 +109,7 @@ function fitTables(root){
     if(!t.classList.contains('tbl')&&!blank.some(Boolean)&&sum(all.map(colNeed))<=W){   // 문제 속 작은 표: 한 줄로 다 들어가면 줄바꿈만 막음
       rows.forEach(r=>[...r.cells].forEach(c=>c.style.whiteSpace='nowrap')); return; }
     // 최소 폭에서 시작해, 표 전체 높이 (행마다 가장 많은 줄 수의 합) 를 가장 많이 줄이는 열에 폭을 먼저 준다
-    const w=all.map(j=>Math.max(word[j],blank[j]?(pref[j]<=64+pad[j]?32:44)+pad[j]:0,24));   // 짧은 답 (숫자 몇 자) 빈칸은 더 좁아도 됨
+    const w=all.map(j=>Math.max(word[j],blank[j]?(pref[j]<=64+pad[j]?52:64)+pad[j]:0,24));   // 빈칸 최소 폭 — 손으로 쓸 수 있게 (숫자 몇 자도 52px 이상)
     let rem=W-sum(w); if(rem<0) return;                // 낱말 하나도 안 들어가면 브라우저 배치 그대로
     const memo=new Map();
     const L=(ri,j,x)=>{ if(!need[ri][j]) return 1; if(need[ri][j]<=x+.5) return 1;   // 한 줄 폭 이하면 1줄
@@ -129,7 +129,7 @@ function fitTables(root){
       if(!best) break; w[best.j]+=best.d; rem-=best.d;
     }
     // 다듬기: 한 열에서 떼어 다른 열에 주면 표가 더 낮아지는 경우 (앞의 욕심 방식이 한 열에 폭을 몰아준 경우를 바로잡음)
-    const mn=all.map(j=>Math.max(word[j],blank[j]?(pref[j]<=64+pad[j]?32:44)+pad[j]:0,24));
+    const mn=all.map(j=>Math.max(word[j],blank[j]?(pref[j]<=64+pad[j]?52:64)+pad[j]:0,24));
     for(let guard=0;guard<60;guard++){
       const h0=H(w); let best=null;
       all.forEach(j=>{ const bp=new Set(); need.forEach((r,ri)=>{ const l=L(ri,j,w[j]); for(let k=1;k<l;k++){ const y=nextW(ri,j,w[j],k); if(isFinite(y)) bp.add(y-w[j]); } });

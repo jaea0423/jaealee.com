@@ -60,8 +60,20 @@ const EXAM = [
     open(f'{OUT}/{slug}.html', 'w').write(html)
     print('ok', slug, len(exam), '문항')
 
+def ox_order(items, key):
+    """OX 문장 순서를 섞는다 (문제지마다 고정) — 같은 답이 4개 이상 이어지지 않게, O · X 비율이 한쪽으로 쏠리지 않았는지 확인"""
+    import random, hashlib
+    v = [b for _, b, _ in items]
+    if len(v) >= 5: assert 0.3 <= sum(v) / len(v) <= 0.67, ('OX 치우침', key, sum(v), len(v))
+    rnd = random.Random(int(hashlib.md5(key.encode()).hexdigest(), 16))
+    for _ in range(500):
+        x = items[:]; rnd.shuffle(x); s = ''.join('O' if b else 'X' for _, b, _ in x)
+        bad = ('OOOO', 'XXXX', 'OXOXO', 'XOXOX')                     # 같은 답 4연속 · 번갈아 5개는 규칙처럼 보임
+        if not any(b in s for b in bad) and not s.startswith('OOO') and not s.startswith('XXX'): return x
+    return x
 def OX(unit, pts, q, items, s):
     KOR = 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊ'
+    items = ox_order(items, unit + q)
     import re as _re   # 그림 · 코드가 붙은 머리글은 <p> 밖에 둔다 (<p> 안에 <svg> · <pre> 를 넣지 않음)
     m = _re.search(r'<(svg|pre|figure|div)', q); text, extra = (q[:m.start()], q[m.start():]) if m else (q, '')
     return dict(type='ox', lv='기초', unit=unit, pts=pts, q=f'<p>{text.strip()} 각 문장이 맞으면 O, 틀리면 X 를 고르시오.</p>{extra}', items=[[a, b] for a, b, _ in items],
