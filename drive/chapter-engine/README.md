@@ -113,7 +113,7 @@ NODE_PATH=$(npm root -g) node export_pdf.js ../../algorithm/lecture/chapter/gree
 
 | 파일 | 역할 |
 |---|---|
-| `memorize.css` | chapter.css 위에 덧씌움 — 파란 띠 머리말, 오른쪽 가장자리 **아래쪽** 탭 "암기", 질문 \| 답 표 |
+| `memorize.css` | chapter.css 위에 덧씌움 — 색 띠 머리말, 오른쪽 가장자리 **아래쪽** 탭 "암기", 질문 \| 답 표. 띠 · 탭 · 번호 색은 `build_memorize(color=...)` — 알고리즘 `'blue'` (기본), **다른 과목 `'green'`** |
 | `memorize.js` | 범위마다 새 쪽 (첫 범위는 첫 쪽 목록 아래), 묶음(`qa`)은 자르지 않고 한 쪽보다 길 때만 행 경계에서 나눔 |
 | `tools/build_<과목>_memorize.py` | 내용 (예: `build_algorithm_memorize.py`) → `drive/<과목>/memorize/final.html` + PDF |
 
@@ -125,4 +125,5 @@ NODE_PATH=$(npm root -g) node export_pdf.js ../../algorithm/lecture/chapter/gree
   - 외울 단어만 **빨간 글씨**(`K()`) — 빨간 셀로판지로 가리면 그대로 빈칸 문제가 된다. 이 설명 문장은 노트에 넣지 않는다.
   - 범위당 1~3쪽. 판서 정정 값은 따로 모으지 않고 그 값이 나오는 항목 안에 고친 값으로 넣는다 (맥락 없이 값만 모으면 외워도 쓸모없음).
 - 화면용 버튼(답 가리기 등)은 만들지 않는다 — 출력물로 쓴다.
-- 세 자료 구분: 개념노트 = 탭 없음 · 1단 / 정리노트 = 검은 띠 · 위쪽 탭 "정리" · 2단 / 암기노트 = 파란 띠 · 아래쪽 탭 "암기" · 질문 \| 답 표. 컬러 출력 기준.
+- 세 자료 구분: 개념노트 = 탭 없음 · 1단 / 정리노트 = 검은 띠 · 위쪽 탭 "정리" · 2단 / 암기노트 = 색 띠 (알고리즘 파랑, 다른 과목 초록) · 아래쪽 탭 "암기" · 질문 \| 답 표. 컬러 출력 기준.
+- 다른 과목 암기노트: `build_algorithm_memorize.py` 를 복사해 `build_<과목>_memorize.py` 로 만들고 `pick(번호, 예상 문제, [(이름, 답, 근거)], 코드)` 로 항목을 채운 뒤 `build_memorize(..., color='green')` → `node export_pdf.js` 로 PDF.

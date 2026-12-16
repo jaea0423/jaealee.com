@@ -171,8 +171,10 @@ def qa(title, rows):
             f'<thead><tr><th>질문</th><th>답</th></tr></thead><tbody>{tr}</tbody></table></div>')
 
 def build_memorize(out, *, title, subject, h1, h1_en, ranges, engine='../../chapter-engine', pdf='', back='../lecture/index.html',
-                   foot_l='Kangwon National University, Dept. of CSE', foot_r='이재아 202313564'):
-    """ranges: [(범위 이름, 출처, 개념노트 쪽 범위 문자열, [qa(...), ...]), ...] — 범위마다 새 쪽"""
+                   foot_l='Kangwon National University, Dept. of CSE', foot_r='이재아 202313564', color='blue'):
+    """ranges: [(범위 이름, 출처, 개념노트 쪽 범위 문자열, [qa(...), ...]), ...] — 범위마다 새 쪽
+    color: 띠 · 탭 · 번호 색 — 'blue' (알고리즘, 기본) / 'green' (다른 과목)"""
+    assert color in ('blue', 'green'), color
     head = (f'<div class="mhead"><h1>{h1}<span>{h1_en}</span></h1>'
             '<table class="t"><colgroup><col style="width:56%"><col style="width:20%"><col style="width:24%"></colgroup>'
             '<thead><tr><th>범위</th><th class="c">암기노트</th><th class="c">개념노트</th></tr></thead><tbody></tbody></table></div>')
@@ -185,7 +187,7 @@ def build_memorize(out, *, title, subject, h1, h1_en, ranges, engine='../../chap
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=STIX+Two+Text:ital,wght@1,500&display=swap">
 <link rel="stylesheet" href="{engine}/chapter.css"><link rel="stylesheet" href="{engine}/memorize.css"></head>
-<body data-subject="{H.escape(subject)}" data-foot-l="{H.escape(foot_l)}" data-foot-r="{H.escape(foot_r)}">
+<body class="mem-{color}" data-subject="{H.escape(subject)}" data-foot-l="{H.escape(foot_l)}" data-foot-r="{H.escape(foot_r)}">
 <div class="bar"><a href="{back}">강의 정리로</a><span>암기노트 A4 <span id="total"></span></span><button type="button" class="btn" onclick="window.print()">출력</button>{pdfbtn}</div>
 <main id="pages"></main>
 <template id="cover-src">{head}</template>
