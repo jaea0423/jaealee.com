@@ -81,7 +81,7 @@ PC_B = prim_code(GB, 'A'); assert ''.join(r['v'] for r in PC_B) == 'AFGDCBE' and
 KS_B = kruskal(GB); assert [s['add'] for s in KS_B] == [True, True, False, True, True, True, False, True]
 # 새 graph — 기본 3회 (1 ~ 8)
 GC = {('1', '2'): 12, ('1', '3'): 5, ('2', '3'): 11, ('2', '4'): 6, ('3', '4'): 15, ('3', '5'): 8, ('4', '5'): 13, ('4', '6'): 3, ('5', '6'): 14, ('5', '7'): 10, ('6', '7'): 9, ('6', '8'): 16, ('7', '8'): 4, ('2', '6'): 7}
-PCC = {'1': (36, 110), '2': (130, 30), '3': (130, 190), '4': (240, 30), '5': (240, 190), '6': (350, 30), '7': (350, 190), '8': (450, 110)}
+PCC = {'1': (36, 110), '2': (130, 30), '3': (130, 190), '4': (240, 85), '5': (240, 190), '6': (350, 30), '7': (350, 190), '8': (450, 110)}
 CC_, MC_ = msts(GC); assert CC_ == 45 and len(MC_) == 1
 PC_C = prim_code(GC, '1'); assert ''.join(r['v'] for r in PC_C) == '13578642' and not any(r['tie'] for r in PC_C)
 KS_C = kruskal(GC); assert [s['add'] for s in KS_C] == [True, True, True, True, False, True, True, True]
