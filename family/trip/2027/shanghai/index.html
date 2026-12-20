@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
 <!-- 배포할 때마다 바뀌는 판 번호. 페이지가 서버의 판 번호와 비교해 새 버전이면 '새로고침' 띠를 띄움 -->
-<meta name="build" content="20261221-032807">
+<meta name="build" content="20261221-033244">
 <!-- 아이콘: 빨간 바탕 흰 글씨 2027 / 상하이 / 가족여행 (같은 폴더의 png) -->
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -43,6 +43,9 @@
     --hw:900;               /* 제목 굵기 */
     --zh:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;
     --nav-h:60px;
+    /* 하단 탭 전체 높이: 탭 60px + 홈 표시줄 자리(아이폰 아래 막대)에서 10px 덜어 낸 만큼
+       탭 칸(빨간 선택 칸 · 구분선)을 화면 끝까지 늘려 빈 띠처럼 보이지 않게 함 */
+    --nav-total:calc(var(--nav-h) + max(env(safe-area-inset-bottom) - 10px, 0px));
   }
   *{box-sizing:border-box;margin:0;padding:0;border-radius:0}
   /* 앱처럼: 세로 스크롤만 허용(pan-y) → 핀치 확대·두 번 탭 확대·좌우 밀림 금지 */
@@ -64,7 +67,7 @@
   .num{font-variant-numeric:tabular-nums lining-nums}   /* 숫자 폭을 같게 → 시간 세로 줄이 맞음 */
 
   .app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--paper);position:relative;
-    padding-bottom:calc(var(--nav-h) + 40px + env(safe-area-inset-bottom))}
+    padding-bottom:calc(var(--nav-total) + 40px)}
 
   /* 물결무늬(청해파): 머리 그림과 상단 띠에 같이 쓰는 배경 */
   .seigaiha{background-color:var(--red);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cg fill='none' stroke='%238f1419' stroke-opacity='.38'%3E%3Ccircle cx='24' cy='24' r='22'/%3E%3Ccircle cx='24' cy='24' r='15'/%3E%3Ccircle cx='24' cy='24' r='8'/%3E%3Ccircle cx='0' cy='12' r='22'/%3E%3Ccircle cx='0' cy='12' r='15'/%3E%3Ccircle cx='0' cy='12' r='8'/%3E%3Ccircle cx='48' cy='12' r='22'/%3E%3Ccircle cx='48' cy='12' r='15'/%3E%3Ccircle cx='48' cy='12' r='8'/%3E%3C/g%3E%3C/svg%3E")}
@@ -97,8 +100,8 @@
 
   /* ================= 하단 탭: 아이콘 없이 글자만 ================= */
   .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:40;width:100%;max-width:480px;display:flex;
-    background:var(--paper);border-top:1px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
-  .nav button{flex:1;height:var(--nav-h);font-size:18px;color:var(--ink-2);text-align:center;border-left:1px solid var(--rule)}
+    background:var(--paper);border-top:1px solid var(--ink)}
+  .nav button{flex:1;height:var(--nav-total);padding-bottom:calc(var(--nav-total) - var(--nav-h));font-size:18px;color:var(--ink-2);text-align:center;border-left:1px solid var(--rule)}
   .nav button:first-child{border-left:none}
   .nav button.on{background:var(--red);color:#fff;font-weight:700}
 
@@ -322,10 +325,10 @@
   .ex .top{display:flex}
   /* 오른쪽 아래 + 단추 (경비 화면에서만 보임) */
   /* 새 버전 알림 띠: 하단 탭 바로 위 */
-  .upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));z-index:45;width:100%;max-width:480px;
+  .upd{position:fixed;left:50%;transform:translateX(-50%);bottom:var(--nav-total);z-index:45;width:100%;max-width:480px;
     background:var(--red);color:#fff;font-weight:700;font-size:16px;text-align:center;padding:12px 16px}
   .upd[hidden]{display:none}
-  .fab{position:fixed;right:16px;bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%!important;
+  .fab{position:fixed;right:16px;bottom:calc(var(--nav-total) + 16px);width:58px;height:58px;border-radius:50%!important;
     background:var(--red);color:#fff;font-size:34px;font-weight:400;line-height:1;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.25);z-index:40}
   #p-money .pad{padding-bottom:90px}
   /* 입력 화면: 화면 전체 */
