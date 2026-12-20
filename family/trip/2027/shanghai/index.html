@@ -10,6 +10,11 @@
 <meta name="apple-mobile-web-app-title" content="상하이">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
+<!-- 배포할 때마다 바뀌는 판 번호. 페이지가 서버의 판 번호와 비교해 새 버전이면 '새로고침' 띠를 띄움 -->
+<meta name="build" content="20261221-032317">
+<!-- 아이콘: 빨간 바탕 흰 글씨 2027 / 상하이 / 가족여행 (같은 폴더의 png) -->
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="theme-color" content="#c21f24">
 <title>2027 상하이 가족여행</title>
 <!--
@@ -314,6 +319,10 @@
   .ex .top,.ex .meta{display:block}
   .ex .top{display:flex}
   /* 오른쪽 아래 + 단추 (경비 화면에서만 보임) */
+  /* 새 버전 알림 띠: 하단 탭 바로 위 */
+  .upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));z-index:45;width:100%;max-width:480px;
+    background:var(--red);color:#fff;font-weight:700;font-size:16px;text-align:center;padding:12px 16px}
+  .upd[hidden]{display:none}
   .fab{position:fixed;right:16px;bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%!important;
     background:var(--red);color:#fff;font-size:34px;font-weight:400;line-height:1;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.25);z-index:40}
   #p-money .pad{padding-bottom:90px}
@@ -376,6 +385,7 @@
   </main>
 </div>
 
+<button class="upd" id="upd" hidden>새 버전이 있습니다 · 눌러서 새로고침</button>
 <nav class="nav" id="nav" aria-label="메뉴">
   <button data-p="home">홈</button>
   <button data-p="plan">일정</button>
@@ -519,7 +529,7 @@ const TRIP = {
   //   leg: go(가는 편) / back(오는 편)   theme: ke(대한항공 색) / ho(준야오항공 색)
   //   공항 코드: ICN(인천), CJU(제주), PVG(상하이 푸동)
   flights: [
-    { leg: "go", date: "2027-01-18", theme: "ke", airline: "대한항공", who: "이재아 · 이수연", no: "KE887", aircraft: "에어버스 A350-900",
+    { leg: "go", date: "2027-01-18", theme: "ke", airline: "대한항공", who: "이재아 · 이수연", no: "KE887", aircraft: "Airbus A350-900",
       from: { code: "ICN", name: "인천 T2", time: "11:10" }, to: { code: "PVG", name: "푸동 T1", time: "12:35" },
       seat: "37E · 39E", baggage: "위탁 23kg 1개, 기내 10kg 1개", wifi: "starlink", checkin: "05:10", lounge: "프레스티지 서편(09:00~10:00 입장)", agent: "마이리얼트립",
       meal: { name: "소고기 스튜(굴라시)와 감자 그라탱", title: ["점심 식사", "Lunch"], route: ["서울 ― 상하이", "Seoul ― Shanghai"], courses: [
@@ -527,10 +537,10 @@ const TRIP = {
         ["주요리", "Main Course", "소고기 스튜(굴라시)와 감자 그라탱", "Beef Stew (Goulash) with Potato Gratin"],
         ["디저트", "Dessert", "신선한 계절 과일", "Seasonal Fresh Fruit"],
         ["빵", "Bread"] ] } },
-    { leg: "go", date: "2027-01-18", theme: "ho", airline: "준야오항공", who: "엄마 · 아빠", no: "HO1376", aircraft: "에어버스 A320",
+    { leg: "go", date: "2027-01-18", theme: "ho", airline: "준야오항공", who: "엄마 · 아빠", no: "HO1376", aircraft: "Airbus A320",
       from: { code: "CJU", name: "제주", time: "11:35" }, to: { code: "PVG", name: "푸동 T2", time: "12:10" },
       seat: "36A · 36B", baggage: "위탁 23kg 2개, 기내 5kg 1개", checkin: "출발 2시간 30분 전", agent: "Booking.com", meal: "미제공" },
-    { leg: "back", date: "2027-01-22", theme: "ke", airline: "대한항공", who: "가족 4명", no: "KE888", aircraft: "에어버스 A350-900",
+    { leg: "back", date: "2027-01-22", theme: "ke", airline: "대한항공", who: "가족 4명", no: "KE888", aircraft: "Airbus A350-900",
       from: { code: "PVG", name: "푸동 T1", time: "14:00" }, to: { code: "ICN", name: "인천 T2", time: "17:10" },
       seat: "38E · 38F · 39E · 39F", baggage: "위탁 23kg 1개, 기내 10kg 1개", wifi: "starlink", checkin: "출발 3시간 전", agent: "마이리얼트립, Booking.com",
       meal: { name: "레드와인소스의 소고기 요리와 으깬 감자", title: ["가벼운 식사", "Light Meal"], route: ["상하이 ― 서울", "Shanghai ― Seoul"], courses: [
@@ -1451,6 +1461,27 @@ async function loadFx(){
 /* ---------- 화면 이동 ---------- */
 // pack(준비물)은 탭이 아니라 가이드에서 열리는 화면 → 하단 탭은 '가이드'가 켜진 채로, 상단에 '‹ 가이드' 버튼
 const TITLES = { home: "", plan: "일정", book: "예약", money: "경비", guide: "가이드", pack: "준비물" };
+// 새 버전 확인: 서버의 index.html을 캐시 없이 받아 판 번호(meta build)를 비교
+// 홈 화면 앱은 새로고침 단추가 없어서, 새 판이 올라오면 하단에 띠를 띄워 눌러서 새로 불러오게 함
+const BUILD = (document.querySelector('meta[name="build"]') || {}).content || "";
+let updShown = false;
+async function checkUpdate(){
+  if (updShown || !/^https?:/.test(location.protocol) || !navigator.onLine) return;
+  try {
+    const html = await (await fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store" })).text();
+    const m = html.match(/<meta name="build" content="([^"]+)"/);
+    if (m && BUILD && m[1] !== BUILD) {
+      updShown = true;
+      const u = $("upd"); u.hidden = false;
+      // 주소에 새 판 번호를 붙여 열면 휴대폰에 남은 옛 파일(캐시)을 건너뜀
+      u.onclick = () => location.replace(location.pathname + "?v=" + encodeURIComponent(m[1]) + location.hash);
+    }
+  } catch(e) { /* 오프라인 등: 다음 기회에 다시 확인 */ }
+}
+setTimeout(checkUpdate, 2000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkUpdate(); });
+setInterval(checkUpdate, 10 * 60 * 1000);
+
 // iOS 사파리는 viewport의 확대 금지를 무시하므로 직접 막음
 document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
 document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
