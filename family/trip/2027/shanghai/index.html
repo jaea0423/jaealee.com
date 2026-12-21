@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
 <!-- 배포할 때마다 바뀌는 판 번호. 페이지가 서버의 판 번호와 비교해 새 버전이면 '새로고침' 띠를 띄움 -->
-<meta name="build" content="20261221-150509">
+<meta name="build" content="20261221-151048">
 <!-- 아이콘: 빨간 바탕 흰 글씨 2027 / 상하이 / 가족여행 (같은 폴더의 png) -->
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -459,7 +459,7 @@ const TRIP = {
       { who: ["chuncheon", "seoul"], time: "", name: "아침식사(라운지)", type: "food" },
       { who: ["chuncheon", "seoul"], time: "10:30", name: "탑승구 이동", desc: "탑승 10:35 시작 · 11:00 마감 (출발 35분 전 ~ 10분 전)", type: "move" },
       { who: ["chuncheon", "seoul"], time: "11:10", key: true, name: "대한항공 KE887", desc: "인천공항 T2 출발", type: "move" },
-      { who: ["chuncheon", "seoul"], time: "", name: "점심식사(기내식)", desc: "소고기 스튜(굴라시)와 감자 그라탱", type: "food" },
+      { who: ["chuncheon", "seoul"], time: "", name: "점심식사(기내식)", desc: "소고기 스튜(굴라시)와 감자 그라탱 · 재아는 글루텐 제한식(특별기내식)", type: "food" },
       { who: ["chuncheon", "seoul"], time: "12:35", name: "푸동공항 T1 도착", type: "move" },
       { who: ["chuncheon", "seoul"], time: "", name: "입국심사", desc: "입국 카드 QR 준비" },
       { who: ["chuncheon", "seoul"], time: "", name: "수하물 수취" },
@@ -552,6 +552,7 @@ const TRIP = {
     { leg: "go", date: "2027-01-18", theme: "ke", airline: "대한항공", who: "이재아 · 이수연", no: "KE887", aircraft: "Airbus A350-900",
       from: { code: "ICN", name: "인천 T2", time: "11:10" }, to: { code: "PVG", name: "푸동 T1", time: "12:35" },
       seat: "37E · 39E", baggage: "위탁 23kg 1개, 기내 10kg 1개", wifi: "starlink", checkin: "05:10", lounge: "프레스티지 서편(09:00~10:00 입장)", agent: "마이리얼트립",
+      specialMeal: "이재아 글루텐 제한식",
       meal: { name: "소고기 스튜(굴라시)와 감자 그라탱", title: ["점심 식사", "Lunch"], route: ["서울 ― 상하이", "Seoul ― Shanghai"], courses: [
         ["샐러드", "Salad", "그린 샐러드와 새우", "Green Salad with Shrimp"],
         ["주요리", "Main Course", "소고기 스튜(굴라시)와 감자 그라탱", "Beef Stew (Goulash) with Potato Gratin"],
@@ -631,7 +632,7 @@ const TRIP = {
       method: "카드", card: "우리카드 SUPER", where: "Trip.com", payer: "재아", settled: false },
     { id: "esim", date: "2026-12-21", item: "eSIM", cat: "통신", amount: 43310, cur: "KRW", krw: 43310,
       method: "카드", card: "현대카드 네이버Ed3", where: "네이버스토어 (도시락eSIM)", payer: "재아", settled: false },
-    { id: "osmo", date: "2026-12-21", item: "오즈모 포켓4 대여", cat: "기타", amount: 39500, cur: "KRW", krw: 39500,
+    { id: "osmo", date: "2026-12-21", item: "오즈모 포켓4 대여", cat: "기타", amount: 37000, cur: "KRW", krw: 37000,
       method: "카드", card: "현대카드 네이버Ed3", where: "네이버스토어 (렌탈공룡)", payer: "재아", settled: false },
   ],
   // 아직 안 낸 돈 (금액이 정해진 것만 합계에 들어감)
@@ -1058,6 +1059,7 @@ const ticket = (f, i) => `
       </div>
       ${rows(li("날짜", fmt(f.date)) + li("편명", val(f.no)) + (f.aircraft ? li("기종", val(f.aircraft)) : "") + li("좌석", val(f.seat)) + li("수하물", val(f.baggage)) +
              (f.meal && f.meal.courses ? tapRow("기내식", esc(f.meal.name), `data-menu="${i}"`) : li("기내식", val(f.meal || TODO))) +
+             (f.specialMeal ? li("특별기내식", esc(f.specialMeal)) : "") +
              (f.wifi === "starlink" ? li("와이파이", `<img class="sl" src="${LOGO.starlink.src}" width="${LOGO.starlink.w}" height="${LOGO.starlink.h}" alt="스타링크">`) : "") +
              li("체크인", val(f.checkin || TODO)) + (f.lounge ? li("라운지", esc(f.lounge)) : "") + li("예약처", val(f.agent || TODO)))}
     </div>
