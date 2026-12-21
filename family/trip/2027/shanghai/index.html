@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
 <!-- 배포할 때마다 바뀌는 판 번호. 페이지가 서버의 판 번호와 비교해 새 버전이면 '새로고침' 띠를 띄움 -->
-<meta name="build" content="20261221-160455">
+<meta name="build" content="20261221-161348">
 <!-- 아이콘: 빨간 바탕 흰 글씨 2027 / 상하이 / 가족여행 (같은 폴더의 png) -->
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -370,6 +370,10 @@
   .big{position:fixed;inset:0;z-index:100;background:#fffdf8;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
   .big.show{display:flex}
   .big .zh{font-size:48px;font-weight:700;line-height:1.3;width:100%;word-break:normal;overflow-wrap:anywhere}
+  .big .en{margin-top:28px;padding-top:20px;border-top:1px solid var(--rule);max-width:100%;color:var(--ink-2);line-height:1.45}
+  .big .en b{display:block;font-size:19px;font-weight:700;color:var(--ink)}
+  .big .en span{display:block;font-size:16px;margin-top:4px}
+  .big .en[hidden]{display:none}
   .big .py{font-family:'Noto Sans SC',var(--body);font-size:22px;color:var(--ink-2);margin-top:16px;max-width:100%;word-break:normal;overflow-wrap:anywhere;white-space:pre-line;line-height:1.5}
 
 </style>
@@ -411,7 +415,7 @@
   <button data-p="guide">가이드</button>
 </nav>
 
-<div class="big" id="big" role="dialog" aria-label="크게 보기"><div class="zh" id="bigZh" lang="zh-CN"></div><div class="py" id="bigPy"></div></div>
+<div class="big" id="big" role="dialog" aria-label="크게 보기"><div class="zh" id="bigZh" lang="zh-CN"></div><div class="py" id="bigPy"></div><div class="en" id="bigEnBox" hidden><b id="bigEn"></b><span id="bigEnSub"></span></div></div>
 <div class="menu" id="menu" role="dialog" aria-label="기내식 메뉴"></div>
 <div class="sheet-wrap" id="exSheet" role="dialog" aria-label="경비 입력"><form class="sheet2" id="exForm" novalidate></form></div>
 
@@ -658,28 +662,30 @@ const TRIP = {
   },
 
   // 1/23 사촌 결혼식 (예약 탭 맨 아래)
-  // 1/18 아버지 생신 저녁. 호텔 컨시어지에 예약 요청(메일) → 확정되면 status 바꾸기
+  // 1/18 아버지 생신 저녁. 호텔 컨시어지에 예약 요청(메일)
   dinner: {
     name: "晟永兴 (와이탄점)", date: "1/18(월) 17:30", people: "성인 4명", request: "동방명주가 보이는 창가 좌석 희망",
     preorder: "북경오리 1마리", note: "미쉐린가이드 1스타",
-    address: "5F, Bund 5, 20 Guangdong Road, Huangpu District, Shanghai", nameLocal: "晟永兴 外滩店", addressLocal: "黄浦区广东路20号 外滩5号5楼",
-    status: "확인 중", agent: "그랜드 하얏트 상하이 컨시어지",
+    address: "Bund 5, Huangpu", nameLocal: "晟永兴 外滩店", addressLocal: "黄浦区广东路20号 外滩5号5楼",
+    nameEn: "Sheng Yong Xing (The Bund)", addressEn: "5F, Bund 5, 20 Guangdong Road, Huangpu District, Shanghai",
+    agent: "그랜드 하얏트 상하이 컨시어지",
   },
 
   // 호텔 안 식당 · 바
   on56: {
     first: "1/19(화)", last: "1/22(금)",
-    hours: "06:30~10:30", busy: "08:00~09:30 (예상)", type: "뷔페", agent: "객실 패키지 포함",
-    address: "56F, Grand Hyatt Shanghai, Jin Mao Tower, 88 Century Avenue, Pudong",
+    hours: "06:30~10:30", busy: "08:30~09:30", type: "뷔페", agent: "객실 패키지 포함",
+    address: "56F, Grand Hyatt Shanghai",
     nameLocal: "金茂君悦 ON56", addressLocal: "世纪大道88号 金茂大厦56楼",
+    nameEn: "ON56, Grand Hyatt Shanghai", addressEn: "56F, Jin Mao Tower, 88 Century Avenue, Pudong",
   },
   cloud9: {
     date: "1/21(목) 19:30", people: "성인 4명", request: "와이탄 방향 서쪽 창가 희망",
-    address: "87F, Grand Hyatt Shanghai, Jin Mao Tower, 88 Century Avenue, Pudong",
+    address: "87F, Grand Hyatt Shanghai",
     nameLocal: "金茂君悦 九重天", addressLocal: "世纪大道88号 金茂大厦87楼",
-    access: "54층 로비에서 85층, 85층에서 전용 엘리베이터",
-    hours: "17:00~01:00", busy: "18:00~20:00 (조명 켜지는 때, 예상)", note: "와이탄 조명 22:00 소등. 흐린 날은 다른 날로 변경 고려",
-    status: "확인 중", agent: "그랜드 하얏트 상하이 컨시어지",
+    nameEn: "Cloud 9, Grand Hyatt Shanghai", addressEn: "87F, Jin Mao Tower, 88 Century Avenue, Pudong",
+    type: "스카이 바 (칵테일 · 타파스)", hours: "17:00~01:00", note: "와이탄 조명 22:00 소등. 흐린 날은 다른 날로 변경 고려",
+    agent: "그랜드 하얏트 상하이 컨시어지",
   },
 
   wedding: {
@@ -688,7 +694,8 @@ const TRIP = {
 
   hotel: {
     name: "그랜드 하얏트 상하이",
-    address: "Jin Mao Tower, 88 Century Avenue, Pudong New Area, Shanghai",
+    address: "Jin Mao Tower, Pudong",
+    nameEn: "Grand Hyatt Shanghai", addressEn: "Jin Mao Tower, 88 Century Avenue, Pudong New Area, Shanghai",
     nameLocal: "上海金茂君悦大酒店",                     // 택시 기사에게 보여주는 중국어 이름
     addressLocal: "浦东新区世纪大道88号 金茂大厦",       // 중국어 주소
     checkin: "1/18(월) 15:00", checkout: "1/22(금) 12:00",
@@ -1170,13 +1177,13 @@ function renderBook(){
       ${band(logo("syx", "晟永兴 SHENG YONG XING"))}
       <div class="body">
         ${(r => rows(li("날짜", esc(r.date)) + li("인원", esc(r.people)) + li("요청사항", esc(r.request)) + li("사전주문", esc(r.preorder)) +
-                    tapRow("주소", esc(r.address), `id="syxBig"`) + li("참고", esc(r.note)) + li("예약 상태", esc(r.status)) + li("예약처", esc(r.agent))))(TRIP.dinner)}
+                    tapRow("주소", esc(r.address), `id="syxBig"`) + li("참고", esc(r.note)) + li("예약처", esc(r.agent))))(TRIP.dinner)}
       </div>
     </div>
     <div class="hotel on56 acc">
       ${band(logo("on56", "ON56"))}
       <div class="body">
-        ${(o => `<div class="stay"><div><small>첫 이용</small><b class="num">${esc(o.first)}</b></div><div><small>마지막 이용</small><b class="num">${esc(o.last)}</b></div></div>` +
+        ${(o => `<div class="stay"><div><small>이용 시작</small><b class="num">${esc(o.first)}</b></div><div><small>이용 종료</small><b class="num">${esc(o.last)}</b></div></div>` +
           rows(li("운영시간", `<span class="num">${esc(o.hours)}</span>`) + li("혼잡시간", esc(o.busy)) + li("종류", esc(o.type)) +
                tapRow("주소", esc(o.address), `id="on56Big"`) + li("예약처", esc(o.agent))))(TRIP.on56)}
       </div>
@@ -1184,10 +1191,9 @@ function renderBook(){
     <div class="hotel cloud9 acc">
       ${band(logo("cloud9", "CLOUD 9"))}
       <div class="body">
-        ${(c => rows(li("날짜", esc(c.date)) + li("인원", esc(c.people)) + li("요청사항", esc(c.request)) +
-                    li("운영시간", `<span class="num">${esc(c.hours)}</span>`) + li("혼잡시간", esc(c.busy)) +
-                    tapRow("주소", esc(c.address), `id="c9Big"`) + li("가는 길", esc(c.access)) + li("참고", esc(c.note)) +
-                    li("예약 상태", esc(c.status)) + li("예약처", esc(c.agent))))(TRIP.cloud9)}
+        ${(c => rows(li("날짜", esc(c.date)) + li("인원", esc(c.people)) + li("요청사항", esc(c.request)) + li("종류", esc(c.type)) +
+                    li("운영시간", `<span class="num">${esc(c.hours)}</span>`) + tapRow("주소", esc(c.address), `id="c9Big"`) +
+                    li("참고", esc(c.note)) + li("예약처", esc(c.agent))))(TRIP.cloud9)}
       </div>
     </div>
     ${transfer(sd)}
@@ -1209,10 +1215,10 @@ function renderBook(){
     if (open && top < bar) window.scrollBy(0, top - bar);
   });
   $("p-book").querySelectorAll("[data-menu]").forEach(b => b.onclick = () => showMenu(TRIP.flights[+b.dataset.menu]));
-  if ($("addrBig")) $("addrBig").onclick = () => showBig(h.nameLocal, h.addressLocal);
-  $("on56Big").onclick = () => showBig(TRIP.on56.nameLocal, TRIP.on56.addressLocal);
-  $("c9Big").onclick = () => showBig(TRIP.cloud9.nameLocal, TRIP.cloud9.addressLocal);
-  $("syxBig").onclick = () => showBig(TRIP.dinner.nameLocal, TRIP.dinner.addressLocal);   // 택시 기사님께 보여 주기
+  if ($("addrBig")) $("addrBig").onclick = () => showBig(h.nameLocal, h.addressLocal, h.nameEn, h.addressEn);
+  $("on56Big").onclick = () => showBig(TRIP.on56.nameLocal, TRIP.on56.addressLocal, TRIP.on56.nameEn, TRIP.on56.addressEn);
+  $("c9Big").onclick = () => showBig(TRIP.cloud9.nameLocal, TRIP.cloud9.addressLocal, TRIP.cloud9.nameEn, TRIP.cloud9.addressEn);
+  $("syxBig").onclick = () => showBig(TRIP.dinner.nameLocal, TRIP.dinner.addressLocal, TRIP.dinner.nameEn, TRIP.dinner.addressEn);   // 택시 기사님께 보여 주기
 }
 
 /* ---------- 경비 ---------- */
@@ -1544,8 +1550,11 @@ async function translate(){
   }
 }
 
-function showBig(zh, sub){
-  const el = $("bigZh"); el.textContent = zh; $("bigPy").textContent = sub || ""; $("big").classList.add("show");
+// 장소는 중국어 이름 · 주소 아래에 영어 이름 · 주소를 작게 함께 보여 줌
+function showBig(zh, sub, en, enSub){
+  const el = $("bigZh"); el.textContent = zh; $("bigPy").textContent = sub || "";
+  $("bigEn").textContent = en || ""; $("bigEnSub").textContent = enSub || ""; $("bigEnBox").hidden = !en;
+  $("big").classList.add("show");
   // 한 줄에 다 들어올 때까지 글자를 줄임(48 → 30px). 그래도 넘치는 긴 문장만 줄바꿈
   let size = 48; el.style.whiteSpace = "nowrap"; el.style.fontSize = size + "px";
   while (el.scrollWidth > el.clientWidth && size > 30) el.style.fontSize = (size -= 2) + "px";
