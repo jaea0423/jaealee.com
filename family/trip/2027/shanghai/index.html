@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
 <!-- 배포할 때마다 바뀌는 판 번호. 페이지가 서버의 판 번호와 비교해 새 버전이면 '새로고침' 띠를 띄움 -->
-<meta name="build" content="20261221-160033">
+<meta name="build" content="20261221-160455">
 <!-- 아이콘: 빨간 바탕 흰 글씨 2027 / 상하이 / 가족여행 (같은 폴더의 png) -->
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -669,13 +669,16 @@ const TRIP = {
   // 호텔 안 식당 · 바
   on56: {
     first: "1/19(화)", last: "1/22(금)",
-    hours: "06:30~10:30", place: "그랜드 하얏트 상하이 56층", type: "뷔페",
-    fee: "객실 요금 포함", reserve: "필요 없음",
+    hours: "06:30~10:30", busy: "08:00~09:30 (예상)", type: "뷔페", agent: "객실 패키지 포함",
+    address: "56F, Grand Hyatt Shanghai, Jin Mao Tower, 88 Century Avenue, Pudong",
+    nameLocal: "金茂君悦 ON56", addressLocal: "世纪大道88号 金茂大厦56楼",
   },
   cloud9: {
     date: "1/21(목) 19:30", people: "성인 4명", request: "와이탄 방향 서쪽 창가 희망",
-    place: "그랜드 하얏트 상하이 87층", access: "54층 로비에서 85층, 85층에서 전용 엘리베이터",
-    hours: "17:00~01:00", note: "와이탄 조명 22:00 소등. 흐린 날은 다른 날로 변경 고려",
+    address: "87F, Grand Hyatt Shanghai, Jin Mao Tower, 88 Century Avenue, Pudong",
+    nameLocal: "金茂君悦 九重天", addressLocal: "世纪大道88号 金茂大厦87楼",
+    access: "54층 로비에서 85층, 85층에서 전용 엘리베이터",
+    hours: "17:00~01:00", busy: "18:00~20:00 (조명 켜지는 때, 예상)", note: "와이탄 조명 22:00 소등. 흐린 날은 다른 날로 변경 고려",
     status: "확인 중", agent: "그랜드 하얏트 상하이 컨시어지",
   },
 
@@ -1174,14 +1177,16 @@ function renderBook(){
       ${band(logo("on56", "ON56"))}
       <div class="body">
         ${(o => `<div class="stay"><div><small>첫 이용</small><b class="num">${esc(o.first)}</b></div><div><small>마지막 이용</small><b class="num">${esc(o.last)}</b></div></div>` +
-          rows(li("운영시간", `<span class="num">${esc(o.hours)}</span>`) + li("위치", esc(o.place)) + li("종류", esc(o.type)) + li("요금", esc(o.fee)) + li("예약", esc(o.reserve))))(TRIP.on56)}
+          rows(li("운영시간", `<span class="num">${esc(o.hours)}</span>`) + li("혼잡시간", esc(o.busy)) + li("종류", esc(o.type)) +
+               tapRow("주소", esc(o.address), `id="on56Big"`) + li("예약처", esc(o.agent))))(TRIP.on56)}
       </div>
     </div>
     <div class="hotel cloud9 acc">
       ${band(logo("cloud9", "CLOUD 9"))}
       <div class="body">
-        ${(c => rows(li("날짜", esc(c.date)) + li("인원", esc(c.people)) + li("요청사항", esc(c.request)) + li("위치", esc(c.place)) +
-                    li("가는 길", esc(c.access)) + li("운영시간", `<span class="num">${esc(c.hours)}</span>`) + li("참고", esc(c.note)) +
+        ${(c => rows(li("날짜", esc(c.date)) + li("인원", esc(c.people)) + li("요청사항", esc(c.request)) +
+                    li("운영시간", `<span class="num">${esc(c.hours)}</span>`) + li("혼잡시간", esc(c.busy)) +
+                    tapRow("주소", esc(c.address), `id="c9Big"`) + li("가는 길", esc(c.access)) + li("참고", esc(c.note)) +
                     li("예약 상태", esc(c.status)) + li("예약처", esc(c.agent))))(TRIP.cloud9)}
       </div>
     </div>
@@ -1205,6 +1210,8 @@ function renderBook(){
   });
   $("p-book").querySelectorAll("[data-menu]").forEach(b => b.onclick = () => showMenu(TRIP.flights[+b.dataset.menu]));
   if ($("addrBig")) $("addrBig").onclick = () => showBig(h.nameLocal, h.addressLocal);
+  $("on56Big").onclick = () => showBig(TRIP.on56.nameLocal, TRIP.on56.addressLocal);
+  $("c9Big").onclick = () => showBig(TRIP.cloud9.nameLocal, TRIP.cloud9.addressLocal);
   $("syxBig").onclick = () => showBig(TRIP.dinner.nameLocal, TRIP.dinner.addressLocal);   // 택시 기사님께 보여 주기
 }
 
