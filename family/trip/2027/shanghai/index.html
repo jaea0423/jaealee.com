@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
 <!-- 배포할 때마다 바뀌는 판 번호. 페이지가 서버의 판 번호와 비교해 새 버전이면 '새로고침' 띠를 띄움 -->
-<meta name="build" content="20261221-214641">
+<meta name="build" content="20261221-215101">
 <!-- 아이콘: 빨간 바탕 흰 글씨 2027 / 상하이 / 가족여행 (같은 폴더의 png) -->
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -142,8 +142,30 @@
   .pad{padding:0 16px}
   /* 구역: 빨간 윗줄 + 제목, 아래는 가는 줄로 나눈 목록 (상자 없음) */
   .sec{margin-top:36px}
-  .sec.bare{margin-top:24px}
-  .ver{margin:28px 0 0;text-align:center;font-size:11px;color:var(--ink-3);opacity:.7;letter-spacing:.04em}   /* 판 번호 */                                   /* 제목 없는 구역(홈) */
+  .sec.bare{margin-top:20px}
+  /* 홈은 스크롤 없이 한 화면: 아래 칸(날짜 · 환율 · 번역)은 제 높이, 남는 높이를 머리 그림이 차지 */
+  .app:has(#p-home.on){padding-bottom:0}
+  #p-home.on{display:flex;flex-direction:column;height:calc(100dvh - var(--nav-total));overflow:hidden}
+  #p-home .hero{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;
+    padding:calc(env(safe-area-inset-top) + 24px) 16px 104px}
+  #p-home .pad{flex:none;padding-bottom:10px}
+  .calc{display:flex;align-items:center;gap:10px;margin-top:16px}
+  .calc .cny{flex:1 1 0;min-width:0;display:flex;align-items:center;border:1px solid var(--ink);background:#fffdf8;height:52px;padding:0 12px}
+  .calc .cny input{flex:1;min-width:0;width:0;border:0;background:none;font:inherit;font-size:22px;font-weight:700;color:var(--ink);outline:none;
+    font-variant-numeric:tabular-nums;text-align:right;padding-right:6px}
+  .calc .cny:focus-within{outline:3px solid var(--gold-deep);outline-offset:1px}
+  .calc .cny span,.calc .krw span{font-size:16px;color:var(--ink-2)}
+  .calc .eq{font-size:20px;color:var(--ink-3)}
+  .calc .krw{flex:1 1 0;min-width:0;display:flex;align-items:baseline;justify-content:flex-end;gap:6px;height:52px;align-items:center;border-bottom:2px solid var(--red)}
+  .calc .krw b{font-size:24px;font-weight:700;color:var(--red);white-space:nowrap}
+  .calc-rate{margin:6px 0 0;font-size:13px;color:var(--ink-3);text-align:right}
+  .hometr{display:flex;gap:8px;margin-top:16px}
+  .hometr .field{margin:0;height:52px;flex:1;min-width:0}
+  .hometr .btn{flex:none;height:52px;padding:0 16px}
+  .hometr .field:disabled,.hometr .btn:disabled{opacity:.45}
+  #homeTrMsg{margin:6px 0 0;min-height:0;color:var(--red);font-size:14px}
+  #homeTrMsg:empty{display:none}
+  .ver{margin:12px 0 0;text-align:center;font-size:11px;color:var(--ink-3);opacity:.7;letter-spacing:.04em}   /* 판 번호 */                                   /* 제목 없는 구역(홈) */
   .pad > .sec:first-child{margin-top:22px}
   .sec > h2{font-family:var(--head);font-size:21px;font-weight:var(--hw);line-height:1.3;border-top:2px solid var(--red);padding:10px 0 8px;
     display:flex;align-items:baseline;justify-content:space-between}
@@ -485,6 +507,7 @@ const TRIP = {
     { label: "날씨", value: "최저 1~2°C, 최고 8°C 예상" },
     { label: "환율", value: "1위안 = 197.57원", id: "fx" },   // 페이지를 열 때 실시간 환율로 자동 갱신, 실패하면 이 값
   ],
+  weather: "최저 1~2°C, 최고 8°C 예상. 비 오는 날이 있을 수 있어 우산이나 우비를 챙기세요.",   // 가이드 > 준비물 위에 보임
   checked: "2026-12-20",   // 아래 안내(비자·결제·교통 등)를 마지막으로 확인한 날
 
   // 일정 — 날짜는 start부터 하루씩 자동 계산
@@ -959,6 +982,7 @@ const TRIP = {
     ["비자", "필요 없습니다. 한국 일반여권은 관광 목적으로 30일까지 비자 없이 머물 수 있고, 이 조치는 2028년 12월 31일까지 연장됐습니다."],
     ["여권", "남은 유효기간이 6개월 이상인지 확인하세요. 긴급여권은 무비자 입국이 안 된다는 안내가 있으니 일반여권으로 준비합니다."],
     ["입국 카드", "출발 전에 중국 국가이민관리국 사이트(s.nia.gov.cn)에서 한 사람씩 작성하고 QR코드를 저장해 둡니다. 무료입니다. 못 했으면 도착해서 공항에서도 쓸 수 있습니다."],
+    ["시차", "상하이가 한국보다 1시간 느립니다. 일정표의 시각은 모두 그날 있는 곳의 현지 시간입니다."],
     ["입국 심사", "돌아오는 항공권과 호텔 예약 확인서를 보여 달라고 할 수 있습니다. 휴대폰에 저장하거나 출력해 두세요."],
   ],
   pay: [
@@ -1018,7 +1042,7 @@ const LOGO = {"ke": {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAjYAA
    ===================================================================== */
 // 판 번호: 홈 맨 아래에 작게 보임(배포가 잘 됐는지, 최신인지 확인용). 고칠 때마다 올림
 // 사소한 수정 0.0.1 · 꽤 바뀌면 0.1.0 · 크게 바뀌면 1.0.0 (올린 자리 아래는 0으로)
-const APP_VERSION = "1.0.1";
+const APP_VERSION = "1.1.0";
 const WEEK = ["일","월","화","수","목","금","토"];
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));   // 데이터 속 < > 로 화면이 깨지지 않게
@@ -1094,10 +1118,33 @@ function renderHome(){
 
     <div class="pad">
       <div class="sec bare">${strip(-1)}</div>
-      <div class="sec bare">${rows(TRIP.facts.map(f =>
-        `<div class="li"${f.id ? ` id="${f.id}"` : ""}><span class="k">${esc(f.label)}</span><span class="v"><span class="num">${val(f.value)}</span>${f.sub ? `<small>${esc(f.sub)}</small>` : ""}</span></div>`).join(""))}</div>
+      <!-- 환율 계산: 위안을 넣으면 바로 원으로 (숫자 자판만 뜸) -->
+      <div class="calc">
+        <label class="cny"><input id="calcIn" type="text" inputmode="decimal" pattern="[0-9.]*" autocomplete="off" aria-label="위안"><span>위안</span></label>
+        <span class="eq">=</span>
+        <span class="krw"><b class="num" id="calcOut">0</b><span>원</span></span>
+      </div>
+      <p class="calc-rate num" id="calcRate"></p>
+      <!-- 번역: 결과는 화면 가득 크게 보여 줌. 기록은 가이드 탭 '최근 번역'에 남음 -->
+      <div class="hometr">
+        <input class="field" id="homeTrIn" type="text" enterkeyhint="go" autocomplete="off" placeholder="한국어 입력" aria-label="번역할 한국어" ${TRANSLATE.url && TRANSLATE.anonKey ? "" : "disabled"}>
+        <button class="btn primary" id="homeTrBtn" ${TRANSLATE.url && TRANSLATE.anonKey && !(TRANSLATE.needCode && !store.get(CODE_KEY, "")) ? "" : "disabled"}>중국어 번역</button>
+      </div>
+      <p class="note" id="homeTrMsg"></p>
       <p class="ver num">v${APP_VERSION}</p>
     </div>`;
+  calcUpdate();
+  $("calcIn").oninput = (e) => {   // 숫자와 소수점 하나만 남김
+    let v = e.target.value.replace(/[^0-9.]/g, ""); const i = v.indexOf(".");
+    if (i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/\./g, "");
+    e.target.value = v; calcUpdate();
+  };
+  const homeTr = async () => {
+    const r = await translateText($("homeTrIn").value.trim(), $("homeTrBtn"), $("homeTrMsg"));
+    if (r) showBig(r.zh, r.py);
+  };
+  $("homeTrBtn").onclick = homeTr;
+  $("homeTrIn").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); homeTr(); } };
 
   // 홈에서 누르는 곳: 일정 탭의 해당 날짜로 이동
   $("p-home").querySelectorAll("[data-go], .strip button").forEach(b => b.onclick = () => {
@@ -1595,11 +1642,11 @@ function renderGuide(){
     ${fold("비상 연락처", `<div class="contacts">` + rows(TRIP.contacts.map(c => li(esc(c.name),
       isTodo(c.phone) ? val(c.phone) : `<a class="tel num" href="tel:${esc(c.phone.replace(/[^0-9+]/g, ""))}">${esc(c.phone)}</a>`)).join("")) + `</div>`)}
     ${fold("입국 준비", txts(TRIP.entry))}
-    ${fold("결제", txts(TRIP.pay))}
+    ${fold("결제", `<div class="rows"><div class="li" id="fx"><span class="k">환율</span><span class="v"><span class="num">1위안 = ${cnyRate().toFixed(2)}원</span></span></div></div>` + txts(TRIP.pay))}
     ${fold("교통", txts(TRIP.move))}
     ${fold("인터넷", txts(TRIP.net))}
     ${fold("어플리케이션", rows(TRIP.apps.map(a => txt(a.name, a.why)).join("")))}
-    ${fold("준비물", `<button class="linkrow" id="packBtn"><span class="num">${packAll.length}개 중 ${packDone}개 챙김</span><span class="more">열기</span></button>`)}
+    ${fold("준비물", rows(txt("날씨", TRIP.weather)) + `<button class="linkrow" id="packBtn"><span class="num">${packAll.length}개 중 ${packDone}개 챙김</span><span class="more">열기</span></button>`)}
   </div>`;
 
   // --- 이벤트 (다시 그릴 때마다 새 요소가 생기므로 매번 연결) ---
@@ -1634,12 +1681,11 @@ function phrase(p){
     `<span class="py">${esc(p.py)}${p.kr ? ` <b class="kr">${esc(p.kr)}</b>` : ""}</span></span></button>`;
 }
 
-// Supabase Edge Function 호출 → { zh, pinyin }
-async function translate(){
-  const ko = $("trIn").value.trim();
-  if (!ko || !TRANSLATE.url) return;
-  const btn = $("trBtn");
-  btn.disabled = true; btn.textContent = "번역 중…"; $("trMsg").textContent = "";
+// Supabase Edge Function 호출 → { zh, pinyin }. 가이드 번역칸과 홈 번역칸이 같이 씀
+async function translateText(ko, btn, msg){
+  if (!ko || !TRANSLATE.url) return null;
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = "번역 중…"; msg.textContent = "";
   try {
     const res = await fetch(TRANSLATE.url, {
       method: "POST",
@@ -1651,17 +1697,31 @@ async function translate(){
       body: JSON.stringify({ text: ko }),
     });
     const j = await res.json().catch(() => ({}));
-    if (res.status === 403) { store.del(CODE_KEY); throw new Error("가족 암호가 틀렸습니다. 다시 입력해 주세요."); }
+    if (res.status === 403) { store.del(CODE_KEY); throw new Error("가족 암호가 틀렸습니다. 가이드 탭에서 다시 입력해 주세요."); }
     if (!res.ok || !j.zh) throw new Error(j.error || "번역 서버 오류 (" + res.status + ")");
     lastResult = { ko, zh: j.zh, py: j.pinyin || "" };
     const hist = store.get(HIST_KEY, []).filter(h => h.ko !== ko);   // 같은 문장은 맨 앞으로만 이동
     hist.unshift(lastResult); store.set(HIST_KEY, hist.slice(0, 15));
     renderGuide();
+    return lastResult;
   } catch(e) {
-    if (!store.get(CODE_KEY, "") && TRANSLATE.needCode) renderGuide();   // 암호가 지워졌으면 입력칸을 다시 보여줌
-    else { btn.disabled = false; btn.textContent = "중국어 번역"; }
-    $("trMsg").textContent = e.message;
+    msg.textContent = e.message;
+    return null;
+  } finally {
+    if (btn.isConnected) { btn.disabled = false; btn.textContent = label; }
   }
+}
+async function translate(){
+  const r = await translateText($("trIn").value.trim(), $("trBtn"), $("trMsg"));
+  if (!r && !store.get(CODE_KEY, "") && TRANSLATE.needCode) { const m = $("trMsg").textContent; renderGuide(); $("trMsg").textContent = m; }   // 암호가 지워졌으면 입력칸을 다시 보여줌
+}
+
+// 환율 계산(홈): 실시간 환율, 못 받으면 적어 둔 값
+function calcUpdate(){
+  const rate = cnyRate(), v = parseFloat(($("calcIn") || {}).value) || 0;
+  if (!$("calcOut")) return;
+  $("calcOut").textContent = Math.round(v * rate).toLocaleString("ko-KR");
+  $("calcRate").textContent = `1위안 = ${rate.toFixed(2)}원` + (FX.CNY && FX.CNY.date ? ` · ${+FX.CNY.date.slice(5,7)}/${+FX.CNY.date.slice(8,10)} 기준` : "");
 }
 
 // 장소는 중국어 이름 · 주소 아래에 영어 이름 · 주소를 작게 함께 보여 줌
@@ -1684,6 +1744,7 @@ async function loadFx(){
   if (FX.CNY && box) box.querySelector(".num").textContent = `1위안 = ${FX.CNY.rate.toFixed(2)}원`;   // 지난번 받은 값부터 보여 줌
   const r = await fetchRate("CNY");
   if (r && $("fx")) $("fx").querySelector(".num").textContent = `1위안 = ${r.rate.toFixed(2)}원`;
+  calcUpdate();
   // 미리 적어 둔 외화 내역(rateAuto)은 결제일 환율을 받아 같은 기준으로 맞춤
   const autoList = TRIP.expenses.filter(e => e.rateAuto && isTodo(e.krw));
   await Promise.all(autoList.map(e => fetchRate(e.cur, e.date)));
