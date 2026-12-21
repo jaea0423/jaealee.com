@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
 <!-- 배포할 때마다 바뀌는 판 번호. 페이지가 서버의 판 번호와 비교해 새 버전이면 '새로고침' 띠를 띄움 -->
-<meta name="build" content="20261221-210034">
+<meta name="build" content="20261221-211336">
 <!-- 아이콘: 빨간 바탕 흰 글씨 2027 / 상하이 / 가족여행 (같은 폴더의 png) -->
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -139,6 +139,7 @@
   .pad{padding:0 16px}
   /* 구역: 빨간 윗줄 + 제목, 아래는 가는 줄로 나눈 목록 (상자 없음) */
   .sec{margin-top:36px}
+  .sec.bare{margin-top:24px}                                   /* 제목 없는 구역(홈) */
   .pad > .sec:first-child{margin-top:22px}
   .sec > h2{font-family:var(--head);font-size:21px;font-weight:var(--hw);line-height:1.3;border-top:2px solid var(--red);padding:10px 0 8px;
     display:flex;align-items:baseline;justify-content:space-between}
@@ -186,6 +187,7 @@
   .strip .extra{border-left:3px double var(--ink)}       /* 겹줄: 여기부터는 상하이가 아닌 날 */
   .strip .extra:not(.on) b,.strip .extra:not(.on) small{color:#b5a596}   /* 여행 날이 아니라서 흐리게 */
   /* on = 홈에서는 오늘, 일정 탭에서는 고른 날짜 */
+  .strip .today:not(.on) b,.strip .today:not(.on) small{color:var(--red)}   /* 오늘 */
   .strip .on{background:var(--red);color:#fff}
   .strip .on small{color:#ffdcd5}
 
@@ -1030,10 +1032,13 @@ const store = {
 };
 
 // 오늘이 여행 몇 번째 날인지: 출발 전이면 음수, 0 = 첫날, 끝난 뒤면 days.length 이상
+// 오늘이 여행 며칠째인지 (0 = 1/18). 기기 시간대와 상관없이 상하이 시간 자정 기준으로 날짜가 넘어감
 function todayIndex(){
-  const t = new Date(); t.setHours(0,0,0,0);
-  return Math.round((t - toDate(TRIP.start)) / 86400000);
+  const [y, m, d] = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" }).format(new Date()).split("-").map(Number);
+  return Math.round((new Date(y, m - 1, d) - toDate(TRIP.start)) / 86400000);
 }
+// 일정 탭이 처음 열 날: 여행 기간(1/18~1/23)이면 오늘, 그 전·후는 1/18
+const defaultDay = () => { const t = todayIndex(); return t >= 0 && t < TRIP.days.length ? t : 0; };
 // 구역 = 빨간 윗줄 + 제목 + 내용
 // 가이드용 접는 묶음: 제목 줄을 누르면 펼침. 한 번에 하나, 처음엔 GUIDE_DEFAULT만 펼침
 const GUIDE_DEFAULT = "번역";
@@ -1047,10 +1052,10 @@ const rows = (html) => `<div class="rows">${html}</div>`;
 const txt = (title, body) => `<div class="txt"><b>${esc(title)}</b><p>${val(body)}</p></div>`;
 const txts = (list) => rows(list.map(r => txt(r[0], r[1])).join(""));
 
-// 날짜 칸(여행 5일 + 대전 하루): 홈과 일정 탭이 같이 씀. on = 강조할 날짜 번호
-const strip = (on) => `<div class="strip">${TRIP.days.map((d,i) => `
-  <button class="${d.extra ? "extra" : ""} ${i === on ? "on" : ""}" data-day="${i}" aria-label="${fmt(dayDate(i))} ${esc(d.title)}">
-    <small>${WEEK[dayDate(i).getDay()]}</small><b class="num">${dayDate(i).getDate()}</b></button>`).join("")}</div>`;
+// 날짜 칸(여행 5일 + 대전 하루): 홈과 일정 탭이 같이 씀. on = 고른 날(빨간 칸), 오늘은 빨간 글씨
+const strip = (on) => { const ti = todayIndex(); return `<div class="strip">${TRIP.days.map((d,i) => `
+  <button class="${d.extra ? "extra" : ""} ${i === on ? "on" : ""} ${i === ti ? "today" : ""}" data-day="${i}" aria-label="${fmt(dayDate(i))} ${esc(d.title)}">
+    <small>${WEEK[dayDate(i).getDay()]}</small><b class="num">${dayDate(i).getDate()}</b></button>`).join("")}</div>`; };
 
 /* ---------- 홈 ---------- */
 // 머리 그림 아래쪽: 푸동 야경(진마오 · 세계금융센터 · 상하이타워 · 동방명주)
@@ -1091,9 +1096,9 @@ function renderHome(){
 
     <div class="pad">
       ${now}
-      ${section("일정", strip(ti))}
-      ${section("여행 정보", rows(TRIP.facts.map(f =>
-        `<div class="li"${f.id ? ` id="${f.id}"` : ""}><span class="k">${esc(f.label)}</span><span class="v"><span class="num">${val(f.value)}</span>${f.sub ? `<small>${esc(f.sub)}</small>` : ""}</span></div>`).join("")))}
+      <div class="sec bare">${strip(-1)}</div>
+      <div class="sec bare">${rows(TRIP.facts.map(f =>
+        `<div class="li"${f.id ? ` id="${f.id}"` : ""}><span class="k">${esc(f.label)}</span><span class="v"><span class="num">${val(f.value)}</span>${f.sub ? `<small>${esc(f.sub)}</small>` : ""}</span></div>`).join(""))}</div>
     </div>`;
 
   // 홈에서 누르는 곳: 일정 탭의 해당 날짜로 이동
@@ -1104,7 +1109,7 @@ function renderHome(){
 }
 
 /* ---------- 일정 ---------- */
-let currentDay = Math.min(Math.max(todayIndex(), 0), TRIP.days.length - 1);   // 여행 중에는 오늘 날짜가 먼저 열림
+let currentDay = defaultDay();   // 여행 중에는 오늘(상하이 시간), 그 전·후에는 1/18
 // 일정 한 줄. 상세(desc)가 있으면 누르는 줄(button), 없으면 그냥 줄
 // time: "" → 시각 칸을 비움(앞 일정에 이어서 하는 일), TODO → "미정"
 const stop = (s) => {
@@ -1118,8 +1123,7 @@ const stop = (s) => {
 };
 // 18일처럼 출발지마다 일정이 다른 날: 고른 쪽(춘천 / 서울 / 제주)을 기억해 둠
 // stop.who: 한 곳("parents") 또는 여러 곳(["chuncheon", "seoul"]). 없으면 모두에게 보임
-const WHO_KEY = "shanghai2027-who";
-let whoView = store.get(WHO_KEY, "chuncheon");
+let whoView = "parents";   // 18일은 제주 출발이 기본 (앱을 열 때마다)
 function renderPlan(){
   const d = TRIP.days[currentDay];
   if (d.split && !d.split.some(([k]) => k === whoView)) whoView = d.split[0][0];   // 예전에 저장된 값이면 첫 번째로
@@ -1138,7 +1142,7 @@ function renderPlan(){
     const open = !b.classList.contains("open");
     taps.forEach(x => { x.classList.toggle("open", open && x === b); x.setAttribute("aria-expanded", open && x === b); });
   });
-  $("p-plan").querySelectorAll(".seg button").forEach(b => b.onclick = () => { whoView = b.dataset.who; store.set(WHO_KEY, whoView); renderPlan(); });
+  $("p-plan").querySelectorAll(".seg button").forEach(b => b.onclick = () => { whoView = b.dataset.who; renderPlan(); });
   $("p-plan").querySelectorAll(".strip button").forEach(b => b.onclick = () => { currentDay = +b.dataset.day; renderPlan(); window.scrollTo(0, 0); });
 }
 
@@ -1709,7 +1713,13 @@ async function checkUpdate(){
   } catch(e) { /* 오프라인 등: 다음 기회에 다시 확인 */ }
 }
 setTimeout(checkUpdate, 2000);
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkUpdate(); });
+// 홈 화면 앱은 며칠씩 켜 둔 채로 다시 열리므로, 다시 볼 때 날짜가 바뀌었으면 오늘 날짜로 다시 그림
+let shownDay = todayIndex();
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  checkUpdate();
+  if (todayIndex() !== shownDay){ shownDay = todayIndex(); currentDay = defaultDay(); renderHome(); renderPlan(); }
+});
 setInterval(checkUpdate, 10 * 60 * 1000);
 
 // iOS 사파리는 viewport의 확대 금지를 무시하므로 직접 막음
