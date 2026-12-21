@@ -1,23 +1,21 @@
 // =====================================================================
 // Supabase Edge Function: translate
-// 상하이 가족여행 페이지(jaealee.com/family/trip/2027/shanghai/)의 번역 탭 전용
+// 상하이 가족여행 페이지(jaealee.com/family/trip/2027/shanghai/)의 번역 전용
 //
-// 하는 일: 한국어 문장을 받아 Gemini로 간체 중국어 + 병음을 만들어 돌려줌
-//   요청  POST { "text": "이 근처에 약국 있나요?" }
+// 하는 일: 한국어 문장을 받아 OpenAI(GPT)로 간체 중국어 + 병음을 만들어 돌려줌
+//   요청  POST { "text": "이 근처에 약국 있나요?" }   헤더 x-family-code: 가족 암호
 //   응답  200  { "zh": "这附近有药店吗？", "pinyin": "zhè fùjìn yǒu yàodiàn ma?" }
 //
-// 왜 서버를 거치나: Gemini 키를 웹페이지에 넣으면 누구나 소스 보기로 복사할 수 있음.
+// 왜 서버를 거치나: OpenAI 키를 웹페이지에 넣으면 누구나 소스 보기로 복사할 수 있음.
 //                  키는 Supabase 비밀값(secret)에만 두고, 페이지는 이 함수만 부름.
 //
-// 필요한 비밀값 (supabase secrets set 이름=값)
-//   GEMINI_API_KEY  (필수) 이 페이지 전용으로 새로 만든 Gemini 키 → 다른 곳과 사용량이 섞이지 않음
-//   FAMILY_CODE     (권장) 가족 암호. 설정하면 암호를 아는 사람만 번역 가능 (남이 함수를 마구 호출하는 것 방지)
-//   GEMINI_MODEL    (선택) 기본값 gemini-3.5-flash-lite
+// 필요한 비밀값 (대시보드 Edge Functions > Secrets)
+//   OPENAI_API_KEY  (필수) 이 페이지 전용으로 새로 만든 OpenAI 키 → 키별로 사용량을 따로 볼 수 있음
+//   FAMILY_CODE     (필수 권장) 가족 암호. 페이지가 공개라서, 암호를 아는 사람만 번역하게 막음
+//   OPENAI_MODEL    (선택) 기본값 gpt-6-luna (가장 저렴하고 빠른 모델)
 //
-// 배포 순서 (저장소 폴더에서, Supabase CLI 로그인 후)
-//   1) supabase secrets set GEMINI_API_KEY=새키 FAMILY_CODE=가족암호 --project-ref 프로젝트ID
-//   2) supabase functions deploy translate --project-ref 프로젝트ID
-//   3) 페이지 index.html의 TRANSLATE.url / TRANSLATE.anonKey 채우기
+// 배포: 대시보드에서 이 코드를 함수 이름 translate로 배포하고, 함수 설정의 'Verify JWT'는 끔
+//       (car-contact 함수와 같은 방식. 보호는 FAMILY_CODE + 허용 주소가 담당)
 // =====================================================================
 
 // 브라우저에서 호출을 허용할 주소. 다른 사이트의 페이지가 이 함수를 쓰지 못하게 제한
@@ -65,48 +63,58 @@ Deno.serve(async (req) => {
   if (!text) return json({ error: "번역할 문장이 없습니다" }, 400, origin);
   if (text.length > MAX_LEN) return json({ error: `${MAX_LEN}자 이하로 입력해 주세요` }, 400, origin);
 
-  const key = Deno.env.get("GEMINI_API_KEY");
-  if (!key) return json({ error: "서버에 GEMINI_API_KEY가 설정되지 않았습니다" }, 500, origin);
-  const model = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
+  const key = Deno.env.get("OPENAI_API_KEY");
+  if (!key) return json({ error: "서버에 OPENAI_API_KEY가 설정되지 않았습니다" }, 500, origin);
+  const model = Deno.env.get("OPENAI_MODEL") ?? "gpt-6-luna";
 
-  // 결과를 JSON 형식으로 강제(responseSchema) → 중국어와 병음을 따로 받기 쉬움
+  // Responses API + 구조화 출력(json_schema) → 중국어와 병음을 따로 받음
   const body = {
-    contents: [{
-      parts: [{
-        text:
-          "다음 한국어를 중국 본토(상하이)에서 자연스럽게 쓰는 간체 중국어로 번역해. " +
+    model,
+    reasoning: { effort: "none" }, // 번역은 생각할 필요가 적어 가장 빠르게
+    max_output_tokens: 400,
+    input: [
+      {
+        role: "system",
+        content:
+          "한국어를 중국 본토(상하이)에서 자연스럽게 쓰는 간체 중국어로 번역한다. " +
           "여행 중 현지인에게 말하거나 화면으로 보여주는 상황이니 짧고 공손하게. " +
-          "pinyin은 성조 부호를 붙이고 단어 단위로 띄어 써.\n\n한국어: " + text,
-      }],
-    }],
-    generationConfig: {
-      temperature: 0.2,
-      responseMimeType: "application/json",
-      responseSchema: {
-        type: "OBJECT",
-        properties: { zh: { type: "STRING" }, pinyin: { type: "STRING" } },
-        required: ["zh", "pinyin"],
+          "pinyin은 성조 부호를 붙이고 단어 단위로 띄어 쓴다. 번역 외의 말은 덧붙이지 않는다.",
+      },
+      { role: "user", content: text },
+    ],
+    text: {
+      format: {
+        type: "json_schema",
+        name: "translation",
+        strict: true,
+        schema: {
+          type: "object",
+          properties: { zh: { type: "string" }, pinyin: { type: "string" } },
+          required: ["zh", "pinyin"],
+          additionalProperties: false,
+        },
       },
     },
   };
 
   try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify(body),
-      },
-    );
+    const res = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
+      body: JSON.stringify(body),
+    });
     const data = await res.json();
     if (!res.ok) {
-      // Gemini 쪽 오류 내용은 서버 로그에만 남기고, 페이지에는 간단히 전달 (키 관련 정보 노출 방지)
-      console.error("Gemini error", res.status, JSON.stringify(data));
+      // OpenAI 쪽 오류 내용은 서버 로그에만 남기고, 페이지에는 간단히 전달 (키 관련 정보 노출 방지)
+      console.error("OpenAI error", res.status, JSON.stringify(data));
       return json({ error: res.status === 429 ? "사용량 한도 초과, 잠시 후 다시" : "번역 서버 오류" }, 502, origin);
     }
-    const out = JSON.parse(data.candidates[0].content.parts[0].text);
-    return json({ zh: out.zh, pinyin: out.pinyin }, 200, origin);
+    // 응답 output 중 message → output_text 를 찾아 JSON으로 읽음
+    const msg = (data.output ?? []).find((o: { type: string }) => o.type === "message");
+    const part = (msg?.content ?? []).find((c: { type: string }) => c.type === "output_text");
+    const out = JSON.parse(part?.text ?? "{}");
+    if (!out.zh) throw new Error("빈 응답");
+    return json({ zh: out.zh, pinyin: out.pinyin ?? "" }, 200, origin);
   } catch (e) {
     console.error("translate failed", e);
     return json({ error: "번역 실패" }, 500, origin);

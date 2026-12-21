@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
 <!-- 배포할 때마다 바뀌는 판 번호. 페이지가 서버의 판 번호와 비교해 새 버전이면 '새로고침' 띠를 띄움 -->
-<meta name="build" content="20261221-221738">
+<meta name="build" content="20261221-222740">
 <!-- 아이콘: 빨간 바탕 흰 글씨 2027 / 상하이 / 가족여행 (같은 폴더의 png) -->
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -164,6 +164,12 @@
   .hometr .btn{flex:none}
   .hometr textarea:disabled,.hometr .btn:disabled{opacity:.45}
   #homeTrMsg{margin:0;color:var(--red);font-size:14px}
+  .codeRow{display:flex;gap:8px;flex:none}
+  .codeRow .field{margin:0;height:52px;flex:1;min-width:0}
+  .codeRow .btn{flex:none;height:52px}
+  #p-plan .daybar{padding-bottom:4px}
+  #p-plan .seg{margin-top:0}                                   /* 날짜 칸 바로 아래 출발지 칸 */
+  #p-plan .pad > .rows:first-child{margin-top:8px}
   #homeTrMsg:empty{display:none}
   .pad > .sec:first-child{margin-top:22px}
   .sec > h2{font-family:var(--head);font-size:21px;font-weight:var(--hw);line-height:1.3;border-top:2px solid var(--red);padding:10px 0 8px;
@@ -1015,8 +1021,8 @@ const TRIP = {
    - Gemini 키는 Supabase 서버 비밀값(secret)에만 두고 이 파일에는 절대 넣지 않음 (공개 저장소라서)
    - anonKey는 Supabase가 '공개해도 되는 키'로 만든 값이라 여기 넣어도 됨 */
 const TRANSLATE = {
-  url: "",          // 예: https://xxxx.supabase.co/functions/v1/translate
-  anonKey: "",      // Supabase 프로젝트의 anon(public) 키
+  url: "https://tequnppstugefkhilaqs.supabase.co/functions/v1/translate",   // Supabase jaealee.com 프로젝트의 번역 함수(OpenAI 키는 함수 비밀값에만 있음)
+  anonKey: "",      // 함수의 JWT 검증을 꺼서 필요 없음. 켜게 되면 Supabase 공개 키를 넣음
   needCode: true,   // 함수에 FAMILY_CODE를 설정했다면 true → 가족 암호를 한 번 입력받음
 };
 
@@ -1038,7 +1044,7 @@ const LOGO = {"ke": {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAjYAA
    ===================================================================== */
 // 판 번호: 홈 맨 아래에 작게 보임(배포가 잘 됐는지, 최신인지 확인용). 고칠 때마다 올림
 // 사소한 수정 0.0.1 · 꽤 바뀌면 0.1.0 · 크게 바뀌면 1.0.0 (올린 자리 아래는 0으로)
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.4.0";
 const WEEK = ["일","월","화","수","목","금","토"];
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));   // 데이터 속 < > 로 화면이 깨지지 않게
@@ -1122,8 +1128,11 @@ function renderHome(){
       </div>
       <!-- 번역: 결과는 화면 가득 크게 보여 줌. 기록은 가이드 탭 '최근 번역'에 남음 -->
       <div class="hometr">
-        <textarea id="homeTrIn" enterkeyhint="go" placeholder="한국어 입력" aria-label="번역할 한국어" ${TRANSLATE.url && TRANSLATE.anonKey ? "" : "disabled"}></textarea>
-        <button class="btn primary block" id="homeTrBtn" ${TRANSLATE.url && TRANSLATE.anonKey && !(TRANSLATE.needCode && !store.get(CODE_KEY, "")) ? "" : "disabled"}>중국어 번역</button>
+        ${TRANSLATE.url && TRANSLATE.needCode && !store.get(CODE_KEY, "") ? `<div class="codeRow">
+          <input class="field" id="homeCodeIn" type="password" autocomplete="off" placeholder="가족 암호" aria-label="가족 암호">
+          <button class="btn" id="homeCodeSave">저장</button></div>` : ""}
+        <textarea id="homeTrIn" enterkeyhint="go" placeholder="한국어 입력" aria-label="번역할 한국어" ${TRANSLATE.url ? "" : "disabled"}></textarea>
+        <button class="btn primary block" id="homeTrBtn" ${TRANSLATE.url && !(TRANSLATE.needCode && !store.get(CODE_KEY, "")) ? "" : "disabled"}>중국어 번역</button>
         <p class="note" id="homeTrMsg"></p>
       </div>
     </div>`;
@@ -1138,6 +1147,7 @@ function renderHome(){
     if (r) showBig(r.zh, r.py);
   };
   $("homeTrBtn").onclick = homeTr;
+  if ($("homeCodeSave")) $("homeCodeSave").onclick = () => { const c = $("homeCodeIn").value.trim(); if (c) { store.set(CODE_KEY, c); renderHome(); renderGuide(); } };
   $("homeTrIn").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); homeTr(); } };
 
   // 홈에서 누르는 곳: 일정 탭의 해당 날짜로 이동
@@ -1607,7 +1617,7 @@ function renderPack(){
 const HIST_KEY = "shanghai2027-trans", CODE_KEY = "shanghai2027-family-code";
 let lastResult = null;
 function renderGuide(){
-  const ready = !!(TRANSLATE.url && TRANSLATE.anonKey);
+  const ready = !!TRANSLATE.url;
   const needCode = ready && TRANSLATE.needCode && !store.get(CODE_KEY, "");
   const hist = store.get(HIST_KEY, []);
   const r = lastResult;
@@ -1647,7 +1657,7 @@ function renderGuide(){
   $("packBtn").onclick = () => go("pack");
   $("trBtn").onclick = translate;
   $("trIn").onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) translate(); };
-  if ($("codeSave")) $("codeSave").onclick = () => { const c = $("codeIn").value.trim(); if (c) { store.set(CODE_KEY, c); renderGuide(); } };
+  if ($("codeSave")) $("codeSave").onclick = () => { const c = $("codeIn").value.trim(); if (c) { store.set(CODE_KEY, c); renderGuide(); renderHome(); } };
   if ($("trCopy")) $("trCopy").onclick = () => navigator.clipboard && navigator.clipboard.writeText(r.zh).then(() => { $("trCopy").textContent = "복사됨"; });
   if ($("histClear")) $("histClear").onclick = () => { store.del(HIST_KEY); renderGuide(); };
   $("p-guide").querySelectorAll("[data-big]").forEach(b => b.onclick = () => { const [z, p, k] = b.dataset.big.split("|"); showBig(z, k ? `${p}\n${k}` : p); });
@@ -1685,13 +1695,13 @@ async function translateText(ko, btn, msg){
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": "Bearer " + TRANSLATE.anonKey,   // Supabase 함수 호출에 필요한 공개 키
+        ...(TRANSLATE.anonKey ? { "Authorization": "Bearer " + TRANSLATE.anonKey } : {}),   // 함수가 JWT 검증을 할 때만 필요
         "x-family-code": store.get(CODE_KEY, ""),         // 가족만 쓰도록 하는 간단한 암호
       },
       body: JSON.stringify({ text: ko }),
     });
     const j = await res.json().catch(() => ({}));
-    if (res.status === 403) { store.del(CODE_KEY); throw new Error("가족 암호가 틀렸습니다. 가이드 탭에서 다시 입력해 주세요."); }
+    if (res.status === 403) { store.del(CODE_KEY); setTimeout(() => { renderHome(); renderGuide(); }, 1500); throw new Error("가족 암호가 틀렸습니다. 다시 입력해 주세요."); }
     if (!res.ok || !j.zh) throw new Error(j.error || "번역 서버 오류 (" + res.status + ")");
     lastResult = { ko, zh: j.zh, py: j.pinyin || "" };
     const hist = store.get(HIST_KEY, []).filter(h => h.ko !== ko);   // 같은 문장은 맨 앞으로만 이동
