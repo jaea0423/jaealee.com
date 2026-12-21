@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
 <!-- 배포할 때마다 바뀌는 판 번호. 페이지가 서버의 판 번호와 비교해 새 버전이면 '새로고침' 띠를 띄움 -->
-<meta name="build" content="20261221-033722">
+<meta name="build" content="20261221-125943">
 <!-- 아이콘: 빨간 바탕 흰 글씨 2027 / 상하이 / 가족여행 (같은 폴더의 png) -->
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -335,6 +335,10 @@
   .sheet-wrap{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.35);display:none;overflow-y:auto}
   .sheet-wrap.show{display:block}
   .sheet2{max-width:560px;margin:0 auto;min-height:100%;background:var(--paper)}
+  /* 경비 입력 중: 다른 화면 요소를 모두 숨기고 입력 화면을 일반 페이지로(고정 겹창 X) */
+  body.ex-open > *:not(#exSheet){display:none!important}
+  body.ex-open .sheet-wrap{position:static;display:block;background:none;overflow:visible}
+  body.ex-open .sheet2{min-height:100vh;min-height:100dvh}
   .sh-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--paper);border-bottom:1px solid var(--ink);z-index:1}
   .sh-head b{font-size:22px;font-weight:900}
   .sh-body{padding:12px 16px calc(28px + env(safe-area-inset-bottom))}
@@ -1240,11 +1244,18 @@ function openExpense(id){
       where: f.where.value.trim(), payer: f.payer.value, settled: f.payer.value === "재아" ? f.settled.checked : true });
     closeExpense(); renderMoney();
   };
-  $("exSheet").classList.add("show"); $("exSheet").scrollTop = 0;
+  // 떠 있는 겹창 대신 '화면 바꾸기': 나머지를 숨기고 입력 화면을 일반 페이지처럼 보여 줌
+  // (아이폰에서 겹창이 뒤 화면과 함께 밀리거나 키보드에 들려 움직이던 문제 해결)
+  exScrollY = window.scrollY;
+  $("exSheet").classList.add("show"); document.body.classList.add("ex-open"); window.scrollTo(0, 0);
 }
 // 지우기 전 확인 (브라우저 확인창 대신 버튼을 한 번 더 누르게 함)
 function confirmDel(e){ const b = $("exDel"); if (b.dataset.sure) return true; b.dataset.sure = "1"; b.textContent = "한 번 더 누르면 삭제"; return false; }
-function closeExpense(){ $("exSheet").classList.remove("show"); }
+let exScrollY = 0;   // 입력 화면을 열기 전 경비 탭 스크롤 위치(닫으면 되돌림)
+function closeExpense(){
+  $("exSheet").classList.remove("show"); document.body.classList.remove("ex-open");
+  window.scrollTo(0, exScrollY);
+}
 
 // 원화 금액: 실제 청구액(krw)이 있으면 그 값, 없으면 입력 때 환율로 낸 추정값
 const isEst = (e) => e.cur !== "KRW" && isTodo(e.krw);
