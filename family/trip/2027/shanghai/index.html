@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
 <!-- 배포할 때마다 바뀌는 판 번호. 페이지가 서버의 판 번호와 비교해 새 버전이면 '새로고침' 띠를 띄움 -->
-<meta name="build" content="20261221-222740">
+<meta name="build" content="20261221-223605">
 <!-- 아이콘: 빨간 바탕 흰 글씨 2027 / 상하이 / 가족여행 (같은 폴더의 png) -->
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -160,7 +160,8 @@
   .calc .cur:focus-within{border-color:var(--ink)}
   .calc .eq{font-size:20px;color:var(--ink-3)}
   .hometr{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px;margin-top:16px}
-  .hometr textarea{flex:1 1 auto;min-height:64px;resize:none}
+  .hometr textarea{flex:1 1 auto;min-height:64px;resize:none;background:none;border-color:transparent}   /* 누를 때만 칸 */
+  .hometr textarea:focus{border-color:var(--ink);outline:none}
   .hometr .btn{flex:none}
   .hometr textarea:disabled,.hometr .btn:disabled{opacity:.45}
   #homeTrMsg{margin:0;color:var(--red);font-size:14px}
@@ -1023,7 +1024,7 @@ const TRIP = {
 const TRANSLATE = {
   url: "https://tequnppstugefkhilaqs.supabase.co/functions/v1/translate",   // Supabase jaealee.com 프로젝트의 번역 함수(OpenAI 키는 함수 비밀값에만 있음)
   anonKey: "",      // 함수의 JWT 검증을 꺼서 필요 없음. 켜게 되면 Supabase 공개 키를 넣음
-  needCode: true,   // 함수에 FAMILY_CODE를 설정했다면 true → 가족 암호를 한 번 입력받음
+  needCode: false,  // 가족 암호 안 씀(함수가 허용 주소 · 횟수 제한으로 막음). 함수에 FAMILY_CODE를 설정하면 true
 };
 
 // 글자 로고와 띠 배경 그림 (사용자가 준 파일). w·h는 화면에 그리는 크기(px)
@@ -1044,7 +1045,7 @@ const LOGO = {"ke": {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAjYAA
    ===================================================================== */
 // 판 번호: 홈 맨 아래에 작게 보임(배포가 잘 됐는지, 최신인지 확인용). 고칠 때마다 올림
 // 사소한 수정 0.0.1 · 꽤 바뀌면 0.1.0 · 크게 바뀌면 1.0.0 (올린 자리 아래는 0으로)
-const APP_VERSION = "1.4.0";
+const APP_VERSION = "1.4.1";
 const WEEK = ["일","월","화","수","목","금","토"];
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));   // 데이터 속 < > 로 화면이 깨지지 않게
@@ -1131,7 +1132,7 @@ function renderHome(){
         ${TRANSLATE.url && TRANSLATE.needCode && !store.get(CODE_KEY, "") ? `<div class="codeRow">
           <input class="field" id="homeCodeIn" type="password" autocomplete="off" placeholder="가족 암호" aria-label="가족 암호">
           <button class="btn" id="homeCodeSave">저장</button></div>` : ""}
-        <textarea id="homeTrIn" enterkeyhint="go" placeholder="한국어 입력" aria-label="번역할 한국어" ${TRANSLATE.url ? "" : "disabled"}></textarea>
+        <textarea id="homeTrIn" placeholder="한국어 입력" aria-label="번역할 한국어" ${TRANSLATE.url ? "" : "disabled"}></textarea>
         <button class="btn primary block" id="homeTrBtn" ${TRANSLATE.url && !(TRANSLATE.needCode && !store.get(CODE_KEY, "")) ? "" : "disabled"}>중국어 번역</button>
         <p class="note" id="homeTrMsg"></p>
       </div>
@@ -1148,7 +1149,6 @@ function renderHome(){
   };
   $("homeTrBtn").onclick = homeTr;
   if ($("homeCodeSave")) $("homeCodeSave").onclick = () => { const c = $("homeCodeIn").value.trim(); if (c) { store.set(CODE_KEY, c); renderHome(); renderGuide(); } };
-  $("homeTrIn").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); homeTr(); } };
 
   // 홈에서 누르는 곳: 일정 탭의 해당 날짜로 이동
   $("p-home").querySelectorAll("[data-go], .strip button").forEach(b => b.onclick = () => {
