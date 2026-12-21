@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
 <!-- 배포할 때마다 바뀌는 판 번호. 페이지가 서버의 판 번호와 비교해 새 버전이면 '새로고침' 띠를 띄움 -->
-<meta name="build" content="20261221-223605">
+<meta name="build" content="20261221-224345">
 <!-- 아이콘: 빨간 바탕 흰 글씨 2027 / 상하이 / 가족여행 (같은 폴더의 png) -->
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -48,7 +48,7 @@
 <!--
   2027 상하이 가족여행 (jaealee.com/family/trip/2027/shanghai/)
   - 한 파일 구성. 내용은 아래 <script>의 TRIP 객체만 고치면 화면 전체가 바뀜
-  - 탭: 홈 · 일정 · 예약 · 가이드 (준비물은 가이드 탭 맨 아래에서 열림)
+  - 탭: 홈 · 일정 · 예약 · 경비 · 정보 (준비물은 정보 탭 맨 아래에서 열림)
   - 모양: 인쇄한 달력·일정표처럼. 둥근 상자 대신 줄(괘선)과 네모 칸으로 구분
   - 그림(홍등·야경·물결)은 전부 SVG: 어떤 화면 크기에서도 선이 깨지지 않게
 -->
@@ -145,7 +145,8 @@
   .sec.bare{margin-top:20px}
   /* 홈은 스크롤 없이 한 화면: 머리 그림은 낮게 고정, 남는 높이는 번역칸이 차지 */
   .app:has(#p-home.on){padding-bottom:0}
-  #p-home.on{display:flex;flex-direction:column;height:calc(100dvh - var(--nav-total));overflow:hidden}
+  #p-home.on{display:flex;flex-direction:column;height:calc(100vh - var(--nav-total));height:calc(100dvh - var(--nav-total));overflow:hidden}
+  html.homeLock,html.homeLock body{height:100%;overflow:hidden;overscroll-behavior:none}
   #p-home .hero{flex:none;padding:calc(env(safe-area-inset-top) + 56px) 16px 56px}
   #p-home .hero .title{font-size:clamp(40px,12.5vw,60px)}
   #p-home .hero .sub{margin-top:8px;font-size:19px}
@@ -160,7 +161,7 @@
   .calc .cur:focus-within{border-color:var(--ink)}
   .calc .eq{font-size:20px;color:var(--ink-3)}
   .hometr{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px;margin-top:16px}
-  .hometr textarea{flex:1 1 auto;min-height:64px;resize:none;background:none;border-color:transparent}   /* 누를 때만 칸 */
+  .hometr textarea{flex:0 1 240px;min-height:64px;resize:none;background:none;border-color:transparent}   /* 누를 때만 칸 */
   .hometr textarea:focus{border-color:var(--ink);outline:none}
   .hometr .btn{flex:none}
   .hometr textarea:disabled,.hometr .btn:disabled{opacity:.45}
@@ -462,7 +463,7 @@
   <header class="topbar" id="topbar">
     <div class="band seigaiha"></div>
     <div class="row">
-      <button class="back" id="backBtn">‹ 가이드</button>
+      <button class="back" id="backBtn">‹ 정보</button>
       <h1 id="topTitle"></h1>
     </div>
   </header>
@@ -483,7 +484,7 @@
   <button data-p="plan">일정</button>
   <button data-p="book">예약</button>
   <button data-p="money">경비</button>
-  <button data-p="guide">가이드</button>
+  <button data-p="guide">정보</button>
 </nav>
 
 <div class="big" id="big" role="dialog" aria-label="크게 보기"><div class="zh" id="bigZh" lang="zh-CN"></div><div class="py" id="bigPy"></div><div class="en" id="bigEnBox" hidden><b id="bigEn"></b><span id="bigEnSub"></span></div></div>
@@ -1045,7 +1046,7 @@ const LOGO = {"ke": {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAjYAA
    ===================================================================== */
 // 판 번호: 홈 맨 아래에 작게 보임(배포가 잘 됐는지, 최신인지 확인용). 고칠 때마다 올림
 // 사소한 수정 0.0.1 · 꽤 바뀌면 0.1.0 · 크게 바뀌면 1.0.0 (올린 자리 아래는 0으로)
-const APP_VERSION = "1.4.1";
+const APP_VERSION = "1.5.0";
 const WEEK = ["일","월","화","수","목","금","토"];
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));   // 데이터 속 < > 로 화면이 깨지지 않게
@@ -1075,7 +1076,7 @@ function todayIndex(){
 const defaultDay = () => { const t = todayIndex(); return t >= 0 && t < TRIP.days.length ? t : 0; };
 // 구역 = 빨간 윗줄 + 제목 + 내용
 // 가이드용 접는 묶음: 제목 줄을 누르면 펼침. 한 번에 하나, 처음엔 GUIDE_DEFAULT만 펼침
-const GUIDE_DEFAULT = "번역";
+const GUIDE_DEFAULT = null;   // 처음엔 모두 접힌 상태
 let guideOpen = GUIDE_DEFAULT;
 const fold = (title, body) => `<div class="sec fold${guideOpen === title ? " open" : ""}" data-fold="${esc(title)}">
   <button class="f-h" aria-expanded="${guideOpen === title}"><h2>${title}</h2></button><div class="f-b">${body}</div></div>`;
@@ -1127,7 +1128,7 @@ function renderHome(){
         <span class="eq">=</span>
         <label class="cur"><span>₩</span><input id="calcKrw" type="text" inputmode="decimal" autocomplete="off" aria-label="원"></label>
       </div>
-      <!-- 번역: 결과는 화면 가득 크게 보여 줌. 기록은 가이드 탭 '최근 번역'에 남음 -->
+      <!-- 번역: 결과는 화면 가득 크게 보여 줌. 기록은 정보 탭 '최근 번역'에 남음 -->
       <div class="hometr">
         ${TRANSLATE.url && TRANSLATE.needCode && !store.get(CODE_KEY, "") ? `<div class="codeRow">
           <input class="field" id="homeCodeIn" type="password" autocomplete="off" placeholder="가족 암호" aria-label="가족 암호">
@@ -1140,9 +1141,11 @@ function renderHome(){
   calcReset();
   $("calcCny").oninput = () => calcFrom("cny");
   $("calcKrw").oninput = () => calcFrom("krw");
+  // 칸에 들어가면 양쪽 숫자를 지우고 새로 입력. 아무것도 안 넣고 나가면 ¥1로
+  ["calcCny", "calcKrw"].forEach(id => $(id).onfocus = () => { $("calcCny").value = ""; $("calcKrw").value = ""; calcFit(); });
   // 입력을 마치면 입력한 쪽도 쉼표 넣은 같은 모양으로
-  $("calcCny").onblur = (e) => { if (e.target.value) e.target.value = yuan(numOf(e.target.value)); };
-  $("calcKrw").onblur = (e) => { if (e.target.value) e.target.value = wonFx(numOf(e.target.value)); };
+  $("calcCny").onblur = (e) => { if (e.target.value) { e.target.value = yuan(numOf(e.target.value)); calcFit(); } else if (!$("calcKrw").value) calcReset(); };
+  $("calcKrw").onblur = (e) => { if (e.target.value) { e.target.value = wonFx(numOf(e.target.value)); calcFit(); } else if (!$("calcCny").value) calcReset(); };
   const homeTr = async () => {
     const r = await translateText($("homeTrIn").value.trim(), $("homeTrBtn"), $("homeTrMsg"));
     if (r) showBig(r.zh, r.py);
@@ -1617,26 +1620,10 @@ function renderPack(){
 const HIST_KEY = "shanghai2027-trans", CODE_KEY = "shanghai2027-family-code";
 let lastResult = null;
 function renderGuide(){
-  const ready = !!TRANSLATE.url;
-  const needCode = ready && TRANSLATE.needCode && !store.get(CODE_KEY, "");
   const hist = store.get(HIST_KEY, []);
-  const r = lastResult;
   const packAll = TRIP.packing.flatMap(g => g.items), packDone = packAll.filter(i => checks[i.id]).length;
 
   $("p-guide").innerHTML = `<div class="pad">
-    ${fold("번역", `
-      ${needCode ? `<div style="margin-bottom:14px"><b>가족 암호</b>
-        <input class="field" id="codeIn" type="password" autocomplete="off" aria-label="가족 암호">
-        <button class="btn" id="codeSave">저장</button></div>` : ""}
-      <textarea id="trIn" placeholder="한국어 입력" aria-label="번역할 한국어" ${ready ? "" : "disabled"}>${r ? esc(r.ko) : ""}</textarea>
-      <button class="btn primary block" id="trBtn" style="margin-top:10px" ${ready && !needCode ? "" : "disabled"}>중국어 번역</button>
-      <p class="note" id="trMsg" style="color:var(--red)"></p>
-      ${r ? `<div class="result frame">
-        <button class="tapbig" data-big="${esc(r.zh)}|${esc(r.py)}"><div class="zh" lang="zh-CN">${esc(r.zh)}</div><div class="py">${esc(r.py)}</div></button><div class="ko">${esc(r.ko)}</div>
-        <div class="act">
-          <button class="btn small" id="trCopy">복사</button>
-        </div></div>` : ""}`)}
-
     ${hist.length ? fold("최근 번역", rows(hist.map(phrase).join("")) +
       `<button class="btn small" id="histClear" style="margin-top:14px">기록 지우기</button>`) : ""}
 
@@ -1655,10 +1642,6 @@ function renderGuide(){
 
   // --- 이벤트 (다시 그릴 때마다 새 요소가 생기므로 매번 연결) ---
   $("packBtn").onclick = () => go("pack");
-  $("trBtn").onclick = translate;
-  $("trIn").onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) translate(); };
-  if ($("codeSave")) $("codeSave").onclick = () => { const c = $("codeIn").value.trim(); if (c) { store.set(CODE_KEY, c); renderGuide(); renderHome(); } };
-  if ($("trCopy")) $("trCopy").onclick = () => navigator.clipboard && navigator.clipboard.writeText(r.zh).then(() => { $("trCopy").textContent = "복사됨"; });
   if ($("histClear")) $("histClear").onclick = () => { store.del(HIST_KEY); renderGuide(); };
   $("p-guide").querySelectorAll("[data-big]").forEach(b => b.onclick = () => { const [z, p, k] = b.dataset.big.split("|"); showBig(z, k ? `${p}\n${k}` : p); });
   // 큰 묶음(번역 · 자주 쓰는 말 · 연락처 …): 한 번에 하나만 펼침
@@ -1715,10 +1698,6 @@ async function translateText(ko, btn, msg){
     if (btn.isConnected) { btn.disabled = false; btn.textContent = label; }
   }
 }
-async function translate(){
-  const r = await translateText($("trIn").value.trim(), $("trBtn"), $("trMsg"));
-  if (!r && !store.get(CODE_KEY, "") && TRANSLATE.needCode) { const m = $("trMsg").textContent; renderGuide(); $("trMsg").textContent = m; }   // 암호가 지워졌으면 입력칸을 다시 보여줌
-}
 
 // 환율 계산(홈): 실시간 환율(못 받으면 적어 둔 값). 위안 ↔ 원 양방향
 const numOf = (s) => parseFloat(String(s).replace(/[^0-9.]/g, "")) || 0;
@@ -1730,8 +1709,15 @@ function calcFrom(side){
   if (!a) return;
   if (side === "cny") { a.value = clean(a.value); b.value = a.value === "" ? "" : wonFx(numOf(a.value) * rate); }
   else { b.value = clean(b.value); a.value = b.value === "" ? "" : yuan(rate ? numOf(b.value) / rate : 0); }
+  calcFit();
 }
 function calcReset(){ if ($("calcCny")) { $("calcCny").value = "1"; calcFrom("cny"); } }   // 처음 · 다른 탭에 다녀오면 ¥1
+// 숫자가 길면 칸에 맞게 글자를 줄임(22 → 13px)
+function calcFit(){
+  ["calcCny", "calcKrw"].forEach(id => { const el = $(id); if (!el) return;
+    let size = 22; el.style.fontSize = size + "px";
+    while (el.scrollWidth > el.clientWidth && size > 13) el.style.fontSize = (--size) + "px"; });
+}
 const calcUpdate = () => { if ($("calcCny") && document.activeElement !== $("calcKrw")) calcFrom("cny"); };   // 새 환율을 받으면 다시 계산
 
 // 장소는 중국어 이름 · 주소 아래에 영어 이름 · 주소를 작게 함께 보여 줌
@@ -1763,7 +1749,7 @@ async function loadFx(){
 
 /* ---------- 화면 이동 ---------- */
 // pack(준비물)은 탭이 아니라 가이드에서 열리는 화면 → 하단 탭은 '가이드'가 켜진 채로, 상단에 '‹ 가이드' 버튼
-const TITLES = { home: "", plan: "일정", book: "예약", money: "경비", guide: "가이드", pack: "준비물" };
+const TITLES = { home: "", plan: "일정", book: "예약", money: "경비", guide: "정보", pack: "준비물" };
 // 새 버전 확인: 서버의 index.html을 캐시 없이 받아 판 번호(meta build)를 비교
 // 홈 화면 앱은 새로고침 단추가 없어서, 새 판이 올라오면 하단에 띠를 띄워 눌러서 새로 불러오게 함
 const BUILD = (document.querySelector('meta[name="build"]') || {}).content || "";
@@ -1800,8 +1786,7 @@ document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preven
 function collapseAll(){
   document.querySelectorAll(".stop.open, .acc.open, .pgrp.open, .fold.open, .ex.open").forEach(x => x.classList.remove("open"));
   document.querySelectorAll("[aria-expanded=true]").forEach(x => x.setAttribute("aria-expanded", "false"));
-  guideOpen = GUIDE_DEFAULT;   // 가이드는 '번역'만 펼친 처음 상태로
-  document.querySelectorAll(`.fold[data-fold="${GUIDE_DEFAULT}"]`).forEach(f => { f.classList.add("open"); f.querySelector(".f-h").setAttribute("aria-expanded", "true"); });
+  guideOpen = GUIDE_DEFAULT;   // 정보 탭도 모두 접힌 처음 상태로
 }
 let curPage = null;
 // 홈 띠 색: 빨간 머리 그림이 띠 아래에 있으면 빨강, 스크롤해서 지나가면 종이색
@@ -1820,7 +1805,8 @@ function go(name, keepScroll){
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === "p-" + name));
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.p === (name === "pack" ? "guide" : name)));
   $("topbar").classList.add("show");                       // 모든 화면에 상태 표시줄 아래 불투명 띠(흐림 가림)
-  $("topbar").classList.toggle("home", name === "home");   // 홈: 띠를 겹쳐 띄우고, 머리 그림 위에서는 빨강 · 지나면 종이색
+  $("topbar").classList.toggle("home", name === "home");
+  document.documentElement.classList.toggle("homeLock", name === "home");   // 홈은 한 화면: 문서 스크롤 막음   // 홈: 띠를 겹쳐 띄우고, 머리 그림 위에서는 빨강 · 지나면 종이색
   homeBand();
   $("topbar").classList.toggle("sub", name === "pack");
   $("topTitle").textContent = TITLES[name];
